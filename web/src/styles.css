@@ -473,6 +473,7 @@ body,
   position: relative;
   display: flex;
   align-items: stretch;
+  flex-shrink: 0;
   width: 100%;
   text-align: left;
   padding: 0;
