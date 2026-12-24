@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "packet_id": "pkt_aoi_08_imperial_ag_20261220T000000Z",
+  "aoi": {
+    "id": "aoi_08_imperial_ag",
+    "name": "Imperial Valley Irrigated Agriculture",
+    "country": "United States",
+    "category": "hard_negative_ag",
+    "role": "hard_negative",
+    "bbox": [
+      -115.62,
+      32.95,
+      -115.48,
+      33.07
+    ],
+    "center_lat": 33.01,
+    "center_lon": -115.55
+  },
+  "window": {
+    "baseline_start": "2020-01-01",
+    "baseline_end": "2022-12-31",
+    "observation_date": "2026-12-20"
+  },
+  "status": "NO_ALERT",
+  "confidence": 0.14,
+  "metrics": {
+    "sar_vv_zscore": 1.24,
+    "sar_vh_zscore": 0.88,
+    "orbit_direction": "DESCENDING",
+    "relative_orbit": 71,
+    "s2_valid_fraction": 1.0,
+    "s2_ndbi_zscore": -0.45,
+    "s2_ndvi_zscore": 1.12,
+    "vnp46a2_ntl_zscore": 0.18,
+    "firms_hotspots_7d": 0,
+    "rejection_reasons": [
+      "Peak |Z|=1.24 below 3.0 seasonal threshold",
+      "Gate 5 failed: seasonal DOY median/MAD |Z| < 3.0",
+      "Gate 6: No persistent multi-pass or cross-sensor change detected"
+    ],
+    "zscore_history": [
+      {
+        "date": "2026-10-21",
+        "sar_vv_z": 0.8,
+        "s2_ndbi_z": -0.3,
+        "ntl_z": 0.1
+      },
+      {
+        "date": "2026-11-02",
+        "sar_vv_z": -0.6,
+        "s2_ndbi_z": 0.2,
+        "ntl_z": 0.05
+      },
+      {
+        "date": "2026-11-14",
+        "sar_vv_z": 1.1,
+        "s2_ndbi_z": -0.5,
+        "ntl_z": 0.12
+      },
+      {
+        "date": "2026-12-08",
+        "sar_vv_z": 0.75,
+        "s2_ndbi_z": -0.4,
+        "ntl_z": 0.15
+      },
+      {
+        "date": "2026-12-20",
+        "sar_vv_z": 1.24,
+        "s2_ndbi_z": -0.45,
+        "ntl_z": 0.18
+      }
+    ]
+  },
+  "gates": {
+    "orbit_separated": true,
+    "cloud_snow_ok": true,
+    "water_tide_ok": true,
+    "dem_slope_quarry_ok": true,
+    "seasonal_zscore_pass": false,
+    "persistence_pass": false
+  },
+  "evidence_chips": {
+    "baseline_rgb": "sample_chips/aoi_08_imperial_ag_baseline.webp",
+    "latest_rgb": "sample_chips/aoi_08_imperial_ag_latest.webp",
+    "sar_diff": "sample_chips/aoi_08_imperial_ag_sar_diff.webp"
+  },
+  "provenance": {
+    "stac_items": [
+      "S1A_IW_GRDH_1SDV_20261220_DES_REL071_aoi_08_imperial_ag",
+      "S2B_MSIL2A_20261219_aoi_08_imperial_ag",
+      "VNP46A2.A2026354.aoi_08_imperial_ag.002"
+    ],
+    "generated_at_utc": "2026-12-24T15:00:00Z",
+    "pipeline_version": "0.1.0",
+    "data_source_mode": "deterministic_benchmark_calibration"
+  }
+}

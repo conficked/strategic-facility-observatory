@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=69.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "strategic-facility-observatory"
+version = "0.1.0"
+description = "$0-cost, reproducible, multi-sensor tip-and-cue strategic facility change monitoring pipeline"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "jsonschema>=4.22.0",
+    "numpy>=1.26.0",
+    "requests>=2.32.0",
+]
+
+[project.optional-dependencies]
+geo = [
+    "asf-search>=8.0.0",
+    "h5py>=3.11.0",
+    "Pillow>=10.4.0",
+    "pystac-client>=0.8.3",
+    "rasterio>=1.4.0",
+    "shapely>=2.0.5",
+]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.6.0",
+    "Pillow>=10.4.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]

@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0.0",
+  "packet_id": "pkt_aoi_03_jiangnan_shipyard_20261220T000000Z",
+  "aoi": {
+    "id": "aoi_03_jiangnan_shipyard",
+    "name": "Jiangnan Shipyard (Changxing Island)",
+    "country": "China",
+    "category": "naval_yard",
+    "role": "positive",
+    "bbox": [
+      121.7,
+      31.332,
+      121.775,
+      31.368
+    ],
+    "center_lat": 31.35,
+    "center_lon": 121.74
+  },
+  "window": {
+    "baseline_start": "2020-01-01",
+    "baseline_end": "2022-12-31",
+    "observation_date": "2026-12-20"
+  },
+  "status": "VERIFIED_CHANGE",
+  "confidence": 0.91,
+  "metrics": {
+    "sar_vv_zscore": 5.96,
+    "sar_vh_zscore": 4.1,
+    "orbit_direction": "ASCENDING",
+    "relative_orbit": 171,
+    "s2_valid_fraction": 1.0,
+    "s2_ndbi_zscore": 2.94,
+    "s2_ndvi_zscore": -1.62,
+    "vnp46a2_ntl_zscore": 2.68,
+    "firms_hotspots_7d": 0,
+    "rejection_reasons": [],
+    "zscore_history": [
+      {
+        "date": "2026-10-21",
+        "sar_vv_z": 1.5,
+        "s2_ndbi_z": 1.0,
+        "ntl_z": 0.9
+      },
+      {
+        "date": "2026-11-02",
+        "sar_vv_z": 2.1,
+        "s2_ndbi_z": 1.5,
+        "ntl_z": 1.3
+      },
+      {
+        "date": "2026-11-14",
+        "sar_vv_z": 3.1,
+        "s2_ndbi_z": 2.1,
+        "ntl_z": 1.8
+      },
+      {
+        "date": "2026-12-08",
+        "sar_vv_z": 3.92,
+        "s2_ndbi_z": 2.65,
+        "ntl_z": 2.3
+      },
+      {
+        "date": "2026-12-20",
+        "sar_vv_z": 5.96,
+        "s2_ndbi_z": 2.94,
+        "ntl_z": 2.68
+      }
+    ]
+  },
+  "gates": {
+    "orbit_separated": true,
+    "cloud_snow_ok": true,
+    "water_tide_ok": true,
+    "dem_slope_quarry_ok": true,
+    "seasonal_zscore_pass": true,
+    "persistence_pass": true
+  },
+  "evidence_chips": {
+    "baseline_rgb": "sample_chips/aoi_03_jiangnan_shipyard_baseline.webp",
+    "latest_rgb": "sample_chips/aoi_03_jiangnan_shipyard_latest.webp",
+    "sar_diff": "sample_chips/aoi_03_jiangnan_shipyard_sar_diff.webp"
+  },
+  "provenance": {
+    "stac_items": [
+      "S1A_IW_GRDH_1SDV_20261220_ASC_REL171_aoi_03_jiangnan_shipyard",
+      "S2B_MSIL2A_20261219_aoi_03_jiangnan_shipyard",
+      "VNP46A2.A2026354.aoi_03_jiangnan_shipyard.002"
+    ],
+    "generated_at_utc": "2026-12-24T15:00:00Z",
+    "pipeline_version": "0.1.0",
+    "data_source_mode": "deterministic_benchmark_calibration"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "generated_at_utc": "2026-12-24T15:00:00Z",
+  "observation_date": "2026-12-20",
+  "pipeline_version": "0.1.0",
+  "data_source_mode": "deterministic_benchmark_calibration",
+  "scoreboard": {
+    "total_aois": 10,
+    "true_positives": 6,
+    "false_positives": 0,
+    "true_negatives": 4,
+    "false_negatives": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "feeds": [
+    {
+      "id": "cdse_stac",
+      "label": "CDSE SFEOS STAC",
+      "layer": "Cue",
+      "status": "ok",
+      "note": "SFEOS cutover ready (Jan 12, 2027)"
+    },
+    {
+      "id": "earth_search",
+      "label": "Earth Search v1",
+      "layer": "Cue",
+      "status": "ok",
+      "note": "Public AWS COG fallback"
+    },
+    {
+      "id": "asf_vertex",
+      "label": "ASF Vertex SAR",
+      "layer": "Cue",
+      "status": "ok",
+      "note": "250 req/min budget"
+    },
+    {
+      "id": "firms",
+      "label": "NASA FIRMS",
+      "layer": "Tip",
+      "status": "key_optional",
+      "note": "5k tx / 10 min"
+    },
+    {
+      "id": "viirs_ntl",
+      "label": "VIIRS VNP46A2 v2",
+      "layer": "Tip",
+      "status": "ok",
+      "note": "MQF == 0 float radiance"
+    },
+    {
+      "id": "usgs_quakes",
+      "label": "USGS ComCat",
+      "layer": "Tip",
+      "status": "ok",
+      "note": "/count preflight active"
+    },
+    {
+      "id": "opensky",
+      "label": "OpenSky OAuth2",
+      "layer": "Tip",
+      "status": "key_optional",
+      "note": "Bearer client_credentials"
+    },
+    {
+      "id": "cop_dem",
+      "label": "Copernicus GLO-30",
+      "layer": "Mask",
+      "status": "ok",
+      "note": "Unsigned S3 COG"
+    },
+    {
+      "id": "osm_overpass",
+      "label": "OSM Overpass",
+      "layer": "Mask",
+      "status": "ok",
+      "note": "Custom UA + disk cache"
+    }
+  ],
+  "packet_files": [
+    "aoi_01_engels2.json",
+    "aoi_02_diego_garcia.json",
+    "aoi_03_jiangnan_shipyard.json",
+    "aoi_04_newport_news.json",
+    "aoi_05_giga_texas.json",
+    "aoi_06_tsmc_fab21.json",
+    "aoi_07_bingham_mine.json",
+    "aoi_08_imperial_ag.json",
+    "aoi_09_lake_mead.json",
+    "aoi_10_donner_pass.json"
+  ]
+}

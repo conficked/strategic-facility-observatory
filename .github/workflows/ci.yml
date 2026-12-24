@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests-and-schemas:
+    name: Python Tests, Ruff & Schema Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install package with dev dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Run Ruff linter
+        run: ruff check src tests
+
+      - name: Validate GeoJSON registry and Evidence Packets against JSON Schemas
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from observatory.registry import validate_aoi_geojson
+          from observatory.packet_builder import validate_evidence_packet
+
+          reg = json.loads(Path("data/aoi_registry_starter.geojson").read_text(encoding="utf-8"))
+          validate_aoi_geojson(reg)
+          print(f"Validated AOI registry: {len(reg['features'])} features")
+
+          packets = sorted(Path("data/evidence_packets").glob("aoi_*.json"))
+          assert packets, "No evidence packets found in data/evidence_packets/"
+          for pkt_path in packets:
+              validate_evidence_packet(json.loads(pkt_path.read_text(encoding="utf-8")))
+          print(f"Validated {len(packets)} evidence packets")
+          PY
+
+      - name: Run pytest suite
+        run: pytest -v
+
+  web-build:
+    name: Static Frontend Typecheck & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Typecheck and build static bundle
+        run: npm run build

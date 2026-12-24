@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "packet_id": "pkt_aoi_07_bingham_mine_20261220T000000Z",
+  "aoi": {
+    "id": "aoi_07_bingham_mine",
+    "name": "Bingham Canyon Mine",
+    "country": "United States",
+    "category": "hard_negative_quarry",
+    "role": "hard_negative",
+    "bbox": [
+      -112.178,
+      40.502,
+      -112.125,
+      40.545
+    ],
+    "center_lat": 40.5231,
+    "center_lon": -112.1511
+  },
+  "window": {
+    "baseline_start": "2020-01-01",
+    "baseline_end": "2022-12-31",
+    "observation_date": "2026-12-20"
+  },
+  "status": "MASKED",
+  "confidence": 0.08,
+  "metrics": {
+    "sar_vv_zscore": 4.38,
+    "sar_vh_zscore": 2.85,
+    "orbit_direction": "ASCENDING",
+    "relative_orbit": 27,
+    "s2_valid_fraction": 1.0,
+    "s2_ndbi_zscore": 1.45,
+    "s2_ndvi_zscore": -0.6,
+    "vnp46a2_ntl_zscore": 0.42,
+    "firms_hotspots_7d": 0,
+    "rejection_reasons": [
+      "OSM landuse=quarry / industrial=mine context matched; Steep terrain (slope > 20\u00b0) covers 56.25% of AOI (SAR layover/shadow risk)",
+      "Gate 4 failed: steep DEM slope or OSM quarry/mine context",
+      "Gate 6: Single-pass SAR spike without consecutive pass or optical/NTL/FIRMS corroboration"
+    ],
+    "zscore_history": [
+      {
+        "date": "2026-10-21",
+        "sar_vv_z": 2.4,
+        "s2_ndbi_z": 1.1,
+        "ntl_z": 0.3
+      },
+      {
+        "date": "2026-11-02",
+        "sar_vv_z": 2.8,
+        "s2_ndbi_z": 1.3,
+        "ntl_z": 0.2
+      },
+      {
+        "date": "2026-11-14",
+        "sar_vv_z": 2.6,
+        "s2_ndbi_z": 1.2,
+        "ntl_z": 0.4
+      },
+      {
+        "date": "2026-12-08",
+        "sar_vv_z": 2.95,
+        "s2_ndbi_z": 1.4,
+        "ntl_z": 0.35
+      },
+      {
+        "date": "2026-12-20",
+        "sar_vv_z": 4.38,
+        "s2_ndbi_z": 1.45,
+        "ntl_z": 0.42
+      }
+    ]
+  },
+  "gates": {
+    "orbit_separated": true,
+    "cloud_snow_ok": true,
+    "water_tide_ok": true,
+    "dem_slope_quarry_ok": false,
+    "seasonal_zscore_pass": true,
+    "persistence_pass": false
+  },
+  "evidence_chips": {
+    "baseline_rgb": "sample_chips/aoi_07_bingham_mine_baseline.webp",
+    "latest_rgb": "sample_chips/aoi_07_bingham_mine_latest.webp",
+    "sar_diff": "sample_chips/aoi_07_bingham_mine_sar_diff.webp"
+  },
+  "provenance": {
+    "stac_items": [
+      "S1A_IW_GRDH_1SDV_20261220_ASC_REL027_aoi_07_bingham_mine",
+      "S2B_MSIL2A_20261219_aoi_07_bingham_mine",
+      "VNP46A2.A2026354.aoi_07_bingham_mine.002"
+    ],
+    "generated_at_utc": "2026-12-24T15:00:00Z",
+    "pipeline_version": "0.1.0",
+    "data_source_mode": "deterministic_benchmark_calibration"
+  }
+}

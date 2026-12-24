@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "packet_id": "pkt_aoi_09_lake_mead_20261220T000000Z",
+  "aoi": {
+    "id": "aoi_09_lake_mead",
+    "name": "Lake Mead (Virgin Basin Shoreline)",
+    "country": "United States",
+    "category": "hard_negative_seasonal_water",
+    "role": "hard_negative",
+    "bbox": [
+      -114.54,
+      36.085,
+      -114.455,
+      36.16
+    ],
+    "center_lat": 36.1242,
+    "center_lon": -114.4997
+  },
+  "window": {
+    "baseline_start": "2020-01-01",
+    "baseline_end": "2022-12-31",
+    "observation_date": "2026-12-20"
+  },
+  "status": "MASKED",
+  "confidence": 0.08,
+  "metrics": {
+    "sar_vv_zscore": 4.95,
+    "sar_vh_zscore": 3.45,
+    "orbit_direction": "ASCENDING",
+    "relative_orbit": 166,
+    "s2_valid_fraction": 1.0,
+    "s2_ndbi_zscore": 1.92,
+    "s2_ndvi_zscore": -0.8,
+    "vnp46a2_ntl_zscore": 0.12,
+    "firms_hotspots_7d": 0,
+    "rejection_reasons": [
+      "Oscillating water/shoreline pixel fraction 37.50% exceeds 20% (drawdown/tidal clutter suppressed)",
+      "Gate 3 failed: dynamic water/tidal shoreline mask triggered"
+    ],
+    "zscore_history": [
+      {
+        "date": "2026-10-21",
+        "sar_vv_z": 1.4,
+        "s2_ndbi_z": 0.8,
+        "ntl_z": 0.1
+      },
+      {
+        "date": "2026-11-02",
+        "sar_vv_z": 2.1,
+        "s2_ndbi_z": 1.2,
+        "ntl_z": 0.08
+      },
+      {
+        "date": "2026-11-14",
+        "sar_vv_z": 2.8,
+        "s2_ndbi_z": 1.5,
+        "ntl_z": 0.1
+      },
+      {
+        "date": "2026-12-08",
+        "sar_vv_z": 3.35,
+        "s2_ndbi_z": 1.75,
+        "ntl_z": 0.11
+      },
+      {
+        "date": "2026-12-20",
+        "sar_vv_z": 4.95,
+        "s2_ndbi_z": 1.92,
+        "ntl_z": 0.12
+      }
+    ]
+  },
+  "gates": {
+    "orbit_separated": true,
+    "cloud_snow_ok": true,
+    "water_tide_ok": false,
+    "dem_slope_quarry_ok": true,
+    "seasonal_zscore_pass": true,
+    "persistence_pass": true
+  },
+  "evidence_chips": {
+    "baseline_rgb": "sample_chips/aoi_09_lake_mead_baseline.webp",
+    "latest_rgb": "sample_chips/aoi_09_lake_mead_latest.webp",
+    "sar_diff": "sample_chips/aoi_09_lake_mead_sar_diff.webp"
+  },
+  "provenance": {
+    "stac_items": [
+      "S1A_IW_GRDH_1SDV_20261220_ASC_REL166_aoi_09_lake_mead",
+      "S2B_MSIL2A_20261219_aoi_09_lake_mead",
+      "VNP46A2.A2026354.aoi_09_lake_mead.002"
+    ],
+    "generated_at_utc": "2026-12-24T15:00:00Z",
+    "pipeline_version": "0.1.0",
+    "data_source_mode": "deterministic_benchmark_calibration"
+  }
+}

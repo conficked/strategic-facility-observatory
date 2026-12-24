@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0.0",
+  "packet_id": "pkt_aoi_01_engels2_20261220T000000Z",
+  "aoi": {
+    "id": "aoi_01_engels2",
+    "name": "Engels-2 Air Base",
+    "country": "Russia",
+    "category": "airbase",
+    "role": "positive",
+    "bbox": [
+      46.175,
+      51.455,
+      46.245,
+      51.505
+    ],
+    "center_lat": 51.4811,
+    "center_lon": 46.2106
+  },
+  "window": {
+    "baseline_start": "2020-01-01",
+    "baseline_end": "2022-12-31",
+    "observation_date": "2026-12-20"
+  },
+  "status": "VERIFIED_CHANGE",
+  "confidence": 0.87,
+  "metrics": {
+    "sar_vv_zscore": 4.83,
+    "sar_vh_zscore": 3.22,
+    "orbit_direction": "DESCENDING",
+    "relative_orbit": 123,
+    "s2_valid_fraction": 0.91,
+    "s2_ndbi_zscore": 2.45,
+    "s2_ndvi_zscore": -1.85,
+    "vnp46a2_ntl_zscore": 2.15,
+    "firms_hotspots_7d": 2,
+    "rejection_reasons": [],
+    "zscore_history": [
+      {
+        "date": "2026-10-21",
+        "sar_vv_z": 1.1,
+        "s2_ndbi_z": 0.8,
+        "ntl_z": 0.5
+      },
+      {
+        "date": "2026-11-02",
+        "sar_vv_z": 1.4,
+        "s2_ndbi_z": 1.1,
+        "ntl_z": 0.8
+      },
+      {
+        "date": "2026-11-14",
+        "sar_vv_z": 2.2,
+        "s2_ndbi_z": 1.6,
+        "ntl_z": 1.2
+      },
+      {
+        "date": "2026-12-08",
+        "sar_vv_z": 3.18,
+        "s2_ndbi_z": 2.15,
+        "ntl_z": 1.85
+      },
+      {
+        "date": "2026-12-20",
+        "sar_vv_z": 4.83,
+        "s2_ndbi_z": 2.45,
+        "ntl_z": 2.15
+      }
+    ]
+  },
+  "gates": {
+    "orbit_separated": true,
+    "cloud_snow_ok": true,
+    "water_tide_ok": true,
+    "dem_slope_quarry_ok": true,
+    "seasonal_zscore_pass": true,
+    "persistence_pass": true
+  },
+  "evidence_chips": {
+    "baseline_rgb": "sample_chips/aoi_01_engels2_baseline.webp",
+    "latest_rgb": "sample_chips/aoi_01_engels2_latest.webp",
+    "sar_diff": "sample_chips/aoi_01_engels2_sar_diff.webp"
+  },
+  "provenance": {
+    "stac_items": [
+      "S1A_IW_GRDH_1SDV_20261220_DES_REL123_aoi_01_engels2",
+      "S2B_MSIL2A_20261219_aoi_01_engels2",
+      "VNP46A2.A2026354.aoi_01_engels2.002"
+    ],
+    "generated_at_utc": "2026-12-24T15:00:00Z",
+    "pipeline_version": "0.1.0",
+    "data_source_mode": "deterministic_benchmark_calibration"
+  }
+}
