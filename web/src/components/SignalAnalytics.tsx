@@ -1,10 +1,20 @@
 import React, { useState } from 'react';
-import { STATUS_COLORS, type EvidencePacket, type PacketManifest } from '../types';
+import {
+  STATUS_COLORS,
+  type EvidencePacket,
+  type GlobalFacilitySite,
+  type PacketManifest,
+  type S2ChangeCollection,
+} from '../types';
 
 interface SignalAnalyticsProps {
+  sites: GlobalFacilitySite[];
   packets: EvidencePacket[];
   manifest: PacketManifest | null;
-  onInspectOnGlobe: (aoiId: string) => void;
+  s2Changes: S2ChangeCollection | null;
+  globalSeismicCount: number;
+  eonetCount: number;
+  onInspectOnGlobe: (siteId: string) => void;
 }
 
 const SERIES_COLORS = [
@@ -21,15 +31,22 @@ const SERIES_COLORS = [
 ];
 
 export const SignalAnalytics: React.FC<SignalAnalyticsProps> = ({
+  sites,
   packets,
   manifest,
+  s2Changes,
+  globalSeismicCount,
+  eonetCount,
   onInspectOnGlobe,
 }) => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const sb = manifest?.scoreboard;
   const years = [2020, 2021, 2022, 2023, 2024, 2025, 2026];
 
-  // Comparative 2020-normalized ΔNDBI chart geometry covering full physical range (including Donner Pass -0.592 snowpack drop)
+  const totalBuildings = sites.reduce((acc, s) => acc + (s.structure_summary?.counts.buildings ?? 0), 0);
+  const totalS2Polys = s2Changes?.features.length ?? 0;
+
+  // Comparative 2020-normalized ΔNDBI chart geometry covering full physical range
   const W = 680;
   const H = 260;
   const padL = 52;
@@ -51,41 +68,39 @@ export const SignalAnalytics: React.FC<SignalAnalyticsProps> = ({
 
   return (
     <div className="analytics-workspace">
-      {/* Top KPI Strip */}
+      {/* Top Global KPI Strip */}
       <div className="kpi-strip">
         <div className="kpi-card">
-          <div className="kpi-label">Validation Precision / Recall</div>
+          <div className="kpi-label">Global Strategic Coverage</div>
+          <div className="kpi-value mono">{sites.length} Facilities · 6 Continents</div>
+          <div className="kpi-sub">
+            {totalBuildings.toLocaleString()} mapped OSM 3D structures · 13-yr 0.3m Wayback
+          </div>
+        </div>
+        <div className="kpi-card">
+          <div className="kpi-label">Benchmark Precision / Recall</div>
           <div className="kpi-value mono">
             {sb ? `${Math.round(sb.precision * 100)}% / ${Math.round(sb.recall * 100)}%` : '—'}
           </div>
           <div className="kpi-sub">
-            {sb ? `${sb.true_positives} TP · ${sb.false_positives} FP · ${sb.true_negatives} TN · ${sb.false_negatives} FN` : ''}
+            {sb
+              ? `${sb.true_positives} TP · ${sb.false_positives} FP · ${sb.true_negatives} TN · ${sb.false_negatives} FN`
+              : ''}
           </div>
         </div>
         <div className="kpi-card">
-          <div className="kpi-label">Multi-Year S2 L2A Stack</div>
-          <div className="kpi-value mono">
-            {packets.reduce((acc, p) => acc + (p.metrics.timeseries_frames?.length ?? 0), 0)} Frames
-          </div>
-          <div className="kpi-sub">Real 2020–2026 bands (B03/B04/B08/B11/SCL)</div>
-        </div>
-        <div className="kpi-card">
-          <div className="kpi-label">Ingested Reference Telemetry</div>
-          <div className="kpi-value mono">
-            {manifest?.ingested_reference_feeds?.sentinel1_scenes_total ?? 0} S1 ·{' '}
-            {manifest?.ingested_reference_feeds?.sentinel2_scenes_total ?? 0} S2
-          </div>
+          <div className="kpi-label">Sentinel-2 Vector Detections</div>
+          <div className="kpi-value mono">{totalS2Polys} Change Polygons</div>
           <div className="kpi-sub">
-            {manifest?.ingested_reference_feeds?.usgs_quakes_12m_total ?? 0} USGS Quakes ·{' '}
-            {manifest?.ingested_reference_feeds?.osm_elements_total ?? 0} OSM v2
+            70 real L2A multi-spectral frames (B03/B04/B08/B11/SCL) · 2020–2026
           </div>
         </div>
         <div className="kpi-card">
-          <div className="kpi-label">Topography Coverage</div>
+          <div className="kpi-label">Planetary Live Telemetry</div>
           <div className="kpi-value mono">
-            {manifest?.ingested_reference_feeds?.dem_tiles_total ?? 12} GLO-30 Tiles
+            {globalSeismicCount.toLocaleString()} M2.5+ · {eonetCount} EONET
           </div>
-          <div className="kpi-sub">Real 30m Copernicus DSM slope & relief profiles</div>
+          <div className="kpi-sub">Live USGS 30d global seismicity + NASA EONET + 10 Straits</div>
         </div>
       </div>
 
@@ -97,7 +112,7 @@ export const SignalAnalytics: React.FC<SignalAnalyticsProps> = ({
             <div>
               <h3>Measured Built-Up Index Trajectory (ΔNDBI, 2020 = 0.00)</h3>
               <p className="panel-sub">
-                Computed directly from Sentinel-2 L2A SWIR (B11) & NIR (B08) bands across all 10 sites · hover legend to isolate
+                Computed directly from Sentinel-2 L2A SWIR (B11) &amp; NIR (B08) bands across all 10 benchmark sites · hover legend to isolate
               </p>
             </div>
           </div>

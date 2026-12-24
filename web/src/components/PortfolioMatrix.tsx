@@ -2,257 +2,263 @@ import React, { useMemo, useState } from 'react';
 import {
   CATEGORY_LABELS,
   STATUS_COLORS,
-  type AoiRole,
   type EvidencePacket,
+  type GlobalFacilitySite,
 } from '../types';
 
 interface PortfolioMatrixProps {
+  sites: GlobalFacilitySite[];
   packets: EvidencePacket[];
-  selectedAoiId: string | null;
-  onInspectOnGlobe: (aoiId: string) => void;
+  packetById: Map<string, EvidencePacket>;
+  selectedSiteId: string | null;
+  onInspectOnGlobe: (siteId: string) => void;
 }
 
-type SortKey =
-  | 'name'
-  | 'status'
-  | 'sar_vv_z'
-  | 'ndbi_delta'
-  | 'relief'
-  | 'steep'
-  | 's1'
-  | 'osm'
-  | 'usgs'
-  | 'conf';
+type SortKey = 'name' | 'region' | 'tier' | 'buildings' | 'changeHa' | 'ndbi' | 'relief' | 'confidence';
 
 export const PortfolioMatrix: React.FC<PortfolioMatrixProps> = ({
-  packets,
-  selectedAoiId,
+  sites,
+  packetById,
+  selectedSiteId,
   onInspectOnGlobe,
 }) => {
-  const [roleFilter, setRoleFilter] = useState<'all' | AoiRole>('all');
-  const [query, setQuery] = useState('');
-  const [sortKey, setSortKey] = useState<SortKey>('conf');
+  const [sortKey, setSortKey] = useState<SortKey>('buildings');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [tierFilter, setTierFilter] = useState<'all' | 'benchmark_verified' | 'global_horizon'>('all');
+  const [query, setQuery] = useState('');
 
-  const toggleSort = (key: SortKey) => {
-    if (sortKey === key) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
-    else {
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
       setSortKey(key);
-      setSortDir('desc');
+      setSortDir(key === 'name' || key === 'region' ? 'asc' : 'desc');
     }
   };
 
   const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const filtered = packets.filter((p) => {
-      if (roleFilter !== 'all' && p.aoi.role !== roleFilter) return false;
-      if (q && !`${p.aoi.name} ${p.aoi.country} ${p.aoi.id} ${p.aoi.category}`.toLowerCase().includes(q)) {
-        return false;
+    const list = sites.filter((s) => {
+      if (tierFilter !== 'all' && s.tier !== tierFilter) return false;
+      if (query.trim()) {
+        const q = query.trim().toLowerCase();
+        const hay = `${s.name} ${s.country} ${s.region} ${s.category} ${s.id}`.toLowerCase();
+        if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    const val = (p: EvidencePacket, key: SortKey): number | string => {
-      switch (key) {
+    const dir = sortDir === 'asc' ? 1 : -1;
+    return [...list].sort((a, b) => {
+      const pa = packetById.get(a.id);
+      const pb = packetById.get(b.id);
+      switch (sortKey) {
         case 'name':
-          return p.aoi.name;
-        case 'status':
-          return p.status;
-        case 'sar_vv_z':
-          return Math.abs(p.metrics.sar_vv_zscore ?? 0);
-        case 'ndbi_delta':
-          return p.metrics.real_ndbi_delta ?? 0;
+          return a.name.localeCompare(b.name) * dir;
+        case 'region':
+          return a.region.localeCompare(b.region) * dir;
+        case 'tier':
+          return a.tier.localeCompare(b.tier) * dir;
+        case 'buildings':
+          return ((a.structure_summary?.counts.buildings ?? 0) - (b.structure_summary?.counts.buildings ?? 0)) * dir;
+        case 'changeHa':
+          return ((a.s2_change_summary?.built_up_change_ha ?? -1) - (b.s2_change_summary?.built_up_change_ha ?? -1)) * dir;
+        case 'ndbi':
+          return ((pa?.metrics.real_ndbi_delta ?? -9) - (pb?.metrics.real_ndbi_delta ?? -9)) * dir;
         case 'relief':
-          return p.metrics.dem_stats?.relief_m ?? 0;
-        case 'steep':
-          return p.metrics.dem_stats?.steep_fraction_gt20 ?? 0;
-        case 's1':
-          return p.metrics.s1_scene_count_90d ?? 0;
-        case 'osm':
-          return p.metrics.osm_feature_count ?? 0;
-        case 'usgs':
-          return p.metrics.usgs_quakes_12m ?? 0;
-        case 'conf':
-          return p.confidence;
+          return ((pa?.metrics.dem_stats?.relief_m ?? -1) - (pb?.metrics.dem_stats?.relief_m ?? -1)) * dir;
+        case 'confidence':
+          return ((pa?.confidence ?? 0) - (pb?.confidence ?? 0)) * dir;
       }
-    };
-
-    return [...filtered].sort((a, b) => {
-      const va = val(a, sortKey);
-      const vb = val(b, sortKey);
-      const cmp = typeof va === 'string' && typeof vb === 'string'
-        ? va.localeCompare(vb)
-        : Number(va) - Number(vb);
-      return sortDir === 'asc' ? cmp : -cmp;
     });
-  }, [packets, roleFilter, query, sortKey, sortDir]);
+  }, [sites, packetById, tierFilter, query, sortKey, sortDir]);
 
   const handleExportCsv = () => {
-    const headers = [
-      'id', 'name', 'country', 'role', 'category', 'status', 'confidence',
-      'sar_vv_zscore', 'real_ndbi_delta', 'real_ndvi_delta',
-      'dem_min_m', 'dem_max_m', 'dem_steep_gt20_frac',
-      's1_scenes', 's2_scenes', 'osm_features', 'usgs_quakes_12m',
+    const header = [
+      'id',
+      'name',
+      'country',
+      'region',
+      'category',
+      'tier',
+      'status',
+      'mapped_buildings',
+      'aeroways',
+      'rail_segments',
+      's2_built_up_change_ha',
+      'real_ndbi_delta',
+      'dem_relief_m',
+      'confidence',
     ];
-    const lines = [
-      headers.join(','),
-      ...rows.map((p) =>
+    const csvRows = [header.join(',')];
+    for (const s of rows) {
+      const p = packetById.get(s.id);
+      csvRows.push(
         [
-          p.aoi.id,
-          `"${p.aoi.name}"`,
-          `"${p.aoi.country}"`,
-          p.aoi.role,
-          p.aoi.category,
-          p.status,
-          p.confidence,
-          p.metrics.sar_vv_zscore ?? '',
-          p.metrics.real_ndbi_delta ?? '',
-          p.metrics.real_ndvi_delta ?? '',
-          p.metrics.dem_stats?.min_elev_m ?? '',
-          p.metrics.dem_stats?.max_elev_m ?? '',
-          p.metrics.dem_stats?.steep_fraction_gt20 ?? '',
-          p.metrics.s1_scene_count_90d ?? 0,
-          p.metrics.s2_scene_count_90d ?? 0,
-          p.metrics.osm_feature_count ?? 0,
-          p.metrics.usgs_quakes_12m ?? 0,
+          s.id,
+          `"${s.name.replace(/"/g, '""')}"`,
+          `"${s.country}"`,
+          `"${s.region}"`,
+          s.category,
+          s.tier,
+          p?.status ?? 'HORIZON_MONITORED',
+          s.structure_summary?.counts.buildings ?? 0,
+          s.structure_summary?.counts.aeroways ?? 0,
+          s.structure_summary?.counts.rail_segments ?? 0,
+          s.s2_change_summary?.built_up_change_ha ?? '',
+          p?.metrics.real_ndbi_delta ?? '',
+          p?.metrics.dem_stats?.relief_m ?? '',
+          p?.confidence ?? '',
         ].join(',')
-      ),
-    ];
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      );
+    }
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'observatory_facility_matrix.csv';
+    a.download = 'global_strategic_facilities_matrix.csv';
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  const sortMark = (key: SortKey) => (sortKey === key ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '');
+  const arrow = (k: SortKey) => (sortKey === k ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '');
+  const totalBuildings = rows.reduce((acc, s) => acc + (s.structure_summary?.counts.buildings ?? 0), 0);
 
   return (
     <div className="matrix-workspace">
       <div className="matrix-toolbar">
-        <div className="matrix-toolbar-left">
-          <h2>Facility Object Matrix</h2>
-          <span className="mono muted">{rows.length} of {packets.length} objects</span>
+        <div className="matrix-title-block">
+          <h2>Global Strategic Object Matrix</h2>
+          <span className="muted">
+            {rows.length} facilities across 6 continents · {totalBuildings.toLocaleString()} mapped OSM structures · 0.3m 13-yr Wayback ready
+          </span>
+        </div>
+        <div className="matrix-controls">
           <input
             type="search"
-            className="dock-input"
-            placeholder="Filter objects..."
+            className="dock-input matrix-search"
+            placeholder="Filter facility, country, region, sector…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           <div className="seg-group compact">
-            {(['all', 'positive', 'hard_negative'] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                className={roleFilter === r ? 'seg-item active' : 'seg-item'}
-                onClick={() => setRoleFilter(r)}
-              >
-                {r === 'all' ? 'All' : r === 'positive' ? 'Monitored' : 'Calibration Neg'}
-              </button>
-            ))}
+            <button
+              type="button"
+              className={tierFilter === 'all' ? 'seg-item active' : 'seg-item'}
+              onClick={() => setTierFilter('all')}
+            >
+              All ({sites.length})
+            </button>
+            <button
+              type="button"
+              className={tierFilter === 'benchmark_verified' ? 'seg-item active' : 'seg-item'}
+              onClick={() => setTierFilter('benchmark_verified')}
+            >
+              Benchmark (10)
+            </button>
+            <button
+              type="button"
+              className={tierFilter === 'global_horizon' ? 'seg-item active' : 'seg-item'}
+              onClick={() => setTierFilter('global_horizon')}
+            >
+              Global Horizon (16)
+            </button>
           </div>
+          <button id="btn-export-csv" type="button" className="btn-outline" onClick={handleExportCsv}>
+            Export CSV
+          </button>
         </div>
-        <button id="btn-export-csv" type="button" className="btn-outline" onClick={handleExportCsv}>
-          Export CSV
-        </button>
       </div>
 
       <div className="matrix-table-wrap">
-        <table className="object-table">
+        <table className="data-grid">
           <thead>
             <tr>
-              <th onClick={() => toggleSort('name')}>Facility{sortMark('name')}</th>
-              <th onClick={() => toggleSort('status')}>Status{sortMark('status')}</th>
-              <th className="num" onClick={() => toggleSort('sar_vv_z')}>SAR VV Z{sortMark('sar_vv_z')}</th>
-              <th className="num" onClick={() => toggleSort('ndbi_delta')}>ΔNDBI (20–26){sortMark('ndbi_delta')}</th>
-              <th className="num" onClick={() => toggleSort('relief')}>DEM Range (m){sortMark('relief')}</th>
-              <th className="num" onClick={() => toggleSort('steep')}>Slope &gt;20°{sortMark('steep')}</th>
-              <th className="num" onClick={() => toggleSort('s1')}>S1 / S2{sortMark('s1')}</th>
-              <th className="num" onClick={() => toggleSort('osm')}>OSM v2{sortMark('osm')}</th>
-              <th className="num" onClick={() => toggleSort('usgs')}>USGS 12m{sortMark('usgs')}</th>
-              <th>Gates (G1–G6)</th>
-              <th className="num" onClick={() => toggleSort('conf')}>Conf{sortMark('conf')}</th>
+              <th onClick={() => handleSort('name')}>Facility{arrow('name')}</th>
+              <th onClick={() => handleSort('region')}>Region{arrow('region')}</th>
+              <th onClick={() => handleSort('tier')}>Classification{arrow('tier')}</th>
+              <th className="num" onClick={() => handleSort('buildings')}>
+                OSM Bldgs{arrow('buildings')}
+              </th>
+              <th className="num" onClick={() => handleSort('changeHa')}>
+                S2 Built Δ (ha){arrow('changeHa')}
+              </th>
+              <th className="num" onClick={() => handleSort('ndbi')}>
+                ΔNDBI (20–26){arrow('ndbi')}
+              </th>
+              <th className="num" onClick={() => handleSort('relief')}>
+                DEM Relief{arrow('relief')}
+              </th>
+              <th className="num">Wayback Window</th>
+              <th className="num" onClick={() => handleSort('confidence')}>
+                Conf{arrow('confidence')}
+              </th>
               <th />
             </tr>
           </thead>
           <tbody>
-            {rows.map((p) => {
-              const st = STATUS_COLORS[p.status];
-              const dem = p.metrics.dem_stats;
-              const steepPct = (dem?.steep_fraction_gt20 ?? 0) * 100;
-              const ndbiD = p.metrics.real_ndbi_delta ?? 0;
-              const gateOrder: Array<keyof EvidencePacket['gates']> = [
-                'orbit_separated',
-                'cloud_snow_ok',
-                'water_tide_ok',
-                'dem_slope_quarry_ok',
-                'seasonal_zscore_pass',
-                'persistence_pass',
-              ];
+            {rows.map((s) => {
+              const p = packetById.get(s.id);
+              const st = p ? STATUS_COLORS[p.status] : null;
+              const isSelected = s.id === selectedSiteId;
+              const bldgs = s.structure_summary?.counts.buildings ?? 0;
+              const aero = s.structure_summary?.counts.aeroways ?? 0;
+              const rail = s.structure_summary?.counts.rail_segments ?? 0;
+              const ndbiD = p?.metrics.real_ndbi_delta;
+              const changeHa = s.s2_change_summary?.built_up_change_ha;
+
               return (
-                <tr
-                  key={p.aoi.id}
-                  className={p.aoi.id === selectedAoiId ? 'selected' : ''}
-                  onClick={() => onInspectOnGlobe(p.aoi.id)}
-                >
+                <tr key={s.id} className={isSelected ? 'selected' : undefined}>
                   <td>
-                    <div className="cell-primary">{p.aoi.name}</div>
-                    <div className="cell-secondary">
-                      {p.aoi.country} · {CATEGORY_LABELS[p.aoi.category] ?? p.aoi.category}
+                    <div className="cell-primary">{s.name}</div>
+                    <div className="cell-sub mono">
+                      {s.country} · {CATEGORY_LABELS[s.category] ?? s.category}
                     </div>
                   </td>
+                  <td>{s.region}</td>
                   <td>
-                    <span className="status-chip" style={{ color: st.hex }}>
-                      <span className="dot" style={{ backgroundColor: st.hex }} />
-                      {st.label}
-                    </span>
-                  </td>
-                  <td className="num mono">{p.metrics.sar_vv_zscore?.toFixed(2) ?? '—'}σ</td>
-                  <td className="num mono" style={{ color: ndbiD > 0.03 ? '#f59e0b' : ndbiD < -0.1 ? '#60a5fa' : undefined }}>
-                    {ndbiD >= 0 ? `+${ndbiD.toFixed(3)}` : ndbiD.toFixed(3)}
-                  </td>
-                  <td className="num mono">
-                    {dem ? `${Math.round(dem.min_elev_m)}..${Math.round(dem.max_elev_m)}` : '—'}
-                  </td>
-                  <td className="num mono">
-                    <span className={steepPct > 25 ? 'warn-text' : ''}>{steepPct.toFixed(1)}%</span>
+                    {st ? (
+                      <span className="status-chip" style={{ color: st.hex }}>
+                        <span className="dot" style={{ backgroundColor: st.hex }} />
+                        {st.label}
+                      </span>
+                    ) : (
+                      <span className="status-chip" style={{ color: '#38bdf8' }}>
+                        <span className="dot" style={{ backgroundColor: '#38bdf8' }} />
+                        Global 3D
+                      </span>
+                    )}
                   </td>
                   <td className="num mono">
-                    {p.metrics.s1_scene_count_90d ?? 0} / {p.metrics.s2_scene_count_90d ?? 0}
+                    <div>{bldgs > 0 ? bldgs.toLocaleString() : '—'}</div>
+                    {(aero > 0 || rail > 0) && (
+                      <div className="cell-sub">
+                        {aero > 0 ? `${aero} aero ` : ''}
+                        {rail > 0 ? `${rail} rail` : ''}
+                      </div>
+                    )}
                   </td>
                   <td className="num mono">
-                    {p.metrics.osm_feature_count ?? 0}
-                    {p.metrics.osm_quarry_detected ? ' · QRY' : ''}
+                    {changeHa != null ? `${changeHa.toFixed(1)} ha` : '0.3m WB'}
                   </td>
                   <td className="num mono">
-                    {p.metrics.usgs_quakes_12m ?? 0}
-                    {p.metrics.usgs_max_mag_12m ? ` (M${p.metrics.usgs_max_mag_12m.toFixed(1)})` : ''}
+                    {ndbiD != null ? (ndbiD >= 0 ? `+${ndbiD.toFixed(3)}` : ndbiD.toFixed(3)) : '—'}
                   </td>
-                  <td>
-                    <div className="mini-gates">
-                      {gateOrder.map((k, idx) => (
-                        <span
-                          key={k}
-                          title={`G${idx + 1}: ${p.gates[k] ? 'PASS' : 'REJECT'}`}
-                          className={p.gates[k] ? 'mg pass' : 'mg fail'}
-                        />
-                      ))}
-                    </div>
+                  <td className="num mono">
+                    {p?.metrics.dem_stats ? `${Math.round(p.metrics.dem_stats.relief_m)}m` : '3D DEM'}
                   </td>
-                  <td className="num mono">{Math.round(p.confidence * 100)}%</td>
+                  <td className="num mono">
+                    {s.compare_years[0]} → {s.compare_years[1]}
+                  </td>
+                  <td className="num mono">
+                    {p ? `${Math.round(p.confidence * 100)}%` : '—'}
+                  </td>
                   <td className="num">
                     <button
                       type="button"
-                      className="btn-link"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onInspectOnGlobe(p.aoi.id);
-                      }}
+                      className="btn-outline"
+                      onClick={() => onInspectOnGlobe(s.id)}
                     >
-                      Globe →
+                      3D Globe →
                     </button>
                   </td>
                 </tr>

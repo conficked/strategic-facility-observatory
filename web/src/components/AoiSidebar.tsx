@@ -2,32 +2,40 @@ import React from 'react';
 import {
   CATEGORY_LABELS,
   STATUS_COLORS,
-  type AoiRole,
   type BasemapMode,
   type EvidencePacket,
+  type GlobalFacilitySite,
   type ProjectionMode,
 } from '../types';
 
+export type TierFilter = 'all' | 'benchmark_verified' | 'global_horizon';
+
 export interface LayerVisibility {
   terrain3d: boolean;
-  s2Raster: boolean;
+  buildings3d: boolean;
+  s2ChangePolygons: boolean;
+  globalSeismic: boolean;
+  eonetEvents: boolean;
+  maritimeCorridors: boolean;
+  viirsNight: boolean;
+  s2RawRaster: boolean;
   aoiPolygons: boolean;
-  osmVectors: boolean;
-  usgsSeismic: boolean;
 }
 
 interface AoiSidebarProps {
-  packets: EvidencePacket[];
-  selectedAoiId: string | null;
-  roleFilter: 'all' | AoiRole;
+  sites: GlobalFacilitySite[];
+  packetById: Map<string, EvidencePacket>;
+  selectedSiteId: string | null;
+  tierFilter: TierFilter;
   searchQuery: string;
   layers: LayerVisibility;
   basemapMode: BasemapMode;
   projectionMode: ProjectionMode;
-  quakeCount: number;
-  osmCount: number;
-  onSelectAoi: (aoiId: string) => void;
-  onChangeRole: (role: 'all' | AoiRole) => void;
+  s2PolyCount: number;
+  globalQuakeCount: number;
+  eonetCount: number;
+  onSelectSite: (siteId: string) => void;
+  onChangeTier: (tier: TierFilter) => void;
   onChangeSearch: (query: string) => void;
   onToggleLayer: (key: keyof LayerVisibility) => void;
   onToggleBasemap: (mode: BasemapMode) => void;
@@ -36,42 +44,44 @@ interface AoiSidebarProps {
 }
 
 export const AoiSidebar: React.FC<AoiSidebarProps> = ({
-  packets,
-  selectedAoiId,
-  roleFilter,
+  sites,
+  packetById,
+  selectedSiteId,
+  tierFilter,
   searchQuery,
   layers,
   basemapMode,
   projectionMode,
-  quakeCount,
-  osmCount,
-  onSelectAoi,
-  onChangeRole,
+  s2PolyCount,
+  globalQuakeCount,
+  eonetCount,
+  onSelectSite,
+  onChangeTier,
   onChangeSearch,
   onToggleLayer,
   onToggleBasemap,
   onToggleProjection,
   onResetWorldView,
 }) => {
-  const filtered = packets.filter((pkt) => {
-    if (roleFilter !== 'all' && pkt.aoi.role !== roleFilter) return false;
+  const filtered = sites.filter((site) => {
+    if (tierFilter !== 'all' && site.tier !== tierFilter) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
-      const hay = `${pkt.aoi.name} ${pkt.aoi.country} ${pkt.aoi.id} ${pkt.aoi.category}`.toLowerCase();
+      const hay = `${site.name} ${site.country} ${site.region} ${site.id} ${site.category}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
 
-  const posCount = packets.filter((p) => p.aoi.role === 'positive').length;
-  const negCount = packets.filter((p) => p.aoi.role === 'hard_negative').length;
+  const benchCount = sites.filter((s) => s.tier === 'benchmark_verified').length;
+  const horizonCount = sites.filter((s) => s.tier === 'global_horizon').length;
 
   return (
-    <aside className="dock-left" aria-label="Facilities and map layers explorer">
-      {/* Section 1: Facilities Directory */}
+    <aside className="dock-left" aria-label="Global strategic facilities and planetary layers">
+      {/* Section 1: Global Facilities Directory (26 Sites) */}
       <div className="explorer-head">
         <div className="sec-header">
-          <span>Facilities ({filtered.length})</span>
+          <span>Strategic Sites ({filtered.length})</span>
           <button id="btn-reset-view" type="button" className="btn-link" onClick={onResetWorldView}>
             Global Orbit
           </button>
@@ -80,69 +90,73 @@ export const AoiSidebar: React.FC<AoiSidebarProps> = ({
           id="aoi-search-input"
           type="search"
           className="dock-input"
-          placeholder="Filter site, country, ID..."
+          placeholder="Filter 26 sites, region, sector…"
           value={searchQuery}
           onChange={(e) => onChangeSearch(e.target.value)}
         />
         <div className="seg-group compact full">
           <button
-            id="filter-role-all"
+            id="filter-tier-all"
             type="button"
-            className={roleFilter === 'all' ? 'seg-item active' : 'seg-item'}
-            onClick={() => onChangeRole('all')}
+            className={tierFilter === 'all' ? 'seg-item active' : 'seg-item'}
+            onClick={() => onChangeTier('all')}
           >
-            All ({packets.length})
+            All ({sites.length})
           </button>
           <button
-            id="filter-role-positive"
+            id="filter-tier-benchmark"
             type="button"
-            className={roleFilter === 'positive' ? 'seg-item active' : 'seg-item'}
-            onClick={() => onChangeRole('positive')}
+            className={tierFilter === 'benchmark_verified' ? 'seg-item active' : 'seg-item'}
+            onClick={() => onChangeTier('benchmark_verified')}
           >
-            Sites ({posCount})
+            Bench ({benchCount})
           </button>
           <button
-            id="filter-role-hard-negative"
+            id="filter-tier-horizon"
             type="button"
-            className={roleFilter === 'hard_negative' ? 'seg-item active' : 'seg-item'}
-            onClick={() => onChangeRole('hard_negative')}
+            className={tierFilter === 'global_horizon' ? 'seg-item active' : 'seg-item'}
+            onClick={() => onChangeTier('global_horizon')}
           >
-            Neg ({negCount})
+            Global ({horizonCount})
           </button>
         </div>
       </div>
 
       <div className="explorer-list" role="list">
-        {filtered.map((pkt) => {
-          const st = STATUS_COLORS[pkt.status];
-          const isSelected = pkt.aoi.id === selectedAoiId;
-          const passedGates = Object.values(pkt.gates).filter(Boolean).length;
-          const ndbiD = pkt.metrics.real_ndbi_delta;
-          const steepPct = pkt.metrics.dem_stats
-            ? (pkt.metrics.dem_stats.steep_fraction_gt20 * 100).toFixed(0)
-            : null;
+        {filtered.map((site) => {
+          const pkt = packetById.get(site.id);
+          const isSelected = site.id === selectedSiteId;
+          const dotColor = pkt ? STATUS_COLORS[pkt.status].hex : '#38bdf8';
+          const bldgs = site.structure_summary?.counts.buildings ?? 0;
+          const passedGates = pkt ? Object.values(pkt.gates).filter(Boolean).length : null;
+          const changeHa = site.s2_change_summary?.built_up_change_ha ?? 0;
+
           return (
             <button
-              key={pkt.aoi.id}
-              id={`aoi-item-${pkt.aoi.id}`}
+              key={site.id}
+              id={`aoi-item-${site.id}`}
               type="button"
               role="listitem"
               className={isSelected ? 'site-row selected' : 'site-row'}
-              onClick={() => onSelectAoi(pkt.aoi.id)}
+              onClick={() => onSelectSite(site.id)}
             >
               <div className="site-row-top">
-                <span className="dot" style={{ backgroundColor: st.hex }} />
-                <span className="site-name">{pkt.aoi.name}</span>
-                <span className="site-score mono">{passedGates}/6</span>
+                <span className="dot" style={{ backgroundColor: dotColor }} />
+                <span className="site-name">{site.name}</span>
+                <span className="site-score mono">
+                  {passedGates !== null ? `${passedGates}/6` : site.compare_years[0]}
+                </span>
               </div>
               <div className="site-row-sub">
-                <span>{CATEGORY_LABELS[pkt.aoi.category] ?? pkt.aoi.category}</span>
+                <span>
+                  {site.country} · {CATEGORY_LABELS[site.category] ?? site.category}
+                </span>
                 <span className="mono">
-                  {pkt.aoi.role === 'hard_negative' && steepPct && Number(steepPct) > 25
-                    ? `slope ${steepPct}%`
-                    : ndbiD !== undefined
-                      ? `ΔNDBI ${ndbiD >= 0 ? '+' : ''}${ndbiD.toFixed(2)}`
-                      : `VV ${pkt.metrics.sar_vv_zscore?.toFixed(1)}σ`}
+                  {bldgs > 0
+                    ? `${bldgs.toLocaleString()} bldg`
+                    : changeHa > 1
+                      ? `+${Math.round(changeHa)} ha`
+                      : site.region.split(' ')[0]}
                 </span>
               </div>
             </button>
@@ -150,10 +164,10 @@ export const AoiSidebar: React.FC<AoiSidebarProps> = ({
         })}
       </div>
 
-      {/* Section 2: Docked Geospatial Layer Tree */}
+      {/* Section 2: Docked Planetary & 3D Geospatial Layer Tree */}
       <div className="layer-tree">
         <div className="sec-header">
-          <span>Spatial Data Layers</span>
+          <span>3D &amp; Planetary Layers</span>
         </div>
 
         <label className="layer-toggle" htmlFor="layer-terrain3d">
@@ -163,52 +177,85 @@ export const AoiSidebar: React.FC<AoiSidebarProps> = ({
             checked={layers.terrain3d}
             onChange={() => onToggleLayer('terrain3d')}
           />
-          <span className="layer-name">3D Elevation Terrain</span>
-          <span className="layer-meta mono">DEM</span>
+          <span className="layer-name">3D Terrain &amp; Hillshade</span>
+          <span className="layer-meta mono">30m DEM</span>
         </label>
 
-        <label className="layer-toggle" htmlFor="layer-s2raster">
+        <label className="layer-toggle" htmlFor="layer-buildings3d">
           <input
-            id="layer-s2raster"
+            id="layer-buildings3d"
             type="checkbox"
-            checked={layers.s2Raster}
-            onChange={() => onToggleLayer('s2Raster')}
+            checked={layers.buildings3d}
+            onChange={() => onToggleLayer('buildings3d')}
           />
-          <span className="layer-name">Sentinel-2 Time Series</span>
-          <span className="layer-meta mono">2020–26</span>
+          <span className="layer-name">3D Buildings &amp; Aeroways</span>
+          <span className="layer-meta mono">Global</span>
         </label>
 
-        <label className="layer-toggle" htmlFor="layer-osm">
+        <label className="layer-toggle" htmlFor="layer-s2change">
           <input
-            id="layer-osm"
+            id="layer-s2change"
             type="checkbox"
-            checked={layers.osmVectors}
-            onChange={() => onToggleLayer('osmVectors')}
+            checked={layers.s2ChangePolygons}
+            onChange={() => onToggleLayer('s2ChangePolygons')}
           />
-          <span className="layer-name">OSM Infrastructure</span>
-          <span className="layer-meta mono">{osmCount}</span>
+          <span className="layer-name">S2 ΔNDBI Change Polygons</span>
+          <span className="layer-meta mono">{s2PolyCount}</span>
         </label>
 
-        <label className="layer-toggle" htmlFor="layer-usgs">
+        <label className="layer-toggle" htmlFor="layer-seismic">
           <input
-            id="layer-usgs"
+            id="layer-seismic"
             type="checkbox"
-            checked={layers.usgsSeismic}
-            onChange={() => onToggleLayer('usgsSeismic')}
+            checked={layers.globalSeismic}
+            onChange={() => onToggleLayer('globalSeismic')}
           />
-          <span className="layer-name">USGS Seismic (12m)</span>
-          <span className="layer-meta mono">{quakeCount.toLocaleString()}</span>
+          <span className="layer-name">Global Seismic 3D Spikes</span>
+          <span className="layer-meta mono">{globalQuakeCount.toLocaleString()}</span>
         </label>
 
-        <label className="layer-toggle" htmlFor="layer-aoi">
+        <label className="layer-toggle" htmlFor="layer-eonet">
           <input
-            id="layer-aoi"
+            id="layer-eonet"
             type="checkbox"
-            checked={layers.aoiPolygons}
-            onChange={() => onToggleLayer('aoiPolygons')}
+            checked={layers.eonetEvents}
+            onChange={() => onToggleLayer('eonetEvents')}
           />
-          <span className="layer-name">AOI Boundaries</span>
-          <span className="layer-meta mono">{packets.length}</span>
+          <span className="layer-name">NASA EONET Live Events</span>
+          <span className="layer-meta mono">{eonetCount}</span>
+        </label>
+
+        <label className="layer-toggle" htmlFor="layer-corridors">
+          <input
+            id="layer-corridors"
+            type="checkbox"
+            checked={layers.maritimeCorridors}
+            onChange={() => onToggleLayer('maritimeCorridors')}
+          />
+          <span className="layer-name">Maritime Corridors</span>
+          <span className="layer-meta mono">10 Straits</span>
+        </label>
+
+        <label className="layer-toggle" htmlFor="layer-viirs">
+          <input
+            id="layer-viirs"
+            type="checkbox"
+            checked={layers.viirsNight}
+            onChange={() => onToggleLayer('viirsNight')}
+          />
+          <span className="layer-name">VIIRS Nighttime Lights</span>
+          <span className="layer-meta mono">NASA</span>
+        </label>
+
+        <label className="layer-toggle" htmlFor="layer-s2raw">
+          <input
+            id="layer-s2raw"
+            type="checkbox"
+            checked={layers.s2RawRaster}
+            onChange={() => onToggleLayer('s2RawRaster')}
+          />
+          <span className="layer-name">Sentinel-2 Raw 10m</span>
+          <span className="layer-meta mono">L2A</span>
         </label>
 
         <div className="layer-controls-row">

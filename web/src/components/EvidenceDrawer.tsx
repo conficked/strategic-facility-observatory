@@ -1,23 +1,32 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   CATEGORY_LABELS,
   STATUS_COLORS,
   type AoiGeoJsonFeature,
   type EvidencePacket,
+  type GlobalEonetEvent,
+  type GlobalFacilitySite,
+  type GlobalSeismicEvent,
+  type GlobeTemporalMode,
+  type UsgsQuakePoint,
 } from '../types';
 
-export type GlobeTemporalMode = 'filmstrip' | 'curtain' | 'diff';
-
 interface EvidenceDrawerProps {
+  site: GlobalFacilitySite | null;
   packet: EvidencePacket | null;
   feature: AoiGeoJsonFeature | null;
   dataBaseUrl: string;
-  activeFrameIdx: number;
+  activeS2Idx: number;
   temporalMode: GlobeTemporalMode;
+  beforeYear: number;
   swipePct: number;
-  onSelectFrameIdx: (idx: number) => void;
-  onChangeTemporalMode: (mode: GlobeTemporalMode) => void;
+  globalSeismic: GlobalSeismicEvent[];
+  eonetEvents: GlobalEonetEvent[];
+  aoiQuakes: UsgsQuakePoint[];
+  onSelectS2Idx: (idx: number) => void;
+  onLaunchSplit: (beforeYear: number) => void;
   onChangeSwipePct: (pct: number) => void;
+  onFlyToLandmark: (lat: number, lon: number, zoom?: number) => void;
 }
 
 type DossierTab = 'spectral' | 'terrain' | 'gates' | 'provenance';
@@ -36,36 +45,260 @@ const GATE_DEFINITIONS: Array<{
   { key: 'persistence_pass', code: 'G6', label: 'Multi-Pass Persistence', rule: '>=2 SAR or cross-sensor' },
 ];
 
+function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
 export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
+  site,
   packet,
   feature,
   dataBaseUrl,
-  activeFrameIdx,
+  activeS2Idx,
   temporalMode,
+  beforeYear,
   swipePct,
-  onSelectFrameIdx,
-  onChangeTemporalMode,
+  globalSeismic,
+  eonetEvents,
+  aoiQuakes,
+  onSelectS2Idx,
+  onLaunchSplit,
   onChangeSwipePct,
+  onFlyToLandmark,
 }) => {
   const [tab, setTab] = useState<DossierTab>('spectral');
 
-  if (!packet) {
+  const nearbyQuakes = useMemo(() => {
+    if (!site) return [];
+    return globalSeismic
+      .map((q) => ({ ...q, distKm: haversineKm(site.center_lat, site.center_lon, q.lat, q.lon) }))
+      .filter((q) => q.distKm <= 600)
+      .sort((a, b) => a.distKm - b.distKm)
+      .slice(0, 6);
+  }, [site, globalSeismic]);
+
+  const nearbyEonet = useMemo(() => {
+    if (!site) return [];
+    return eonetEvents
+      .map((ev) => ({ ...ev, distKm: haversineKm(site.center_lat, site.center_lon, ev.lat, ev.lon) }))
+      .filter((ev) => ev.distKm <= 1200)
+      .sort((a, b) => a.distKm - b.distKm)
+      .slice(0, 4);
+  }, [site, eonetEvents]);
+
+  if (!site) {
     return (
       <aside className="dock-right empty" aria-label="Analytical dossier">
-        <div className="empty-dossier">Select a facility to inspect telemetry and imagery.</div>
+        <div className="empty-dossier">Select any strategic facility or search a global coordinate.</div>
       </aside>
     );
   }
 
-  const st = STATUS_COLORS[packet.status];
+  const st = packet ? STATUS_COLORS[packet.status] : null;
+  const struct = site.structure_summary;
+  const s2Change = site.s2_change_summary;
+
+  // Global Horizon / Custom Target 3D Recon Dossier (sites without 10-AOI benchmark packet)
+  if (!packet) {
+    const counts = struct?.counts;
+    const landmarks = struct?.named_landmarks ?? [];
+    return (
+      <aside className="dock-right" aria-label="Global strategic site dossier">
+        <div className="dossier-head">
+          <div className="dossier-kicker mono">
+            <span>{site.tier === 'custom_target' ? 'ON-DEMAND RECON' : 'GLOBAL HORIZON'}</span>
+            <span>·</span>
+            <span>
+              {site.center_lat.toFixed(4)}°, {site.center_lon.toFixed(4)}°
+            </span>
+          </div>
+          <div className="dossier-title-row">
+            <h2>{site.name}</h2>
+            <span className="status-chip" style={{ color: '#38bdf8' }}>
+              <span className="dot" style={{ backgroundColor: '#38bdf8' }} />
+              0.3m 3D Active
+            </span>
+          </div>
+          <div className="dossier-sub">
+            <span>
+              {site.country} · {CATEGORY_LABELS[site.category] ?? site.category}
+            </span>
+            <span className="mono">{site.region}</span>
+          </div>
+        </div>
+
+        <div className="dossier-scroll">
+          <div className="d-pane">
+            {/* Instant Sub-Meter Historical Split Launcher */}
+            <div className="recon-cta-card">
+              <div className="recon-cta-head">
+                <div>
+                  <div className="recon-cta-title">Sub-Meter 3D Temporal Verification</div>
+                  <div className="recon-cta-sub">
+                    Compare Esri Wayback {site.compare_years[0]} against 2026 directly on the 3D globe
+                  </div>
+                </div>
+              </div>
+              <div className="recon-cta-actions">
+                <button
+                  id="btn-launch-split-site"
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => onLaunchSplit(site.compare_years[0])}
+                >
+                  {temporalMode === 'curtain'
+                    ? `Split Active (${beforeYear} | 2026)`
+                    : `Launch ${site.compare_years[0]} | 2026 Split`}
+                </button>
+              </div>
+              {temporalMode === 'curtain' && (
+                <label className="inline-slider mono">
+                  <span>{beforeYear}</span>
+                  <input
+                    type="range"
+                    min={4}
+                    max={96}
+                    value={swipePct}
+                    onChange={(e) => onChangeSwipePct(Number(e.target.value))}
+                  />
+                  <span>2026</span>
+                </label>
+              )}
+            </div>
+
+            <div className="context-block">
+              <div className="sec-header">
+                <span>Strategic Assessment</span>
+              </div>
+              <p className="context-note">{site.summary}</p>
+            </div>
+
+            {/* Real Overpass / OSM 3D Structural Inventory */}
+            <div className="context-block">
+              <div className="sec-header">
+                <span>Mapped 3D Infrastructure Inventory (OSM)</span>
+                <span className="mono muted">
+                  {(struct?.total_mapped_elements ?? 0).toLocaleString()} vectors
+                </span>
+              </div>
+              <div className="stat-grid-3">
+                <div className="stat-box">
+                  <div className="stat-k">Buildings</div>
+                  <div className="stat-v mono">{(counts?.buildings ?? 0).toLocaleString()}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-k">Aeroways</div>
+                  <div className="stat-v mono">{counts?.aeroways ?? 0}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-k">Rail Spurs</div>
+                  <div className="stat-v mono">{counts?.rail_segments ?? 0}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-k">Power Nodes</div>
+                  <div className="stat-v mono">{counts?.power_nodes ?? 0}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-k">Industrial</div>
+                  <div className="stat-v mono">{counts?.industrial_zones ?? 0}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-k">Man-Made</div>
+                  <div className="stat-v mono">{counts?.man_made ?? 0}</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Clickable Named Sub-Facility Landmarks */}
+            {landmarks.length > 0 && (
+              <div className="context-block">
+                <div className="sec-header">
+                  <span>Sub-Facility Structures (Click to Fly 3D)</span>
+                </div>
+                <div className="landmark-list">
+                  {landmarks.map((lm, i) => (
+                    <button
+                      key={`${lm.name}-${i}`}
+                      type="button"
+                      className="landmark-row"
+                      onClick={() => onFlyToLandmark(lm.lat, lm.lon, 16.2)}
+                    >
+                      <span className="landmark-name">{lm.name}</span>
+                      <span className="landmark-kind mono">{lm.kind}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Live Regional USGS Seismic & NASA EONET Telemetry */}
+            <div className="context-block">
+              <div className="sec-header">
+                <span>Live Regional Seismic (&lt;600 km, 30d)</span>
+                <span className="mono muted">{nearbyQuakes.length} events</span>
+              </div>
+              {nearbyQuakes.length === 0 ? (
+                <div className="context-note muted">No M2.5+ seismic events recorded within 600 km in past 30 days.</div>
+              ) : (
+                <div className="landmark-list">
+                  {nearbyQuakes.map((q) => (
+                    <button
+                      key={q.id}
+                      type="button"
+                      className="landmark-row"
+                      onClick={() => onFlyToLandmark(q.lat, q.lon, 10.5)}
+                    >
+                      <span className="landmark-name">
+                        M{q.mag.toFixed(1)} · {q.place}
+                      </span>
+                      <span className="landmark-kind mono">{Math.round(q.distKm)} km</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {nearbyEonet.length > 0 && (
+              <div className="context-block">
+                <div className="sec-header">
+                  <span>Nearby Active NASA EONET Events</span>
+                  <span className="mono muted">{nearbyEonet.length}</span>
+                </div>
+                <div className="landmark-list">
+                  {nearbyEonet.map((ev) => (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      className="landmark-row"
+                      onClick={() => onFlyToLandmark(ev.lat, ev.lon, 9.5)}
+                    >
+                      <span className="landmark-name">{ev.title}</span>
+                      <span className="landmark-kind mono">{ev.category}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </aside>
+    );
+  }
+
+  // Full 4-Tab Benchmark Analytical Dossier (10 Validated AOIs)
   const frames = packet.metrics.timeseries_frames ?? [];
-  const clampedIdx = Math.min(Math.max(0, activeFrameIdx), Math.max(0, frames.length - 1));
+  const clampedIdx = Math.min(Math.max(0, activeS2Idx), Math.max(0, frames.length - 1));
   const activeFrame = frames[clampedIdx] ?? null;
-  const firstFrame = frames[0] ?? null;
-  const lastFrame = frames[frames.length - 1] ?? null;
   const dem = packet.metrics.dem_stats;
   const passedCount = Object.values(packet.gates).filter(Boolean).length;
   const reasons = packet.metrics.rejection_reasons ?? [];
+  const localAoiQuakes = aoiQuakes.filter((q) => q.aoi_id === packet.aoi.id);
 
   const handleExportJson = () => {
     const blob = new Blob([JSON.stringify(packet, null, 2)], { type: 'application/json' });
@@ -79,7 +312,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
 
   // Real 7-year spectral SVG chart geometry
   const sW = 368;
-  const sH = 138;
+  const sH = 132;
   const padL = 36;
   const padR = 12;
   const padT = 14;
@@ -95,7 +328,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
   // Real Copernicus DEM elevation cross-section SVG geometry
   const prof = dem?.elev_profile_m ?? [];
   const dW = 368;
-  const dH = 112;
+  const dH = 110;
   const dMin = prof.length ? Math.min(...prof) - Math.max(5, (dem?.relief_m ?? 10) * 0.1) : 0;
   const dMax = prof.length ? Math.max(...prof) + Math.max(5, (dem?.relief_m ?? 10) * 0.1) : 100;
   const dx = (i: number) => (prof.length <= 1 ? dW / 2 : 36 + (i / (prof.length - 1)) * (dW - 48));
@@ -124,23 +357,30 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
 
   return (
     <aside className="dock-right" aria-label="Facility analytical dossier">
-      {/* Dossier Header */}
       <div className="dossier-head">
         <div className="dossier-kicker mono">
           <span>{packet.aoi.id}</span>
           <span>·</span>
-          <span>{packet.aoi.center_lat.toFixed(4)}°, {packet.aoi.center_lon.toFixed(4)}°</span>
+          <span>
+            {packet.aoi.center_lat.toFixed(4)}°, {packet.aoi.center_lon.toFixed(4)}°
+          </span>
         </div>
         <div className="dossier-title-row">
           <h2>{packet.aoi.name}</h2>
-          <span className="status-chip" style={{ color: st.hex }}>
-            <span className="dot" style={{ backgroundColor: st.hex }} />
-            {st.label}
-          </span>
+          {st && (
+            <span className="status-chip" style={{ color: st.hex }}>
+              <span className="dot" style={{ backgroundColor: st.hex }} />
+              {st.label}
+            </span>
+          )}
         </div>
         <div className="dossier-sub">
-          <span>{packet.aoi.country} · {CATEGORY_LABELS[packet.aoi.category] ?? packet.aoi.category}</span>
-          <span className="mono">{passedCount}/6 Gates · {Math.round(packet.confidence * 100)}%</span>
+          <span>
+            {packet.aoi.country} · {CATEGORY_LABELS[packet.aoi.category] ?? packet.aoi.category}
+          </span>
+          <span className="mono">
+            {passedCount}/6 Gates · {Math.round(packet.confidence * 100)}%
+          </span>
         </div>
       </div>
 
@@ -149,7 +389,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
         {(
           [
             ['spectral', 'Spectral 7yr'],
-            ['terrain', 'DEM & Context'],
+            ['terrain', '3D & Struct'],
             ['gates', 'Gate Audit'],
             ['provenance', 'Provenance'],
           ] as const
@@ -171,172 +411,157 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
       <div className="dossier-scroll">
         {tab === 'spectral' && (
           <div className="d-pane">
-            {/* Active Year Chip / Curtain Inspector */}
-            <div className="sec-header">
-              <span>
-                {temporalMode === 'curtain'
-                  ? `Curtain: ${firstFrame?.date ?? '2020'} vs ${lastFrame?.date ?? '2026'}`
-                  : temporalMode === 'diff'
-                    ? 'Multi-Temporal Change Map (2020→2026)'
-                    : `Sentinel-2 L2A · ${activeFrame?.date ?? packet.window.observation_date}`}
-              </span>
-              <div className="seg-group compact">
-                <button
-                  id="d-mode-filmstrip"
-                  type="button"
-                  className={temporalMode === 'filmstrip' ? 'seg-item active' : 'seg-item'}
-                  onClick={() => onChangeTemporalMode('filmstrip')}
-                >
-                  Year
-                </button>
-                <button
-                  id="d-mode-curtain"
-                  type="button"
-                  className={temporalMode === 'curtain' ? 'seg-item active' : 'seg-item'}
-                  onClick={() => onChangeTemporalMode('curtain')}
-                >
-                  Split
-                </button>
-                <button
-                  id="d-mode-diff"
-                  type="button"
-                  className={temporalMode === 'diff' ? 'seg-item active' : 'seg-item'}
-                  onClick={() => onChangeTemporalMode('diff')}
-                >
-                  Diff
-                </button>
+            {/* Quick Sub-Meter Split Curtain CTA */}
+            <div className="inline-action-strip">
+              <span className="mono muted">0.3m Wayback Compare</span>
+              <button
+                id="btn-launch-split-bench"
+                type="button"
+                className="btn-primary compact-btn"
+                onClick={() => onLaunchSplit(site.compare_years[0])}
+              >
+                {temporalMode === 'curtain' ? `Split ${beforeYear}|2026` : `Split ${site.compare_years[0]}|2026`}
+              </button>
+            </div>
+
+            {/* Real S2 Vector Change Polygons Summary */}
+            {s2Change && (
+              <div className="stat-grid-3">
+                <div className="stat-box">
+                  <div className="stat-k">Built-Up Δ</div>
+                  <div className="stat-v mono amber-text">{s2Change.built_up_change_ha.toFixed(1)} ha</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-k">Clearing Δ</div>
+                  <div className="stat-v mono">{s2Change.clearing_change_ha.toFixed(1)} ha</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-k">Δ Polygons</div>
+                  <div className="stat-v mono">{s2Change.polygon_count}</div>
+                </div>
               </div>
-            </div>
-
-            <div className="chip-viewport">
-              {temporalMode === 'curtain' && firstFrame && lastFrame ? (
-                <>
-                  <img src={`${dataBaseUrl}/${firstFrame.chip}`} alt="2020 baseline" className="chip-img" />
-                  <img
-                    src={`${dataBaseUrl}/${lastFrame.chip}`}
-                    alt="2026 latest"
-                    className="chip-img"
-                    style={{ clipPath: `inset(0 0 0 ${swipePct}%)` }}
-                  />
-                  <div className="chip-split-line" style={{ left: `${swipePct}%` }} />
-                  <span className="chip-caption left mono">{firstFrame.date}</span>
-                  <span className="chip-caption right mono">{lastFrame.date}</span>
-                </>
-              ) : temporalMode === 'diff' ? (
-                <>
-                  <img src={`${dataBaseUrl}/${packet.evidence_chips.sar_diff}`} alt="Change map" className="chip-img" />
-                  <span className="chip-caption left mono">2020 → 2026 Δ</span>
-                  <span className="chip-caption right mono">VV {packet.metrics.sar_vv_zscore?.toFixed(2)}σ</span>
-                </>
-              ) : (
-                <>
-                  <img
-                    src={`${dataBaseUrl}/${activeFrame?.chip ?? packet.evidence_chips.latest_rgb}`}
-                    alt={`Sentinel-2 ${activeFrame?.date ?? ''}`}
-                    className="chip-img"
-                  />
-                  <span className="chip-caption left mono">{activeFrame?.date ?? packet.window.observation_date}</span>
-                  <span className="chip-caption right mono">
-                    Cloud {activeFrame?.cloud_cover.toFixed(1) ?? '0.0'}% · Valid {Math.round((activeFrame?.valid_fraction ?? 1) * 100)}%
-                  </span>
-                </>
-              )}
-            </div>
-
-            {temporalMode === 'curtain' && (
-              <label className="inline-slider mono">
-                <span>{firstFrame?.year ?? 2020}</span>
-                <input
-                  id="dossier-swipe-slider"
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={swipePct}
-                  onChange={(e) => onChangeSwipePct(Number(e.target.value))}
-                />
-                <span>{lastFrame?.year ?? 2026}</span>
-              </label>
             )}
 
-            {/* Real 7-Year Spectral Chart */}
-            {frames.length > 0 && (
-              <div className="chart-box">
-                <div className="sec-header">
-                  <span>Real Sentinel-2 Spectral Series (2020–2026)</span>
-                  <div className="legend-inline mono">
-                    <span style={{ color: '#f59e0b' }}>NDBI</span>
-                    <span style={{ color: '#10b981' }}>NDVI</span>
-                    <span style={{ color: '#38bdf8' }}>NDWI</span>
-                  </div>
+            {/* Real 7-Year Spectral Chart (NDBI / NDVI / NDWI) */}
+            <div className="chart-block">
+              <div className="sec-header">
+                <span>Real Sentinel-2 L2A Series (2020–2026)</span>
+                <div className="legend-inline mono">
+                  <span style={{ color: '#f59e0b' }}>NDBI</span>
+                  <span style={{ color: '#10b981' }}>NDVI</span>
+                  <span style={{ color: '#38bdf8' }}>NDWI</span>
                 </div>
-                <svg viewBox={`0 0 ${sW} ${sH}`} className="dossier-svg" role="img" aria-label="7-year spectral indices">
-                  <line x1={padL} x2={sW - padR} y1={sy(0)} y2={sy(0)} stroke="rgba(255,255,255,0.16)" />
-                  <text x={padL - 5} y={sy(sMax) + 4} textAnchor="end" fill="#6b7a8c" fontSize="9" fontFamily="JetBrains Mono">{sMax.toFixed(2)}</text>
-                  <text x={padL - 5} y={sy(0) + 3} textAnchor="end" fill="#6b7a8c" fontSize="9" fontFamily="JetBrains Mono">0.00</text>
-                  <text x={padL - 5} y={sy(sMin)} textAnchor="end" fill="#6b7a8c" fontSize="9" fontFamily="JetBrains Mono">{sMin.toFixed(2)}</text>
-                  {/* Active selected year cursor */}
+              </div>
+              <svg viewBox={`0 0 ${sW} ${sH}`} className="spark-svg" role="img" aria-label="7-year Sentinel-2 spectral indices">
+                {[sMin, 0, sMax].map((tick, idx) => (
+                  <g key={idx}>
+                    <line
+                      x1={padL}
+                      x2={sW - padR}
+                      y1={sy(tick)}
+                      y2={sy(tick)}
+                      stroke={tick === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.06)'}
+                      strokeDasharray={tick === 0 ? undefined : '2 3'}
+                    />
+                    <text x={padL - 5} y={sy(tick) + 3} textAnchor="end" fill="#6f7e91" fontSize="9" fontFamily="JetBrains Mono">
+                      {tick.toFixed(2)}
+                    </text>
+                  </g>
+                ))}
+                {activeFrame && (
                   <line
                     x1={sx(clampedIdx)}
                     x2={sx(clampedIdx)}
                     y1={padT}
                     y2={sH - padB}
                     stroke="#3b82f6"
-                    strokeWidth="1.2"
-                    strokeDasharray="3 2"
+                    strokeWidth="1"
+                    strokeDasharray="2 2"
                   />
-                  <path d={pathOf((f) => f.ndwi)} fill="none" stroke="#38bdf8" strokeWidth="1.5" />
-                  <path d={pathOf((f) => f.ndvi)} fill="none" stroke="#10b981" strokeWidth="1.7" />
-                  <path d={pathOf((f) => f.ndbi)} fill="none" stroke="#f59e0b" strokeWidth="2.1" />
-                  {frames.map((f, i) => (
-                    <g key={f.date} className="svg-click" onClick={() => onSelectFrameIdx(i)}>
-                      <circle cx={sx(i)} cy={sy(f.ndbi)} r={i === clampedIdx ? 4 : 2.5} fill="#f59e0b" />
-                      <text x={sx(i)} y={sH - 6} textAnchor="middle" fill={i === clampedIdx ? '#e8eef5' : '#6b7a8c'} fontSize="9" fontFamily="JetBrains Mono">
-                        {String(f.year).slice(2)}
-                      </text>
-                    </g>
-                  ))}
-                </svg>
+                )}
+                {frames.length > 1 && (
+                  <>
+                    <path d={pathOf((f) => f.ndvi)} fill="none" stroke="#10b981" strokeWidth="1.5" />
+                    <path d={pathOf((f) => f.ndwi)} fill="none" stroke="#38bdf8" strokeWidth="1.5" />
+                    <path d={pathOf((f) => f.ndbi)} fill="none" stroke="#f59e0b" strokeWidth="2" />
+                  </>
+                )}
+                {frames.map((f, i) => (
+                  <g key={f.date} style={{ cursor: 'pointer' }} onClick={() => onSelectS2Idx(i)}>
+                    <circle
+                      cx={sx(i)}
+                      cy={sy(f.ndbi)}
+                      r={i === clampedIdx ? 4 : 2.5}
+                      fill="#f59e0b"
+                      stroke={i === clampedIdx ? '#fff' : 'none'}
+                      strokeWidth="1.2"
+                    />
+                    <text
+                      x={sx(i)}
+                      y={sH - 6}
+                      textAnchor="middle"
+                      fill={i === clampedIdx ? '#eef2f6' : '#6f7e91'}
+                      fontSize="9"
+                      fontFamily="JetBrains Mono"
+                    >
+                      {String(f.year).slice(2)}
+                    </text>
+                  </g>
+                ))}
+              </svg>
+            </div>
+
+            {/* Real Measured Spectral Metrics */}
+            <div className="metric-grid-2">
+              <div className="metric-cell">
+                <div className="metric-k">Built-Up (NDBI)</div>
+                <div className="metric-v mono">
+                  {activeFrame ? activeFrame.ndbi.toFixed(3) : '—'}
+                  <span className="metric-delta">
+                    {' '}
+                    ({(packet.metrics.real_ndbi_delta ?? 0) >= 0 ? '+' : ''}
+                    {(packet.metrics.real_ndbi_delta ?? 0).toFixed(3)})
+                  </span>
+                </div>
               </div>
-            )}
+              <div className="metric-cell">
+                <div className="metric-k">Vegetation (NDVI)</div>
+                <div className="metric-v mono">
+                  {activeFrame ? activeFrame.ndvi.toFixed(3) : '—'}
+                  <span className="metric-delta">
+                    {' '}
+                    ({(packet.metrics.real_ndvi_delta ?? 0) >= 0 ? '+' : ''}
+                    {(packet.metrics.real_ndvi_delta ?? 0).toFixed(3)})
+                  </span>
+                </div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-k">SAR VV / VH Z</div>
+                <div className="metric-v mono">
+                  {packet.metrics.sar_vv_zscore?.toFixed(2) ?? '—'}σ / {packet.metrics.sar_vh_zscore?.toFixed(2) ?? '—'}σ
+                </div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-k">Snow / Shoreline Osc</div>
+                <div className="metric-v mono">
+                  {((packet.metrics.real_snow_fraction ?? 0) * 100).toFixed(1)}% /{' '}
+                  {((packet.metrics.real_water_oscillation_fraction ?? 0) * 100).toFixed(1)}%
+                </div>
+              </div>
+            </div>
 
-            {/* Measured Spectral Metrics for Active Frame */}
+            {/* Sentinel-2 L2A Chip Reference */}
             {activeFrame && (
-              <dl className="kv-2col mono">
-                <div>
-                  <dt>Built-Up (NDBI)</dt>
-                  <dd>
-                    {activeFrame.ndbi.toFixed(3)}{' '}
-                    <span className="muted">
-                      ({(packet.metrics.real_ndbi_delta ?? 0) >= 0 ? '+' : ''}
-                      {(packet.metrics.real_ndbi_delta ?? 0).toFixed(3)})
-                    </span>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Vegetation (NDVI)</dt>
-                  <dd>
-                    {activeFrame.ndvi.toFixed(3)}{' '}
-                    <span className="muted">
-                      ({(packet.metrics.real_ndvi_delta ?? 0) >= 0 ? '+' : ''}
-                      {(packet.metrics.real_ndvi_delta ?? 0).toFixed(3)})
-                    </span>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Water (NDWI)</dt>
-                  <dd>{activeFrame.ndwi.toFixed(3)} ({Math.round(activeFrame.water_fraction * 100)}%)</dd>
-                </div>
-                <div>
-                  <dt>Snow (NDSI / SCL)</dt>
-                  <dd>{activeFrame.ndsi.toFixed(3)} ({Math.round(activeFrame.snow_fraction * 100)}%)</dd>
-                </div>
-              </dl>
-            )}
-
-            {feature?.properties.expected_signature && (
-              <div className="note-block">
-                <div className="note-label">Physical Signature</div>
-                <p>{feature.properties.expected_signature}</p>
+              <div className="chip-viewport compact">
+                <img
+                  src={`${dataBaseUrl}/${activeFrame.chip}`}
+                  alt={`Sentinel-2 ${activeFrame.date}`}
+                  className="chip-img"
+                />
+                <span className="chip-caption left mono">S2 L2A · {activeFrame.date}</span>
+                <span className="chip-caption right mono">
+                  Cloud {activeFrame.cloud_cover.toFixed(1)}% · Valid {Math.round(activeFrame.valid_fraction * 100)}%
+                </span>
               </div>
             )}
           </div>
@@ -344,91 +569,121 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
 
         {tab === 'terrain' && (
           <div className="d-pane">
-            {/* Real Copernicus DEM Cross-Section */}
-            {dem && (
-              <div className="chart-box">
-                <div className="sec-header">
-                  <span>Copernicus GLO-30 Elevation Cross-Section (W → E)</span>
-                  <span className="mono muted">{Math.round(dem.relief_m)}m relief</span>
-                </div>
-                <svg viewBox={`0 0 ${dW} ${dH}`} className="dossier-svg" role="img" aria-label="DEM elevation profile">
-                  <text x="32" y="16" textAnchor="end" fill="#6b7a8c" fontSize="9" fontFamily="JetBrains Mono">{Math.round(dMax)}m</text>
-                  <text x="32" y={dH - 18} textAnchor="end" fill="#6b7a8c" fontSize="9" fontFamily="JetBrains Mono">{Math.round(dMin)}m</text>
-                  <path d={demArea} fill="rgba(59, 130, 246, 0.16)" />
-                  <path d={demLine} fill="none" stroke="#60a5fa" strokeWidth="1.8" />
-                  <text x="36" y={dH - 4} fill="#6b7a8c" fontSize="9" fontFamily="JetBrains Mono">West Edge</text>
-                  <text x={dW - 12} y={dH - 4} textAnchor="end" fill="#6b7a8c" fontSize="9" fontFamily="JetBrains Mono">East Edge</text>
-                </svg>
-
-                <dl className="kv-2col mono" style={{ marginTop: 8 }}>
-                  <div>
-                    <dt>Elevation Range</dt>
-                    <dd>{dem.min_elev_m.toFixed(0)}m – {dem.max_elev_m.toFixed(0)}m</dd>
-                  </div>
-                  <div>
-                    <dt>Mean / P95 Slope</dt>
-                    <dd>{dem.mean_slope_deg.toFixed(1)}° / {dem.p95_slope_deg.toFixed(1)}°</dd>
-                  </div>
-                  <div>
-                    <dt>Steep Terrain (&gt;20°)</dt>
-                    <dd className={dem.steep_fraction_gt20 > 0.25 ? 'warn-text' : ''}>
-                      {(dem.steep_fraction_gt20 * 100).toFixed(1)}%
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Shoreline Osc (7yr)</dt>
-                    <dd>{((packet.metrics.real_water_oscillation_fraction ?? 0) * 100).toFixed(1)}%</dd>
-                  </div>
-                </dl>
-              </div>
-            )}
-
-            {/* Real OSM v2 Infrastructure Context */}
-            <div className="note-block">
+            {/* Real Copernicus DEM GLO-30 30m Elevation Cross-Section */}
+            <div className="chart-block">
               <div className="sec-header">
-                <span>OSM Overpass v2 Context</span>
-                <span className="mono muted">{packet.metrics.osm_feature_count ?? 0} features</span>
+                <span>Copernicus DEM GLO-30 (W → E Profile)</span>
+                <span className="mono muted">{dem?.tile_used ?? '30m DSM'}</span>
               </div>
-              <div className="tag-row">
-                {(packet.metrics.osm_top_tags ?? []).length > 0 ? (
-                  (packet.metrics.osm_top_tags ?? []).map((t) => {
-                    const isQ = t.includes('quarry') || t.includes('mine');
-                    return (
-                      <span key={t} className={isQ ? 'code-tag danger mono' : 'code-tag mono'}>
-                        {t}
-                      </span>
-                    );
-                  })
-                ) : (
-                  <span className="muted">No industrial/quarry OSM polygons mapped inside AOI.</span>
-                )}
+              <svg viewBox={`0 0 ${dW} ${dH}`} className="spark-svg" role="img" aria-label="Elevation cross-section">
+                <line x1={36} x2={dW - 12} y1={12} y2={12} stroke="rgba(255,255,255,0.06)" />
+                <line x1={36} x2={dW - 12} y1={dH - 18} y2={dH - 18} stroke="rgba(255,255,255,0.12)" />
+                <text x={32} y={16} textAnchor="end" fill="#6f7e91" fontSize="9" fontFamily="JetBrains Mono">
+                  {Math.round(dMax)}m
+                </text>
+                <text x={32} y={dH - 16} textAnchor="end" fill="#6f7e91" fontSize="9" fontFamily="JetBrains Mono">
+                  {Math.round(dMin)}m
+                </text>
+                {demArea && <path d={demArea} fill="rgba(59, 130, 246, 0.22)" />}
+                {demLine && <path d={demLine} fill="none" stroke="#60a5fa" strokeWidth="1.8" />}
+                <text x={36} y={dH - 4} fill="#6f7e91" fontSize="9" fontFamily="JetBrains Mono">
+                  West
+                </text>
+                <text x={dW - 12} y={dH - 4} textAnchor="end" fill="#6f7e91" fontSize="9" fontFamily="JetBrains Mono">
+                  East
+                </text>
+              </svg>
+
+              <div className="stat-grid-3">
+                <div className="stat-box">
+                  <div className="stat-k">Elevation</div>
+                  <div className="stat-v mono">
+                    {dem ? `${Math.round(dem.min_elev_m)}–${Math.round(dem.max_elev_m)}m` : '—'}
+                  </div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-k">Relief</div>
+                  <div className="stat-v mono">{dem ? `${Math.round(dem.relief_m)}m` : '—'}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-k">Steep &gt;20°</div>
+                  <div
+                    className={`stat-v mono ${
+                      (dem?.steep_fraction_gt20 ?? 0) > 0.25 ? 'warn-text' : ''
+                    }`}
+                  >
+                    {dem ? `${(dem.steep_fraction_gt20 * 100).toFixed(1)}%` : '—'}
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Real USGS 12-Month Seismicity */}
-            <div className="note-block">
+            {/* Real Overpass 3D Structural Inventory */}
+            <div className="context-block">
               <div className="sec-header">
-                <span>USGS ComCat Seismicity (12m, 50 km)</span>
-                <span className="mono">{packet.metrics.usgs_quakes_12m ?? 0} events</span>
+                <span>OSM 3D Structural Inventory</span>
+                <span className="mono muted">
+                  {(struct?.total_mapped_elements ?? packet.metrics.osm_feature_count ?? 0).toLocaleString()} vectors
+                </span>
               </div>
-              {packet.metrics.usgs_quakes_12m ? (
-                <div className="seismic-summary mono">
-                  <div>Peak Magnitude: M{packet.metrics.usgs_max_mag_12m?.toFixed(2) ?? '—'}</div>
-                  {packet.metrics.usgs_latest_event && (
-                    <div>
-                      Latest:{' '}
-                      {packet.metrics.usgs_latest_url ? (
-                        <a className="btn-link" href={packet.metrics.usgs_latest_url} target="_blank" rel="noreferrer">
-                          {packet.metrics.usgs_latest_event} ↗
-                        </a>
-                      ) : (
-                        packet.metrics.usgs_latest_event
-                      )}
-                    </div>
-                  )}
+              <div className="stat-grid-3">
+                <div className="stat-box">
+                  <div className="stat-k">Buildings</div>
+                  <div className="stat-v mono">{(struct?.counts.buildings ?? 0).toLocaleString()}</div>
                 </div>
-              ) : (
-                <p className="muted">Zero seismic events recorded within 50 km over the past 12 months.</p>
+                <div className="stat-box">
+                  <div className="stat-k">Aeroways</div>
+                  <div className="stat-v mono">{struct?.counts.aeroways ?? 0}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-k">Rail / Pwr</div>
+                  <div className="stat-v mono">
+                    {struct?.counts.rail_segments ?? 0} / {struct?.counts.power_nodes ?? 0}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Clickable Named Sub-Facility Landmarks */}
+            {(struct?.named_landmarks.length ?? 0) > 0 && (
+              <div className="context-block">
+                <div className="sec-header">
+                  <span>Sub-Facility Structures (Click to Fly 3D)</span>
+                </div>
+                <div className="landmark-list">
+                  {struct!.named_landmarks.map((lm, i) => (
+                    <button
+                      key={`${lm.name}-${i}`}
+                      type="button"
+                      className="landmark-row"
+                      onClick={() => onFlyToLandmark(lm.lat, lm.lon, 16.2)}
+                    >
+                      <span className="landmark-name">{lm.name}</span>
+                      <span className="landmark-kind mono">{lm.kind}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* USGS Seismic 12m Summary */}
+            <div className="context-block">
+              <div className="sec-header">
+                <span>USGS Seismicity (50 km · 12m)</span>
+                <span className="mono muted">
+                  {packet.metrics.usgs_quakes_12m ?? localAoiQuakes.length} events
+                </span>
+              </div>
+              <div className="kv-row">
+                <span className="muted">Peak Magnitude</span>
+                <span className="mono">
+                  {packet.metrics.usgs_max_mag_12m != null
+                    ? `M${packet.metrics.usgs_max_mag_12m.toFixed(1)}`
+                    : 'Quiet'}
+                </span>
+              </div>
+              {packet.metrics.usgs_latest_event && (
+                <div className="context-note">{packet.metrics.usgs_latest_event}</div>
               )}
             </div>
           </div>
@@ -436,20 +691,25 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
 
         {tab === 'gates' && (
           <div className="d-pane">
+            <div className="sec-header">
+              <span>Deterministic Rejection Pipeline</span>
+              <span className="mono">{passedCount}/6 Passed</span>
+            </div>
+
             <div className="gate-table">
               {GATE_DEFINITIONS.map((g) => {
                 const ok = packet.gates[g.key];
                 return (
-                  <div key={g.key} className={ok ? 'gate-item' : 'gate-item fail'}>
-                    <div className="gate-item-top">
+                  <div key={g.key} className={ok ? 'gate-row pass' : 'gate-row fail'}>
+                    <div className="gate-row-top">
                       <span className="gate-code mono">{g.code}</span>
                       <span className="gate-label">{g.label}</span>
-                      <span className={ok ? 'gate-state pass mono' : 'gate-state fail mono'}>
-                        {ok ? 'PASS' : 'REJECT'}
+                      <span className={ok ? 'badge-pass mono' : 'badge-fail mono'}>
+                        {ok ? 'PASS' : 'BLOCK'}
                       </span>
                     </div>
-                    <div className="gate-item-sub">
-                      <span>{g.rule}</span>
+                    <div className="gate-row-sub">
+                      <span className="muted">{g.rule}</span>
                       <span className="mono">{measuredForGate(g.code)}</span>
                     </div>
                   </div>
@@ -458,8 +718,8 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
             </div>
 
             {reasons.length > 0 && (
-              <div className="suppression-box">
-                <div className="note-label">Suppression Audit Log</div>
+              <div className="rejection-box">
+                <div className="rejection-title">Suppression Rationale</div>
                 <ul>
                   {reasons.map((r, i) => (
                     <li key={i}>{r}</li>
@@ -467,85 +727,89 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                 </ul>
               </div>
             )}
-
-            <dl className="kv-2col mono">
-              <div>
-                <dt>SAR VV Z-Score</dt>
-                <dd>{packet.metrics.sar_vv_zscore?.toFixed(2) ?? '—'}σ</dd>
-              </div>
-              <div>
-                <dt>SAR VH Z-Score</dt>
-                <dd>{packet.metrics.sar_vh_zscore?.toFixed(2) ?? '—'}σ</dd>
-              </div>
-              <div>
-                <dt>VIIRS VNP46A2 Z</dt>
-                <dd>{packet.metrics.vnp46a2_ntl_zscore?.toFixed(2) ?? '—'}σ</dd>
-              </div>
-              <div>
-                <dt>FIRMS 7d Hotspots</dt>
-                <dd>{packet.metrics.firms_hotspots_7d}</dd>
-              </div>
-            </dl>
           </div>
         )}
 
         {tab === 'provenance' && (
           <div className="d-pane">
-            <div className="action-stack">
-              <a
-                id="btn-open-google-earth"
-                className="btn-primary"
-                href={`https://earth.google.com/web/@${packet.aoi.center_lat},${packet.aoi.center_lon},1200a,4500d,35y,0h,45t,0r`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open in Google Earth 3D ↗
-              </a>
-              <div className="action-pair">
-                <a
-                  className="btn-outline"
-                  href={`https://www.google.com/maps/@${packet.aoi.center_lat},${packet.aoi.center_lon},15z/data=!3m1!1e3`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Google Satellite ↗
-                </a>
-                <button id="btn-export-json" type="button" className="btn-outline" onClick={handleExportJson}>
-                  Export Packet JSON
+            <div className="context-block">
+              <div className="sec-header">
+                <span>Packet Metadata</span>
+                <button id="btn-export-packet" type="button" className="btn-link" onClick={handleExportJson}>
+                  Export JSON
                 </button>
+              </div>
+              <div className="kv-row">
+                <span className="muted">Packet ID</span>
+                <span className="mono">{packet.packet_id}</span>
+              </div>
+              <div className="kv-row">
+                <span className="muted">Observation Window</span>
+                <span className="mono">
+                  {packet.window.baseline_start} → {packet.window.observation_date}
+                </span>
+              </div>
+              <div className="kv-row">
+                <span className="muted">S1 / S2 Archive</span>
+                <span className="mono">
+                  {packet.metrics.s1_scene_count_90d ?? 0} S1 · {packet.metrics.s2_scene_count_90d ?? 0} S2
+                </span>
+              </div>
+              <div className="kv-row">
+                <span className="muted">DEM Tiles</span>
+                <span className="mono">{packet.metrics.dem_tile_ids?.join(', ') || '—'}</span>
               </div>
             </div>
 
-            <div className="note-block">
-              <div className="note-label">Direct Source Endpoints</div>
-              <div className="link-list">
+            <div className="context-block">
+              <div className="sec-header">
+                <span>Direct Cloud-Optimized GeoTIFFs</span>
+              </div>
+              <div className="link-stack">
                 {packet.metrics.latest_s2_visual_cog && (
-                  <a className="btn-link" href={packet.metrics.latest_s2_visual_cog} target="_blank" rel="noreferrer">
-                    AWS Sentinel-2 L2A Visual COG (TCI.tif) ↗
+                  <a
+                    href={packet.metrics.latest_s2_visual_cog}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ext-link"
+                  >
+                    Open Sentinel-2 L2A Visual COG ↗
                   </a>
                 )}
                 {packet.metrics.latest_s1_browse_url && (
-                  <a className="btn-link" href={packet.metrics.latest_s1_browse_url} target="_blank" rel="noreferrer">
-                    ASF Vertex Sentinel-1 Quicklook ↗
+                  <a
+                    href={packet.metrics.latest_s1_browse_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ext-link"
+                  >
+                    Open Sentinel-1 SAR Browse ↗
                   </a>
                 )}
                 {feature?.properties.public_reference_url && (
-                  <a className="btn-link" href={feature.properties.public_reference_url} target="_blank" rel="noreferrer">
-                    Facility Reference Entry ↗
+                  <a
+                    href={feature.properties.public_reference_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ext-link"
+                  >
+                    Public Facility Reference ↗
                   </a>
                 )}
               </div>
             </div>
 
-            <div className="note-block mono prov-log">
-              <div>Packet: {packet.packet_id}</div>
-              <div>Pipeline: v{packet.provenance.pipeline_version} · {packet.provenance.generated_at_utc}</div>
-              <div>DEM Tile: {dem?.tile_used ?? packet.metrics.dem_tile_ids?.[0] ?? 'N/A'}</div>
-              <div>Active S2 Scene: {activeFrame?.scene_id ?? 'N/A'}</div>
-              <div className="prov-sep">Ingested STAC IDs:</div>
-              {packet.provenance.stac_items.map((id) => (
-                <div key={id}>{id}</div>
-              ))}
+            <div className="context-block">
+              <div className="sec-header">
+                <span>STAC Item Provenance ({packet.provenance.stac_items.length})</span>
+              </div>
+              <div className="stac-list mono">
+                {packet.provenance.stac_items.map((id) => (
+                  <div key={id} className="stac-id">
+                    {id}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}

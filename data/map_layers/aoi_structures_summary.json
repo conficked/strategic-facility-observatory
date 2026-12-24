@@ -1,0 +1,1133 @@
+{
+  "aoi_01_engels2": {
+    "site_id": "aoi_01_engels2",
+    "total_mapped_elements": 741,
+    "counts": {
+      "buildings": 690,
+      "aeroways": 32,
+      "power_nodes": 2,
+      "rail_segments": 10,
+      "man_made": 52,
+      "industrial_zones": 8
+    },
+    "named_landmarks": [
+      {
+        "name": "\u041e\u0410\u041e \"356 \u0410\u0420\u0417\"",
+        "kind": "military",
+        "lat": 51.47758,
+        "lon": 46.1755
+      },
+      {
+        "name": "\u041e\u0410\u041e \"356 \u0410\u0420\u0417\" \u0421\u041b\u0418",
+        "kind": "military",
+        "lat": 51.48722,
+        "lon": 46.17645
+      },
+      {
+        "name": "\u042d\u043d\u0433\u0435\u043b\u044c\u0441-2",
+        "kind": "aerodrome",
+        "lat": 51.48068,
+        "lon": 46.23084
+      },
+      {
+        "name": "\u0421\u0430\u043c\u0430\u0440\u0430-\u041b\u0438\u0441\u0438\u0447\u0430\u043d\u0441\u043a",
+        "kind": "pipeline",
+        "lat": 51.2772,
+        "lon": 46.08886
+      },
+      {
+        "name": "\u041c\u0443\u0437\u0435\u0439 \u0414\u0430\u043b\u044c\u043d\u0435\u0439 \u0430\u0432\u0438\u0430\u0446\u0438\u0438 \u0432 \u042d\u043d\u0433\u0435\u043b\u044c\u0441\u0435",
+        "kind": "yes",
+        "lat": 51.47527,
+        "lon": 46.18917
+      }
+    ]
+  },
+  "aoi_02_diego_garcia": {
+    "site_id": "aoi_02_diego_garcia",
+    "total_mapped_elements": 178,
+    "counts": {
+      "buildings": 128,
+      "aeroways": 36,
+      "power_nodes": 3,
+      "rail_segments": 0,
+      "man_made": 33,
+      "industrial_zones": 1
+    },
+    "named_landmarks": [
+      {
+        "name": "South Ramp",
+        "kind": "apron",
+        "lat": -7.31356,
+        "lon": 72.4175
+      },
+      {
+        "name": "North Ramp",
+        "kind": "apron",
+        "lat": -7.30161,
+        "lon": 72.3979
+      },
+      {
+        "name": "Pier-2",
+        "kind": "pier",
+        "lat": -7.29257,
+        "lon": 72.39259
+      },
+      {
+        "name": "Pier-3",
+        "kind": "pier",
+        "lat": -7.2921,
+        "lon": 72.39274
+      },
+      {
+        "name": "Pier-4",
+        "kind": "pier",
+        "lat": -7.29167,
+        "lon": 72.39304
+      },
+      {
+        "name": "Refulling Pier",
+        "kind": "pier",
+        "lat": -7.29145,
+        "lon": 72.39344
+      },
+      {
+        "name": "Pier-1",
+        "kind": "pier",
+        "lat": -7.29289,
+        "lon": 72.39248
+      },
+      {
+        "name": "Hazardous cargo pad",
+        "kind": "apron",
+        "lat": -7.32416,
+        "lon": 72.42342
+      }
+    ]
+  },
+  "aoi_03_jiangnan_shipyard": {
+    "site_id": "aoi_03_jiangnan_shipyard",
+    "total_mapped_elements": 127,
+    "counts": {
+      "buildings": 85,
+      "aeroways": 0,
+      "power_nodes": 5,
+      "rail_segments": 2,
+      "man_made": 20,
+      "industrial_zones": 15
+    },
+    "named_landmarks": [
+      {
+        "name": "\u6c5f\u5357\u9020\u8239\u5382",
+        "kind": "shipyard",
+        "lat": 31.35609,
+        "lon": 121.73836
+      },
+      {
+        "name": "\u6c5f\u5357\u9020\u8239\u5382\u535a\u7269\u9986",
+        "kind": "yes",
+        "lat": 31.35623,
+        "lon": 121.74977
+      },
+      {
+        "name": "704\u6240\u70ed\u5de5\u73af\u5883\u5236\u9020\u4e2d\u5fc3",
+        "kind": "factory",
+        "lat": 31.34764,
+        "lon": 121.76376
+      },
+      {
+        "name": "\u4e0a\u6d77\u5730\u94c122\u53f7\u7ebf",
+        "kind": "structure",
+        "lat": 31.40994,
+        "lon": 121.75763
+      }
+    ]
+  },
+  "aoi_04_newport_news": {
+    "site_id": "aoi_04_newport_news",
+    "total_mapped_elements": 3360,
+    "counts": {
+      "buildings": 3184,
+      "aeroways": 0,
+      "power_nodes": 2,
+      "rail_segments": 128,
+      "man_made": 43,
+      "industrial_zones": 3
+    },
+    "named_landmarks": [
+      {
+        "name": "Newport News - Benns Church 230kV",
+        "kind": "line",
+        "lat": 36.9665,
+        "lon": -76.49999
+      },
+      {
+        "name": "James River Fishing Pier",
+        "kind": "pier",
+        "lat": 37.01095,
+        "lon": -76.45934
+      },
+      {
+        "name": "Trinity Lutheran School",
+        "kind": "yes",
+        "lat": 37.00814,
+        "lon": -76.44717
+      },
+      {
+        "name": "7-Eleven",
+        "kind": "commercial",
+        "lat": 37.01092,
+        "lon": -76.44672
+      },
+      {
+        "name": "Four Oaks Day Service Center",
+        "kind": "yes",
+        "lat": 37.0134,
+        "lon": -76.44945
+      },
+      {
+        "name": "Riverside Baptist Church",
+        "kind": "church",
+        "lat": 37.01212,
+        "lon": -76.45178
+      },
+      {
+        "name": "Tom & Ann Hunnicutt Family YMCA",
+        "kind": "yes",
+        "lat": 37.01836,
+        "lon": -76.45204
+      },
+      {
+        "name": "The Crab Shack",
+        "kind": "yes",
+        "lat": 37.01335,
+        "lon": -76.45647
+      }
+    ]
+  },
+  "aoi_05_giga_texas": {
+    "site_id": "aoi_05_giga_texas",
+    "total_mapped_elements": 0,
+    "counts": {
+      "buildings": 0,
+      "aeroways": 0,
+      "power_nodes": 0,
+      "rail_segments": 0,
+      "man_made": 0,
+      "industrial_zones": 0
+    },
+    "named_landmarks": []
+  },
+  "aoi_06_tsmc_fab21": {
+    "site_id": "aoi_06_tsmc_fab21",
+    "total_mapped_elements": 115,
+    "counts": {
+      "buildings": 74,
+      "aeroways": 0,
+      "power_nodes": 30,
+      "rail_segments": 0,
+      "man_made": 9,
+      "industrial_zones": 8
+    },
+    "named_landmarks": [
+      {
+        "name": "Morgan - Pinnacle Peak 500KV",
+        "kind": "line",
+        "lat": 33.78875,
+        "lon": -112.21101
+      },
+      {
+        "name": "TSMC Arizona Fab 21",
+        "kind": "semiconductor",
+        "lat": 33.77757,
+        "lon": -112.1622
+      },
+      {
+        "name": "Avery Substation",
+        "kind": "substation",
+        "lat": 33.77851,
+        "lon": -112.14557
+      },
+      {
+        "name": "TSMC Warehouse 1",
+        "kind": "warehouse",
+        "lat": 33.78063,
+        "lon": -112.15797
+      },
+      {
+        "name": "Gown Building A",
+        "kind": "office",
+        "lat": 33.77587,
+        "lon": -112.16057
+      },
+      {
+        "name": "P1",
+        "kind": "works",
+        "lat": 33.77584,
+        "lon": -112.15793
+      },
+      {
+        "name": "WRC",
+        "kind": "yes",
+        "lat": 33.777,
+        "lon": -112.15348
+      },
+      {
+        "name": "ELE",
+        "kind": "substation",
+        "lat": 33.77502,
+        "lon": -112.15364
+      }
+    ]
+  },
+  "aoi_07_bingham_mine": {
+    "site_id": "aoi_07_bingham_mine",
+    "total_mapped_elements": 0,
+    "counts": {
+      "buildings": 0,
+      "aeroways": 0,
+      "power_nodes": 0,
+      "rail_segments": 0,
+      "man_made": 0,
+      "industrial_zones": 0
+    },
+    "named_landmarks": []
+  },
+  "aoi_08_imperial_ag": {
+    "site_id": "aoi_08_imperial_ag",
+    "total_mapped_elements": 5085,
+    "counts": {
+      "buildings": 4973,
+      "aeroways": 27,
+      "power_nodes": 78,
+      "rail_segments": 12,
+      "man_made": 5,
+      "industrial_zones": 5
+    },
+    "named_landmarks": [
+      {
+        "name": "8/26",
+        "kind": "runway",
+        "lat": 32.99294,
+        "lon": -115.51692
+      },
+      {
+        "name": "Brawley Industrial Park",
+        "kind": "industrial",
+        "lat": 32.98833,
+        "lon": -115.51355
+      },
+      {
+        "name": "Brawley Municipal Airport",
+        "kind": "aerodrome",
+        "lat": 32.99136,
+        "lon": -115.51726
+      },
+      {
+        "name": "Caltrans Brawley Maintenance Station",
+        "kind": "industrial",
+        "lat": 32.97752,
+        "lon": -115.5199
+      },
+      {
+        "name": "Vons",
+        "kind": "retail",
+        "lat": 32.97913,
+        "lon": -115.55038
+      },
+      {
+        "name": "UP Calexico Subdivision",
+        "kind": "structure",
+        "lat": 32.92696,
+        "lon": -115.53749
+      },
+      {
+        "name": "Pioneers Memorial Hospital Heliport",
+        "kind": "helipad",
+        "lat": 32.95843,
+        "lon": -115.55314
+      },
+      {
+        "name": "Circle K",
+        "kind": "yes",
+        "lat": 32.97922,
+        "lon": -115.50984
+      }
+    ]
+  },
+  "aoi_09_lake_mead": {
+    "site_id": "aoi_09_lake_mead",
+    "total_mapped_elements": 0,
+    "counts": {
+      "buildings": 0,
+      "aeroways": 0,
+      "power_nodes": 0,
+      "rail_segments": 0,
+      "man_made": 0,
+      "industrial_zones": 0
+    },
+    "named_landmarks": []
+  },
+  "aoi_10_donner_pass": {
+    "site_id": "aoi_10_donner_pass",
+    "total_mapped_elements": 636,
+    "counts": {
+      "buildings": 562,
+      "aeroways": 0,
+      "power_nodes": 14,
+      "rail_segments": 49,
+      "man_made": 23,
+      "industrial_zones": 5
+    },
+    "named_landmarks": [
+      {
+        "name": "Roseville Subdivision",
+        "kind": "structure",
+        "lat": 39.30582,
+        "lon": -120.28538
+      },
+      {
+        "name": "Tunnel #6",
+        "kind": "structure",
+        "lat": 39.31631,
+        "lon": -120.32667
+      },
+      {
+        "name": "The Lodge At Sugar Bowl",
+        "kind": "yes",
+        "lat": 39.30421,
+        "lon": -120.33707
+      },
+      {
+        "name": "Tunnel #8",
+        "kind": "structure",
+        "lat": 39.31549,
+        "lon": -120.3182
+      },
+      {
+        "name": "Donner Day Lodge",
+        "kind": "yes",
+        "lat": 39.32622,
+        "lon": -120.33684
+      },
+      {
+        "name": "Donner Ski Ranch Condominium",
+        "kind": "yes",
+        "lat": 39.31876,
+        "lon": -120.32998
+      },
+      {
+        "name": "Heidelmann Lodge, The Nature Friends",
+        "kind": "yes",
+        "lat": 39.31762,
+        "lon": -120.34995
+      },
+      {
+        "name": "Clair Tappaan Lodge, Sierra Club",
+        "kind": "yes",
+        "lat": 39.31803,
+        "lon": -120.35106
+      }
+    ]
+  },
+  "gh_01_starbase": {
+    "site_id": "gh_01_starbase",
+    "total_mapped_elements": 615,
+    "counts": {
+      "buildings": 545,
+      "aeroways": 1,
+      "power_nodes": 6,
+      "rail_segments": 0,
+      "man_made": 153,
+      "industrial_zones": 5
+    },
+    "named_landmarks": [
+      {
+        "name": "Astropub",
+        "kind": "yes",
+        "lat": 25.99189,
+        "lon": -97.18051
+      },
+      {
+        "name": "Starbase City Hall",
+        "kind": "yes",
+        "lat": 25.99284,
+        "lon": -97.18161
+      },
+      {
+        "name": "Starhopper",
+        "kind": "rocket",
+        "lat": 25.99857,
+        "lon": -97.15739
+      },
+      {
+        "name": "Starship MK1 Fin Patio",
+        "kind": "yes",
+        "lat": 25.99188,
+        "lon": -97.18032
+      },
+      {
+        "name": "Suborbital GSE Bunker",
+        "kind": "industrial",
+        "lat": 25.99783,
+        "lon": -97.15723
+      },
+      {
+        "name": "Control Center",
+        "kind": "industrial",
+        "lat": 25.99792,
+        "lon": -97.15746
+      },
+      {
+        "name": "Starbase Integration Tower 1",
+        "kind": "tower",
+        "lat": 25.99613,
+        "lon": -97.15474
+      },
+      {
+        "name": "Mega Bay",
+        "kind": "industrial",
+        "lat": 25.98636,
+        "lon": -97.18834
+      }
+    ]
+  },
+  "gh_02_giga_berlin": {
+    "site_id": "gh_02_giga_berlin",
+    "total_mapped_elements": 422,
+    "counts": {
+      "buildings": 257,
+      "aeroways": 0,
+      "power_nodes": 64,
+      "rail_segments": 81,
+      "man_made": 40,
+      "industrial_zones": 4
+    },
+    "named_landmarks": [
+      {
+        "name": "Niederschlesisch-M\u00e4rkische Eisenbahn",
+        "kind": "structure",
+        "lat": 52.41452,
+        "lon": 13.77142
+      },
+      {
+        "name": "Senioren-Wohngemeinschaft",
+        "kind": "yes",
+        "lat": 52.40901,
+        "lon": 13.77401
+      },
+      {
+        "name": "Panattoni Park Berlin Ost II",
+        "kind": "construction",
+        "lat": 52.38524,
+        "lon": 13.79739
+      },
+      {
+        "name": "EDEKA Verteilzentrum",
+        "kind": "warehouse",
+        "lat": 52.38407,
+        "lon": 13.80602
+      },
+      {
+        "name": "Hermes Depot 51",
+        "kind": "yes",
+        "lat": 52.38799,
+        "lon": 13.80378
+      },
+      {
+        "name": "EDEKA Leergutlager",
+        "kind": "warehouse",
+        "lat": 52.39123,
+        "lon": 13.80562
+      },
+      {
+        "name": "Drei D Medien Service Lager",
+        "kind": "warehouse",
+        "lat": 52.39101,
+        "lon": 13.80252
+      },
+      {
+        "name": "GVZ-Versorgungsbahn",
+        "kind": "structure",
+        "lat": 52.3873,
+        "lon": 13.8007
+      }
+    ]
+  },
+  "gh_03_tsmc_fab18": {
+    "site_id": "gh_03_tsmc_fab18",
+    "total_mapped_elements": 557,
+    "counts": {
+      "buildings": 477,
+      "aeroways": 0,
+      "power_nodes": 32,
+      "rail_segments": 2,
+      "man_made": 38,
+      "industrial_zones": 26
+    },
+    "named_landmarks": [
+      {
+        "name": "\u53f0\u7063\u795e\u9686",
+        "kind": "industrial",
+        "lat": 23.11937,
+        "lon": 120.28163
+      },
+      {
+        "name": "\u5947\u7f8e\u6750\u6599\u79d1\u6280",
+        "kind": "yes",
+        "lat": 23.10493,
+        "lon": 120.25787
+      },
+      {
+        "name": "\u5357\u79d1\u53f0\u5357\u5712\u5340",
+        "kind": "industrial",
+        "lat": 23.10571,
+        "lon": 120.27233
+      },
+      {
+        "name": "\u5275\u65b0\u516d\u9928",
+        "kind": "industrial",
+        "lat": 23.09794,
+        "lon": 120.28453
+      },
+      {
+        "name": "\u5275\u65b0\u4e94\u9928",
+        "kind": "industrial",
+        "lat": 23.09778,
+        "lon": 120.28375
+      },
+      {
+        "name": "\u4f73\u5f97\u7d21\u7e54",
+        "kind": "industrial",
+        "lat": 23.09944,
+        "lon": 120.29282
+      },
+      {
+        "name": "\u53f0\u7063\u9ad8\u901f\u9435\u8def",
+        "kind": "structure",
+        "lat": 23.13013,
+        "lon": 120.28226
+      },
+      {
+        "name": "\u670d\u52d9\u4e2d\u5fc3",
+        "kind": "office",
+        "lat": 23.10385,
+        "lon": 120.26188
+      }
+    ]
+  },
+  "gh_04_samsung_pyeongtaek": {
+    "site_id": "gh_04_samsung_pyeongtaek",
+    "total_mapped_elements": 1668,
+    "counts": {
+      "buildings": 1587,
+      "aeroways": 2,
+      "power_nodes": 4,
+      "rail_segments": 65,
+      "man_made": 13,
+      "industrial_zones": 7
+    },
+    "named_landmarks": [
+      {
+        "name": "\uc218\uc11c\ud3c9\ud0dd\uace0\uc18d\uc120",
+        "kind": "structure",
+        "lat": 37.02822,
+        "lon": 127.06882
+      },
+      {
+        "name": "\uae09\uc2dd\uc2e4",
+        "kind": "school",
+        "lat": 37.04991,
+        "lon": 127.05518
+      },
+      {
+        "name": "\uc7a5\ub2f9\ud504\ub77c\uc790",
+        "kind": "commercial",
+        "lat": 37.05323,
+        "lon": 127.06052
+      },
+      {
+        "name": "302\ub3d9",
+        "kind": "apartments",
+        "lat": 37.0521,
+        "lon": 127.05923
+      },
+      {
+        "name": "301\ub3d9",
+        "kind": "apartments",
+        "lat": 37.05145,
+        "lon": 127.05901
+      },
+      {
+        "name": "201\ub3d9",
+        "kind": "apartments",
+        "lat": 37.05144,
+        "lon": 127.06066
+      },
+      {
+        "name": "204\ub3d9",
+        "kind": "apartments",
+        "lat": 37.05213,
+        "lon": 127.06067
+      },
+      {
+        "name": "203\ub3d9",
+        "kind": "apartments",
+        "lat": 37.05165,
+        "lon": 127.06188
+      }
+    ]
+  },
+  "gh_05_intel_ohio": {
+    "site_id": "gh_05_intel_ohio",
+    "total_mapped_elements": 0,
+    "counts": {
+      "buildings": 0,
+      "aeroways": 0,
+      "power_nodes": 0,
+      "rail_segments": 0,
+      "man_made": 0,
+      "industrial_zones": 0
+    },
+    "named_landmarks": []
+  },
+  "gh_06_tuas_megaport": {
+    "site_id": "gh_06_tuas_megaport",
+    "total_mapped_elements": 0,
+    "counts": {
+      "buildings": 0,
+      "aeroways": 0,
+      "power_nodes": 0,
+      "rail_segments": 0,
+      "man_made": 0,
+      "industrial_zones": 0
+    },
+    "named_landmarks": []
+  },
+  "gh_07_rotterdam_maasvlakte": {
+    "site_id": "gh_07_rotterdam_maasvlakte",
+    "total_mapped_elements": 3424,
+    "counts": {
+      "buildings": 1181,
+      "aeroways": 4,
+      "power_nodes": 192,
+      "rail_segments": 583,
+      "man_made": 1725,
+      "industrial_zones": 53
+    },
+    "named_landmarks": [
+      {
+        "name": "380 kV Maasvlakte",
+        "kind": "substation",
+        "lat": 51.95601,
+        "lon": 4.02258
+      },
+      {
+        "name": "Rhenus Maasvlakte",
+        "kind": "industrial",
+        "lat": 51.96363,
+        "lon": 4.04833
+      },
+      {
+        "name": "Handelsveem Steinweg",
+        "kind": "industrial",
+        "lat": 51.93317,
+        "lon": 4.05506
+      },
+      {
+        "name": "Douane",
+        "kind": "civic",
+        "lat": 51.9474,
+        "lon": 4.01862
+      },
+      {
+        "name": "Biomassa opslag",
+        "kind": "storage_tank",
+        "lat": 51.95852,
+        "lon": 4.02036
+      },
+      {
+        "name": "ECT No. 11 (Inspection)",
+        "kind": "roof",
+        "lat": 51.95204,
+        "lon": 4.03139
+      },
+      {
+        "name": "Distripark Maasvlakte",
+        "kind": "industrial",
+        "lat": 51.94177,
+        "lon": 4.01654
+      },
+      {
+        "name": "EMO",
+        "kind": "industrial",
+        "lat": 51.94109,
+        "lon": 4.05354
+      }
+    ]
+  },
+  "gh_08_chancay_megaport": {
+    "site_id": "gh_08_chancay_megaport",
+    "total_mapped_elements": 210,
+    "counts": {
+      "buildings": 189,
+      "aeroways": 0,
+      "power_nodes": 1,
+      "rail_segments": 0,
+      "man_made": 4,
+      "industrial_zones": 16
+    },
+    "named_landmarks": [
+      {
+        "name": "Qesquera Centinela Planta Chancay",
+        "kind": "industrial",
+        "lat": -11.57785,
+        "lon": -77.26813
+      },
+      {
+        "name": "CFG Investment",
+        "kind": "industrial",
+        "lat": -11.57695,
+        "lon": -77.26987
+      },
+      {
+        "name": "Hostal Lobos",
+        "kind": "yes",
+        "lat": -11.57649,
+        "lon": -77.26923
+      },
+      {
+        "name": "Asociaci\u00f3n Sindicalo de Pescadores Artesanales",
+        "kind": "yes",
+        "lat": -11.58571,
+        "lon": -77.27251
+      },
+      {
+        "name": "Winos",
+        "kind": "yes",
+        "lat": -11.57306,
+        "lon": -77.26899
+      },
+      {
+        "name": "Casa de la Mujer",
+        "kind": "yes",
+        "lat": -11.58718,
+        "lon": -77.27001
+      },
+      {
+        "name": "Iglesia Evangelica Metodista",
+        "kind": "yes",
+        "lat": -11.59125,
+        "lon": -77.25807
+      },
+      {
+        "name": "San Juan",
+        "kind": "yes",
+        "lat": -11.59412,
+        "lon": -77.2581
+      }
+    ]
+  },
+  "gh_09_suez_expansion": {
+    "site_id": "gh_09_suez_expansion",
+    "total_mapped_elements": 184,
+    "counts": {
+      "buildings": 131,
+      "aeroways": 0,
+      "power_nodes": 2,
+      "rail_segments": 19,
+      "man_made": 32,
+      "industrial_zones": 0
+    },
+    "named_landmarks": [
+      {
+        "name": "\u062e\u0637 \u0627\u0644\u0633\u0648\u064a\u0633",
+        "kind": "structure",
+        "lat": 30.09924,
+        "lon": 32.5573
+      }
+    ]
+  },
+  "gh_10_yokosuka_naval": {
+    "site_id": "gh_10_yokosuka_naval",
+    "total_mapped_elements": 5898,
+    "counts": {
+      "buildings": 5731,
+      "aeroways": 2,
+      "power_nodes": 14,
+      "rail_segments": 106,
+      "man_made": 42,
+      "industrial_zones": 7
+    },
+    "named_landmarks": [
+      {
+        "name": "JR\u6a2a\u9808\u8cc0\u7dda",
+        "kind": "structure",
+        "lat": 35.28487,
+        "lon": 139.65363
+      },
+      {
+        "name": "\u4eac\u6d5c\u6025\u884c\u96fb\u9244\u672c\u7dda",
+        "kind": "structure",
+        "lat": 35.28039,
+        "lon": 139.65335
+      },
+      {
+        "name": "\u7b2c\u4e09\u6d77\u5821 \u5927\u578b\u5175\u820e",
+        "kind": "military",
+        "lat": 35.27669,
+        "lon": 139.68331
+      },
+      {
+        "name": "\u8a18\u5ff5\u8266\u307f\u304b\u3055",
+        "kind": "ship",
+        "lat": 35.28519,
+        "lon": 139.67433
+      },
+      {
+        "name": "\u6a2a\u9808\u8cc0\u6d77\u8ecd\u65bd\u8a2d",
+        "kind": "military",
+        "lat": 35.29404,
+        "lon": 139.67079
+      },
+      {
+        "name": "\u6d77\u4e0a\u81ea\u885b\u968a\u6a2a\u9808\u8cc0\u5730\u65b9\u7dcf\u76e3\u90e8",
+        "kind": "military",
+        "lat": 35.2883,
+        "lon": 139.6508
+      },
+      {
+        "name": "Bldg 4808 Yokosuka Hazmin Center",
+        "kind": "warehouse",
+        "lat": 35.30034,
+        "lon": 139.66464
+      },
+      {
+        "name": "\u3088\u3053\u3059\u304b\u30dd\u30fc\u30c8\u30de\u30fc\u30b1\u30c3\u30c8",
+        "kind": "retail",
+        "lat": 35.28302,
+        "lon": 139.67562
+      }
+    ]
+  },
+  "gh_11_al_udeid": {
+    "site_id": "gh_11_al_udeid",
+    "total_mapped_elements": 0,
+    "counts": {
+      "buildings": 0,
+      "aeroways": 0,
+      "power_nodes": 0,
+      "rail_segments": 0,
+      "man_made": 0,
+      "industrial_zones": 0
+    },
+    "named_landmarks": []
+  },
+  "gh_12_vandenberg_sfb": {
+    "site_id": "gh_12_vandenberg_sfb",
+    "total_mapped_elements": 1640,
+    "counts": {
+      "buildings": 1456,
+      "aeroways": 34,
+      "power_nodes": 64,
+      "rail_segments": 50,
+      "man_made": 47,
+      "industrial_zones": 19
+    },
+    "named_landmarks": [
+      {
+        "name": "UP Santa Barbara Subdivision",
+        "kind": "structure",
+        "lat": 34.66734,
+        "lon": -120.60576
+      },
+      {
+        "name": "US Government Railroad",
+        "kind": "structure",
+        "lat": 34.75001,
+        "lon": -120.61197
+      },
+      {
+        "name": "Surf Siding",
+        "kind": "structure",
+        "lat": 34.68198,
+        "lon": -120.60373
+      },
+      {
+        "name": "Tangair Siding",
+        "kind": "structure",
+        "lat": 34.75047,
+        "lon": -120.61207
+      },
+      {
+        "name": "Visitor Center",
+        "kind": "yes",
+        "lat": 34.75062,
+        "lon": -120.52178
+      },
+      {
+        "name": "Vandenberg Space Launch Complex 4",
+        "kind": "launch_complex",
+        "lat": 34.63411,
+        "lon": -120.61247
+      },
+      {
+        "name": "Vandenberg Space Launch Complex 3",
+        "kind": "launch_complex",
+        "lat": 34.64183,
+        "lon": -120.59019
+      },
+      {
+        "name": "Vandenberg Space Force Base",
+        "kind": "aerodrome",
+        "lat": 34.73724,
+        "lon": -120.58407
+      }
+    ]
+  },
+  "gh_13_kourou_csg": {
+    "site_id": "gh_13_kourou_csg",
+    "total_mapped_elements": 0,
+    "counts": {
+      "buildings": 0,
+      "aeroways": 0,
+      "power_nodes": 0,
+      "rail_segments": 0,
+      "man_made": 0,
+      "industrial_zones": 0
+    },
+    "named_landmarks": []
+  },
+  "gh_14_neom_line": {
+    "site_id": "gh_14_neom_line",
+    "total_mapped_elements": 1199,
+    "counts": {
+      "buildings": 1159,
+      "aeroways": 2,
+      "power_nodes": 13,
+      "rail_segments": 6,
+      "man_made": 12,
+      "industrial_zones": 9
+    },
+    "named_landmarks": [
+      {
+        "name": "\u0645\u062c\u0645\u0639 \u0627\u0644\u062e\u062f\u0645\u0627\u062a \u0627\u0644\u0644\u0648\u062c\u064a\u0633\u062a\u064a\u0629",
+        "kind": "industrial",
+        "lat": 28.11266,
+        "lon": 35.30495
+      },
+      {
+        "name": "Neom Spine railway",
+        "kind": "structure",
+        "lat": 28.10933,
+        "lon": 35.16651
+      },
+      {
+        "name": "\u0628\u062a\u0631\u0648\u0645\u064a\u0646",
+        "kind": "yes",
+        "lat": 28.13081,
+        "lon": 35.34265
+      }
+    ]
+  },
+  "gh_15_escondida_mine": {
+    "site_id": "gh_15_escondida_mine",
+    "total_mapped_elements": 302,
+    "counts": {
+      "buildings": 44,
+      "aeroways": 2,
+      "power_nodes": 205,
+      "rail_segments": 14,
+      "man_made": 33,
+      "industrial_zones": 5
+    },
+    "named_landmarks": [
+      {
+        "name": "Ferrocarril Antofagasta-Salta",
+        "kind": "structure",
+        "lat": -24.22262,
+        "lon": -68.88539
+      },
+      {
+        "name": "Subestaci\u00f3n Sulfuros",
+        "kind": "substation",
+        "lat": -24.25179,
+        "lon": -69.09597
+      },
+      {
+        "name": "Subestaci\u00f3n Domeyko",
+        "kind": "substation",
+        "lat": -24.24378,
+        "lon": -69.10227
+      },
+      {
+        "name": "Subestaci\u00f3n Lixiviaci\u00f3n",
+        "kind": "substation",
+        "lat": -24.26661,
+        "lon": -69.01439
+      },
+      {
+        "name": "Subestaci\u00f3n Escondida",
+        "kind": "substation",
+        "lat": -24.26067,
+        "lon": -69.05994
+      },
+      {
+        "name": "Subestaci\u00f3n Planta \u00d3xidos",
+        "kind": "substation",
+        "lat": -24.25293,
+        "lon": -69.10479
+      },
+      {
+        "name": "Domeyko",
+        "kind": "line",
+        "lat": -24.24376,
+        "lon": -69.10229
+      },
+      {
+        "name": "Escondida Norte",
+        "kind": "line",
+        "lat": -24.22924,
+        "lon": -69.03926
+      }
+    ]
+  },
+  "gh_16_plaquemines_lng": {
+    "site_id": "gh_16_plaquemines_lng",
+    "total_mapped_elements": 153,
+    "counts": {
+      "buildings": 73,
+      "aeroways": 0,
+      "power_nodes": 1,
+      "rail_segments": 1,
+      "man_made": 79,
+      "industrial_zones": 11
+    },
+    "named_landmarks": [
+      {
+        "name": "Venture Global Plaquemines LNG Terminal",
+        "kind": "lng_terminal",
+        "lat": 29.60208,
+        "lon": -89.8864
+      },
+      {
+        "name": "Nairn - Norco Crude",
+        "kind": "pipeline",
+        "lat": 29.59094,
+        "lon": -89.85943
+      },
+      {
+        "name": "IMT Coal",
+        "kind": "port",
+        "lat": 29.62182,
+        "lon": -89.91866
+      },
+      {
+        "name": "(Future) \"18-Mile Extension\"",
+        "kind": "structure",
+        "lat": 29.62151,
+        "lon": -89.89984
+      }
+    ]
+  }
+}

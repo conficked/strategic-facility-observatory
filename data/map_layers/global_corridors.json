@@ -1,0 +1,209 @@
+{
+  "generated_at_utc": "2026-12-24T18:00:27.197558+00:00",
+  "chokepoints": [
+    {
+      "id": "cp_hormuz",
+      "name": "Strait of Hormuz",
+      "lat": 26.566,
+      "lon": 56.25,
+      "volume": "~20M bbl/d oil & LNG"
+    },
+    {
+      "id": "cp_malacca",
+      "name": "Strait of Malacca",
+      "lat": 2.5,
+      "lon": 101.2,
+      "volume": "~90k vessels/yr"
+    },
+    {
+      "id": "cp_suez",
+      "name": "Suez Canal",
+      "lat": 30.455,
+      "lon": 32.35,
+      "volume": "~12% global trade"
+    },
+    {
+      "id": "cp_bab",
+      "name": "Bab el-Mandeb",
+      "lat": 12.6,
+      "lon": 43.33,
+      "volume": "Red Sea\u2013Indian Ocean gate"
+    },
+    {
+      "id": "cp_panama",
+      "name": "Panama Canal",
+      "lat": 9.08,
+      "lon": -79.68,
+      "volume": "~5% global maritime trade"
+    },
+    {
+      "id": "cp_taiwan",
+      "name": "Taiwan Strait",
+      "lat": 24.2,
+      "lon": 119.5,
+      "volume": "~48% global container fleet"
+    },
+    {
+      "id": "cp_gibraltar",
+      "name": "Strait of Gibraltar",
+      "lat": 35.97,
+      "lon": -5.5,
+      "volume": "Atlantic\u2013Mediterranean gate"
+    },
+    {
+      "id": "cp_bosphorus",
+      "name": "Turkish Straits",
+      "lat": 41.12,
+      "lon": 29.07,
+      "volume": "Black Sea grain & energy"
+    },
+    {
+      "id": "cp_giuk",
+      "name": "GIUK Gap",
+      "lat": 62.5,
+      "lon": -15.0,
+      "volume": "North Atlantic maritime corridor"
+    },
+    {
+      "id": "cp_cape",
+      "name": "Cape of Good Hope",
+      "lat": -34.5,
+      "lon": 18.47,
+      "volume": "Primary Suez reroute corridor"
+    }
+  ],
+  "arcs": [
+    {
+      "name": "Indo-Pacific \u2192 Europe (Suez)",
+      "from": [
+        103.62,
+        1.25
+      ],
+      "to": [
+        32.56,
+        30.13
+      ],
+      "kind": "maritime"
+    },
+    {
+      "name": "Suez \u2192 North Sea (Rotterdam)",
+      "from": [
+        32.56,
+        30.13
+      ],
+      "to": [
+        4.02,
+        51.96
+      ],
+      "kind": "maritime"
+    },
+    {
+      "name": "East Asia \u2192 Malacca",
+      "from": [
+        121.74,
+        31.35
+      ],
+      "to": [
+        103.62,
+        1.25
+      ],
+      "kind": "maritime"
+    },
+    {
+      "name": "Taiwan Semiconductor Corridor",
+      "from": [
+        120.27,
+        23.11
+      ],
+      "to": [
+        -112.16,
+        33.78
+      ],
+      "kind": "supply"
+    },
+    {
+      "name": "Trans-Pacific South (Chancay \u2192 Shanghai)",
+      "from": [
+        -77.27,
+        -11.59
+      ],
+      "to": [
+        121.74,
+        31.35
+      ],
+      "kind": "maritime"
+    },
+    {
+      "name": "Gulf LNG \u2192 Europe",
+      "from": [
+        -89.9,
+        29.61
+      ],
+      "to": [
+        4.02,
+        51.96
+      ],
+      "kind": "energy"
+    },
+    {
+      "name": "Persian Gulf \u2192 Indo-Pacific Energy",
+      "from": [
+        56.25,
+        26.57
+      ],
+      "to": [
+        103.62,
+        1.25
+      ],
+      "kind": "energy"
+    },
+    {
+      "name": "Atlantic Naval Corridor",
+      "from": [
+        -76.44,
+        36.99
+      ],
+      "to": [
+        -5.5,
+        35.97
+      ],
+      "kind": "maritime"
+    },
+    {
+      "name": "Indian Ocean Logistics (Diego Garcia)",
+      "from": [
+        72.41,
+        -7.31
+      ],
+      "to": [
+        56.25,
+        26.57
+      ],
+      "kind": "aviation"
+    },
+    {
+      "name": "Suez Reroute (Cape of Good Hope)",
+      "from": [
+        103.62,
+        1.25
+      ],
+      "to": [
+        18.47,
+        -34.5
+      ],
+      "kind": "maritime"
+    },
+    {
+      "name": "Cape of Good Hope \u2192 Europe",
+      "from": [
+        18.47,
+        -34.5
+      ],
+      "to": [
+        4.02,
+        51.96
+      ],
+      "kind": "maritime"
+    }
+  ]
+}

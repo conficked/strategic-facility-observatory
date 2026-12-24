@@ -1,0 +1,98 @@
+{
+  "generated_at_utc": "2026-12-24T17:57:45.546523+00:00",
+  "source": "Esri World Imagery Wayback (Maxar / Airbus / Earthstar Geographics)",
+  "total_wayback_releases": 200,
+  "annual_releases": [
+    {
+      "year": 2014,
+      "date": "2014-12-30",
+      "release_id": "5844",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/5844/{z}/{y}/{x}",
+      "release_count_in_year": 15
+    },
+    {
+      "year": 2015,
+      "date": "2015-12-16",
+      "release_id": "28163",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/28163/{z}/{y}/{x}",
+      "release_count_in_year": 17
+    },
+    {
+      "year": 2016,
+      "date": "2016-12-20",
+      "release_id": "18966",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/18966/{z}/{y}/{x}",
+      "release_count_in_year": 19
+    },
+    {
+      "year": 2017,
+      "date": "2017-11-16",
+      "release_id": "25521",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/25521/{z}/{y}/{x}",
+      "release_count_in_year": 19
+    },
+    {
+      "year": 2018,
+      "date": "2018-12-14",
+      "release_id": "23448",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/23448/{z}/{y}/{x}",
+      "release_count_in_year": 19
+    },
+    {
+      "year": 2019,
+      "date": "2019-12-12",
+      "release_id": "4756",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4756/{z}/{y}/{x}",
+      "release_count_in_year": 16
+    },
+    {
+      "year": 2020,
+      "date": "2020-12-16",
+      "release_id": "29260",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/{z}/{y}/{x}",
+      "release_count_in_year": 16
+    },
+    {
+      "year": 2021,
+      "date": "2021-12-21",
+      "release_id": "26120",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/26120/{z}/{y}/{x}",
+      "release_count_in_year": 16
+    },
+    {
+      "year": 2022,
+      "date": "2022-12-14",
+      "release_id": "45134",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/{z}/{y}/{x}",
+      "release_count_in_year": 16
+    },
+    {
+      "year": 2023,
+      "date": "2023-12-07",
+      "release_id": "56102",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/{z}/{y}/{x}",
+      "release_count_in_year": 12
+    },
+    {
+      "year": 2024,
+      "date": "2024-12-12",
+      "release_id": "16453",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/16453/{z}/{y}/{x}",
+      "release_count_in_year": 12
+    },
+    {
+      "year": 2025,
+      "date": "2025-12-18",
+      "release_id": "13192",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/{z}/{y}/{x}",
+      "release_count_in_year": 12
+    },
+    {
+      "year": 2026,
+      "date": "2026-12-17",
+      "release_id": "12718",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}",
+      "release_count_in_year": 11
+    }
+  ]
+}
