@@ -1,0 +1,2349 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-24T16:03:14Z",
+    "per_aoi_cap": 250,
+    "version": "2.0.0",
+    "updated_at_utc": "2026-12-24T16:26:25Z"
+  },
+  "aois": {
+    "aoi_01_engels2": {
+      "name": "Engels-2 Air Base",
+      "role": "positive",
+      "bbox": [
+        46.175,
+        51.455,
+        46.245,
+        51.505
+      ],
+      "source": "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+      "count": 43,
+      "truncated_at_250": false,
+      "elements": [
+        {
+          "osm_type": "way",
+          "osm_id": 34865487,
+          "lat": 51.4796181,
+          "lon": 46.2133382,
+          "tags": {
+            "aeroway": "runway",
+            "length": "3500",
+            "ref": "04L/22R",
+            "source": "landsat",
+            "surface": "concrete",
+            "width": "70"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 48949151,
+          "lat": 51.4860645,
+          "lon": 46.2397962,
+          "tags": {
+            "aeroway": "taxiway"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 48949152,
+          "lat": 51.4845399,
+          "lon": 46.2205897,
+          "tags": {
+            "aeroway": "taxiway"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 48949153,
+          "lat": 51.4753813,
+          "lon": 46.2050802,
+          "tags": {
+            "aeroway": "taxiway"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 48949154,
+          "lat": 51.4799329,
+          "lon": 46.2117456,
+          "tags": {
+            "aeroway": "taxiway"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 134553596,
+          "lat": 51.4775812,
+          "lon": 46.1754959,
+          "tags": {
+            "barrier": "wall",
+            "landuse": "military",
+            "name": "\u041e\u0410\u041e \"356 \u0410\u0420\u0417\""
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 135243099,
+          "lat": 51.4792314,
+          "lon": 46.1763682,
+          "tags": {
+            "landuse": "military"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 135785111,
+          "lat": 51.4872213,
+          "lon": 46.1764484,
+          "tags": {
+            "landuse": "military",
+            "name": "\u041e\u0410\u041e \"356 \u0410\u0420\u0417\" \u0421\u041b\u0418"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 227479789,
+          "lat": 51.4561403,
+          "lon": 46.1808827,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 227479804,
+          "lat": 51.4555816,
+          "lon": 46.2286992,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 227479806,
+          "lat": 51.5079002,
+          "lon": 46.2260936,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 227479810,
+          "lat": 51.5061418,
+          "lon": 46.2422773,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 240082750,
+          "lat": 51.4806785,
+          "lon": 46.2308368,
+          "tags": {
+            "aerodrome:type": "regional",
+            "aeroway": "aerodrome",
+            "alt_name:en": "Engels Air Force Base",
+            "ele": "37",
+            "int_name": "Engels-2",
+            "landuse": "military",
+            "military": "airfield",
+            "name": "\u042d\u043d\u0433\u0435\u043b\u044c\u0441-2",
+            "name:de": "Milit\u00e4rflugplatz Engels-2",
+            "name:en": "Engels-2 Air Base",
+            "name:ru": "\u042d\u043d\u0433\u0435\u043b\u044c\u0441-2",
+            "name:uk": "\u0415\u043d\u0433\u0435\u043b\u044c\u0441-2",
+            "nat_ref": "\u042c\u0412\u0421\u0413",
+            "official_status": "ru:\u0430\u0432\u0438\u0430\u0431\u0430\u0437\u0430",
+            "operator": "\u041c\u0438\u043d\u0438\u0441\u0442\u0435\u0440\u0441\u0442\u0432\u043e \u043e\u0431\u043e\u0440\u043e\u043d\u044b \u0420\u043e\u0441\u0441\u0438\u0439\u0441\u043a\u043e\u0439 \u0424\u0435\u0434\u0435\u0440\u0430\u0446\u0438\u0438",
+            "ref": "XWSG",
+            "source": "wikipedia",
+            "start_date": "1955",
+            "wikidata": "Q689065",
+            "wikipedia": "ru:\u042d\u043d\u0433\u0435\u043b\u044c\u0441 (\u0430\u0432\u0438\u0430\u0431\u0430\u0437\u0430)"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 242011492,
+          "lat": 51.4802706,
+          "lon": 46.1718875,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 242027349,
+          "lat": 51.5051596,
+          "lon": 46.2005649,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 242473158,
+          "lat": 51.4746787,
+          "lon": 46.1743743,
+          "tags": {
+            "landuse": "military"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 422806462,
+          "lat": 51.4779001,
+          "lon": 46.2159594,
+          "tags": {
+            "aeroway": "runway",
+            "length": "3500",
+            "ref": "04R/22L",
+            "surface": "concrete",
+            "width": "60"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 422811663,
+          "lat": 51.4855074,
+          "lon": 46.2401355,
+          "tags": {
+            "aeroway": "apron"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 422811664,
+          "lat": 51.482033,
+          "lon": 46.2448077,
+          "tags": {
+            "aeroway": "apron"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 422811665,
+          "lat": 51.4851036,
+          "lon": 46.2382213,
+          "tags": {
+            "aeroway": "apron"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 422811667,
+          "lat": 51.4824428,
+          "lon": 46.2434013,
+          "tags": {
+            "aeroway": "apron"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 422811668,
+          "lat": 51.4828545,
+          "lon": 46.2419295,
+          "tags": {
+            "aeroway": "apron"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 422811669,
+          "lat": 51.4844872,
+          "lon": 46.239159,
+          "tags": {
+            "aeroway": "apron"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 422811671,
+          "lat": 51.4825546,
+          "lon": 46.2090845,
+          "tags": {
+            "aeroway": "apron"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 601380195,
+          "lat": 51.4726954,
+          "lon": 46.1859207,
+          "tags": {
+            "aeroway": "apron"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 601380196,
+          "lat": 51.471441,
+          "lon": 46.1903748,
+          "tags": {
+            "aeroway": "taxiway"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 983671139,
+          "lat": 51.5042494,
+          "lon": 46.1829567,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1088840763,
+          "lat": 51.4735415,
+          "lon": 46.1841029,
+          "tags": {
+            "aeroway": "hangar",
+            "building": "hangar"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1158485133,
+          "lat": 51.4872452,
+          "lon": 46.2165794,
+          "tags": {
+            "aeroway": "taxiway"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1158485134,
+          "lat": 51.4762363,
+          "lon": 46.1970613,
+          "tags": {
+            "aeroway": "taxiway"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1158485135,
+          "lat": 51.4780952,
+          "lon": 46.2010715,
+          "tags": {
+            "aeroway": "taxiway"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1237227465,
+          "lat": 51.4838554,
+          "lon": 46.1761634,
+          "tags": {
+            "aeroway": "helipad"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1237227466,
+          "lat": 51.4827927,
+          "lon": 46.1771866,
+          "tags": {
+            "aeroway": "helipad"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1237227467,
+          "lat": 51.4825346,
+          "lon": 46.1776788,
+          "tags": {
+            "aeroway": "helipad"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1237227468,
+          "lat": 51.4823375,
+          "lon": 46.1782931,
+          "tags": {
+            "aeroway": "helipad"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1237227469,
+          "lat": 51.4821546,
+          "lon": 46.1788845,
+          "tags": {
+            "aeroway": "helipad"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1237227470,
+          "lat": 51.4819625,
+          "lon": 46.1794826,
+          "tags": {
+            "aeroway": "helipad"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1237227471,
+          "lat": 51.4811741,
+          "lon": 46.1788014,
+          "tags": {
+            "aeroway": "helipad"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1237227472,
+          "lat": 51.481367,
+          "lon": 46.1782072,
+          "tags": {
+            "aeroway": "helipad"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1237227473,
+          "lat": 51.4815541,
+          "lon": 46.1776252,
+          "tags": {
+            "aeroway": "helipad"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1237227474,
+          "lat": 51.4817453,
+          "lon": 46.177027,
+          "tags": {
+            "aeroway": "helipad"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1237227475,
+          "lat": 51.481889,
+          "lon": 46.1763901,
+          "tags": {
+            "aeroway": "helipad"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1237227476,
+          "lat": 51.4821558,
+          "lon": 46.1755164,
+          "tags": {
+            "aeroway": "helipad"
+          }
+        }
+      ],
+      "error": null,
+      "truncated_at_200": false
+    },
+    "aoi_02_diego_garcia": {
+      "name": "Diego Garcia Naval Support Facility",
+      "role": "positive",
+      "bbox": [
+        72.39,
+        -7.335,
+        72.44,
+        -7.285
+      ],
+      "source": [
+        "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+        "https://overpass.osm.ch/api/interpreter"
+      ],
+      "count": 2,
+      "truncated_at_250": false,
+      "elements": [
+        {
+          "osm_type": "way",
+          "osm_id": 253986475,
+          "lat": -7.2964129,
+          "lon": 72.3903562,
+          "tags": {
+            "landuse": "industrial",
+            "name": "Tank farm",
+            "name:fr": "Parc \u00e0 R\u00e9servoirs"
+          }
+        },
+        {
+          "osm_type": "relation",
+          "osm_id": 20359719,
+          "lat": -7.3118496,
+          "lon": 72.4096545,
+          "tags": {
+            "aeroway": "aerodrome",
+            "ele": "4",
+            "icao": "FJDG",
+            "landuse": "military",
+            "military": "airfield",
+            "military_service": "navy",
+            "name": "Naval Support Facility Diego Garcia",
+            "name:ar": "\u062f\u064a\u064a\u063a\u0648 \u063a\u0627\u0631\u0633\u064a\u0627",
+            "name:fr": "Base de Soutien naval Diego Garcia",
+            "operator": "United States Navy",
+            "operator:fr": "Marine des \u00c9tats-Unis",
+            "operator:wikidata": "Q11220",
+            "owner": "UK Ministry of Defence",
+            "owner:fr": "Minist\u00e8re britannique de la D\u00e9fense",
+            "owner:wikidata": "Q1143261",
+            "short_name": "NSF Diego Garcia",
+            "type": "multipolygon",
+            "wikidata": "Q11694190",
+            "wikipedia": "en:Naval Support Facility Diego Garcia"
+          }
+        }
+      ],
+      "error": "Partial (2/3 groups succeeded): group2@https://overpass-api.de/api/interpreter: HTTP Error 503: Service Unavailable | group2@https://overpass.kumi.systems/api/interpreter: HTTP Error 504: Gateway Timeout",
+      "truncated_at_200": false
+    },
+    "aoi_03_jiangnan_shipyard": {
+      "name": "Jiangnan Shipyard (Changxing Island)",
+      "role": "positive",
+      "bbox": [
+        121.7,
+        31.332,
+        121.775,
+        31.368
+      ],
+      "source": "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+      "count": 40,
+      "truncated_at_250": false,
+      "elements": [
+        {
+          "osm_type": "way",
+          "osm_id": 145733398,
+          "lat": 31.3560866,
+          "lon": 121.7383643,
+          "tags": {
+            "industrial": "shipyard",
+            "landuse": "industrial",
+            "name": "\u6c5f\u5357\u9020\u8239\u5382",
+            "name:de": "Jiangnan Werft",
+            "name:en": "Jiangnan Shipyard",
+            "name:zh": "\u6c5f\u5357\u9020\u8239\u5382",
+            "name:zh-Hans": "\u6c5f\u5357\u9020\u8239\u5382",
+            "name:zh-Hant": "\u6c5f\u5357\u9020\u8239\u5ee0",
+            "operator": "\u6c5f\u5357\u9020\u8239\uff08\u96c6\u56e2\uff09\u6709\u9650\u8d23\u4efb\u516c\u53f8",
+            "website": "http://jnshipyard.cssc.net.cn/",
+            "wikidata": "Q81472",
+            "wikimedia_commons": "Category:Jiangnan Shipyard",
+            "wikipedia": "zh:\u6c5f\u5357\u9020\u8239"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 392451171,
+          "lat": 31.3648164,
+          "lon": 121.7148931,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 418359710,
+          "lat": 31.3684212,
+          "lon": 121.7398519,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 418360220,
+          "lat": 31.3668874,
+          "lon": 121.7425851,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 418367435,
+          "lat": 31.3357696,
+          "lon": 121.7483646,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 418367440,
+          "lat": 31.3406041,
+          "lon": 121.7442487,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 418760628,
+          "lat": 31.3516543,
+          "lon": 121.7314129,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 418760668,
+          "lat": 31.3582982,
+          "lon": 121.7261157,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 418760720,
+          "lat": 31.3617441,
+          "lon": 121.7195991,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 418760742,
+          "lat": 31.3531213,
+          "lon": 121.7328036,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 418760763,
+          "lat": 31.3558619,
+          "lon": 121.7293873,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 418760766,
+          "lat": 31.3578416,
+          "lon": 121.7236608,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 426104712,
+          "lat": 31.3576435,
+          "lon": 121.7572629,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 426104713,
+          "lat": 31.3619443,
+          "lon": 121.7534332,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 426104714,
+          "lat": 31.3582059,
+          "lon": 121.7584548,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 426104715,
+          "lat": 31.3598848,
+          "lon": 121.7552942,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 426104716,
+          "lat": 31.3600918,
+          "lon": 121.7572755,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 426104717,
+          "lat": 31.3627975,
+          "lon": 121.7550815,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 426106960,
+          "lat": 31.363433,
+          "lon": 121.7479776,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 426108357,
+          "lat": 31.3371419,
+          "lon": 121.7761435,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 427374805,
+          "lat": 31.3686394,
+          "lon": 121.7662113,
+          "tags": {
+            "fixme:osmchina": "[W3]\u8fc7\u5bbd\u6cdb\u7528\u5730",
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 749838602,
+          "lat": 31.3398944,
+          "lon": 121.7583847,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 821800473,
+          "lat": 31.3670604,
+          "lon": 121.7114842,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 822494896,
+          "lat": 31.362415,
+          "lon": 121.7149544,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 822494897,
+          "lat": 31.3627173,
+          "lon": 121.7144273,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 822494898,
+          "lat": 31.3625639,
+          "lon": 121.7146929,
+          "tags": {
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 822494899,
+          "lat": 31.36287,
+          "lon": 121.7141524,
+          "tags": {
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 831191946,
+          "lat": 31.3595392,
+          "lon": 121.7240067,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 831191948,
+          "lat": 31.3594731,
+          "lon": 121.7235753,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 831191949,
+          "lat": 31.3605358,
+          "lon": 121.7218731,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 831191955,
+          "lat": 31.3512555,
+          "lon": 121.734367,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 831191957,
+          "lat": 31.3498189,
+          "lon": 121.7358765,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 850671645,
+          "lat": 31.3520908,
+          "lon": 121.7599096,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 854828973,
+          "lat": 31.3493833,
+          "lon": 121.7458951,
+          "tags": {
+            "dock": "drydock",
+            "waterway": "dock"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 885040185,
+          "lat": 31.3438959,
+          "lon": 121.7424977,
+          "tags": {
+            "area": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1010284646,
+          "lat": 31.3476355,
+          "lon": 121.7637585,
+          "tags": {
+            "industrial": "factory",
+            "landuse": "industrial",
+            "name": "704\u6240\u70ed\u5de5\u73af\u5883\u5236\u9020\u4e2d\u5fc3"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1010284651,
+          "lat": 31.3515264,
+          "lon": 121.738861,
+          "tags": {
+            "dock": "drydock",
+            "name": "\u8239\u575e4",
+            "waterway": "dock"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1010284653,
+          "lat": 31.3631857,
+          "lon": 121.7234366,
+          "tags": {
+            "dock": "drydock",
+            "waterway": "dock"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1066121597,
+          "lat": 31.352527,
+          "lon": 121.737853,
+          "tags": {
+            "name": "\u8239\u575e3",
+            "waterway": "dock"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1414845600,
+          "lat": 31.3522725,
+          "lon": 121.7754564,
+          "tags": {
+            "landuse": "military"
+          }
+        }
+      ],
+      "error": null,
+      "truncated_at_200": false
+    },
+    "aoi_04_newport_news": {
+      "name": "Newport News Shipbuilding",
+      "role": "positive",
+      "bbox": [
+        -76.462,
+        36.988,
+        -76.432,
+        37.018
+      ],
+      "source": "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+      "count": 27,
+      "truncated_at_250": false,
+      "elements": [
+        {
+          "osm_type": "way",
+          "osm_id": 82172960,
+          "lat": 36.9892287,
+          "lon": -76.4320714,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 226883600,
+          "lat": 37.012601,
+          "lon": -76.4548848,
+          "tags": {
+            "floating": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 226883601,
+          "lat": 37.0126314,
+          "lon": -76.4545458,
+          "tags": {
+            "floating": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 226883602,
+          "lat": 37.0123708,
+          "lon": -76.454234,
+          "tags": {
+            "floating": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 226883603,
+          "lat": 37.012117,
+          "lon": -76.453837,
+          "tags": {
+            "floating": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 226883604,
+          "lat": 37.0126063,
+          "lon": -76.4536323,
+          "tags": {
+            "floating": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 226883605,
+          "lat": 37.0126219,
+          "lon": -76.4535674,
+          "tags": {
+            "floating": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 226883607,
+          "lat": 37.0106602,
+          "lon": -76.4515941,
+          "tags": {
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 226883608,
+          "lat": 37.0109512,
+          "lon": -76.4593353,
+          "tags": {
+            "access": "customers",
+            "bicycle": "no",
+            "fee": "yes",
+            "fishing": "yes",
+            "leisure": "fishing",
+            "lit": "yes",
+            "man_made": "pier",
+            "name": "James River Fishing Pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 226888052,
+          "lat": 37.0169258,
+          "lon": -76.4559626,
+          "tags": {
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 226888054,
+          "lat": 37.0168045,
+          "lon": -76.4560272,
+          "tags": {
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 226888055,
+          "lat": 37.0167243,
+          "lon": -76.4558999,
+          "tags": {
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 834810982,
+          "lat": 37.0168908,
+          "lon": -76.4561389,
+          "tags": {
+            "floating": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 834810983,
+          "lat": 37.0166883,
+          "lon": -76.4560743,
+          "tags": {
+            "floating": "yes",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 853863527,
+          "lat": 36.9886167,
+          "lon": -76.4433243,
+          "tags": {
+            "dock": "drydock",
+            "intermittent": "yes",
+            "name": "Dock 4",
+            "seamark:type": "dry_dock",
+            "waterway": "dock"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 853863528,
+          "lat": 36.9916667,
+          "lon": -76.4449825,
+          "tags": {
+            "dock": "drydock",
+            "intermittent": "yes",
+            "name": "Drydock 10",
+            "seamark:type": "dry_dock",
+            "waterway": "dock"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 853863529,
+          "lat": 36.9906697,
+          "lon": -76.4465251,
+          "tags": {
+            "area": "yes",
+            "floating": "no",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 853863530,
+          "lat": 36.9907779,
+          "lon": -76.4465961,
+          "tags": {
+            "area": "yes",
+            "floating": "no",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 853863531,
+          "lat": 36.9901365,
+          "lon": -76.446309,
+          "tags": {
+            "area": "yes",
+            "floating": "no",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 853863532,
+          "lat": 36.9938394,
+          "lon": -76.4483614,
+          "tags": {
+            "area": "yes",
+            "floating": "no",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 853863553,
+          "lat": 36.9921139,
+          "lon": -76.4450984,
+          "tags": {
+            "dock": "drydock",
+            "intermittent": "yes",
+            "name": "Drydock 11",
+            "seamark:type": "dry_dock",
+            "waterway": "dock"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 853863554,
+          "lat": 37.0005955,
+          "lon": -76.4481824,
+          "tags": {
+            "dock": "drydock",
+            "intermittent": "yes",
+            "name": "Drydock 12",
+            "seamark:type": "dry_dock",
+            "waterway": "dock"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 964404877,
+          "lat": 37.0143448,
+          "lon": -76.4544455,
+          "tags": {
+            "barrier": "fence",
+            "landuse": "industrial",
+            "pipeline": "substation",
+            "substance": "gas"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1168163280,
+          "lat": 36.9894059,
+          "lon": -76.4470482,
+          "tags": {
+            "dock": "floating",
+            "operator": "Huntington Ingals Newport News Shipbuilding",
+            "seamark:type": "floating_dock",
+            "waterway": "dock"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1170419175,
+          "lat": 37.0150916,
+          "lon": -76.4499997,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1171026704,
+          "lat": 37.0001063,
+          "lon": -76.4525996,
+          "tags": {
+            "man_made": "pier",
+            "mooring": "private"
+          }
+        },
+        {
+          "osm_type": "relation",
+          "osm_id": 15832156,
+          "lat": 36.9945386,
+          "lon": -76.4444919,
+          "tags": {
+            "industrial": "shipyard",
+            "landuse": "industrial",
+            "man_made": "works",
+            "name": "Newport News Shipbuilding",
+            "operator": "Huntington Ingalls Industries, Inc.",
+            "owner": "Huntington Ingalls Industries",
+            "start_date": "1886",
+            "type": "multipolygon",
+            "wikidata": "Q82610",
+            "wikipedia": "en:Newport News Shipbuilding"
+          }
+        }
+      ],
+      "error": null,
+      "truncated_at_200": false
+    },
+    "aoi_05_giga_texas": {
+      "name": "Tesla Gigafactory Texas",
+      "role": "positive",
+      "bbox": [
+        -97.638,
+        30.205,
+        -97.6,
+        30.238
+      ],
+      "source": [
+        "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+        "https://overpass.osm.ch/api/interpreter"
+      ],
+      "count": 2,
+      "truncated_at_250": false,
+      "elements": [
+        {
+          "osm_type": "way",
+          "osm_id": 836392470,
+          "lat": 30.2127579,
+          "lon": -97.6065622,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1219462461,
+          "lat": 30.237369,
+          "lon": -97.630062,
+          "tags": {
+            "landuse": "farmland"
+          }
+        }
+      ],
+      "error": "Partial (2/3 groups succeeded): group1@https://overpass-api.de/api/interpreter: HTTP Error 503: Service Unavailable | group1@https://overpass.kumi.systems/api/interpreter: HTTP Error 504: Gateway Timeout",
+      "truncated_at_200": false
+    },
+    "aoi_06_tsmc_fab21": {
+      "name": "TSMC Fab 21 (Phoenix)",
+      "role": "positive",
+      "bbox": [
+        -112.178,
+        33.76,
+        -112.142,
+        33.788
+      ],
+      "source": "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+      "count": 4,
+      "truncated_at_250": false,
+      "elements": [
+        {
+          "osm_type": "way",
+          "osm_id": 1009901919,
+          "lat": 33.7775735,
+          "lon": -112.1621952,
+          "tags": {
+            "addr:city": "Phoenix",
+            "addr:housenumber": "5088",
+            "addr:postcode": "85083",
+            "addr:state": "AZ",
+            "addr:street": "West Innovation Circle",
+            "industrial": "semiconductor",
+            "landuse": "industrial",
+            "name": "TSMC Arizona Fab 21",
+            "operator": "Taiwan Semiconductor Manufacturing Company",
+            "operator:short": "TSMC",
+            "operator:wikidata": "Q713418",
+            "phone": "+16025671688",
+            "short_name": "TSMC F21",
+            "website": "https://www.tsmc.com/english"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1376114416,
+          "lat": 33.7732463,
+          "lon": -112.1744985,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1431816791,
+          "lat": 33.778036,
+          "lon": -112.145133,
+          "tags": {
+            "description": "property belonging to the substation including areas beyond the walls and the drainage areas.",
+            "industrial": "electrical",
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1499785398,
+          "lat": 33.7789909,
+          "lon": -112.1788925,
+          "tags": {
+            "industrial": "semiconductor",
+            "landuse": "industrial",
+            "owner:en": "Taiwan Semiconductor Manufacturing Company",
+            "owner:wikidata": "Q713418",
+            "website": "https://www.tsmc.com/english"
+          }
+        }
+      ],
+      "error": null,
+      "truncated_at_200": false
+    },
+    "aoi_07_bingham_mine": {
+      "name": "Bingham Canyon Mine",
+      "role": "hard_negative",
+      "bbox": [
+        -112.178,
+        40.502,
+        -112.125,
+        40.545
+      ],
+      "source": "https://overpass.private.coffee/api/interpreter",
+      "count": 5,
+      "truncated_at_250": false,
+      "elements": [
+        {
+          "osm_type": "way",
+          "osm_id": 486664759,
+          "lat": 40.5375578,
+          "lon": -112.1540382,
+          "tags": {
+            "landuse": "industrial",
+            "name": "code 80 fuel island"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 844044375,
+          "lat": 40.5316208,
+          "lon": -112.1352835,
+          "tags": {
+            "addr:state": "UT",
+            "ele": "1696",
+            "gnis:feature_id": "1435143",
+            "heritage": "2",
+            "heritage:operator": "nrhp",
+            "industrial": "mine",
+            "landuse": "industrial",
+            "name": "Bingham Canyon Mine",
+            "nrhp:criteria": "A",
+            "nrhp:inscription_date": "November 13, 1966",
+            "nrhp:nhl": "yes",
+            "old_name": "Kennecott Copper Mine",
+            "protection_title": "protected_site",
+            "ref:nrhp": "66000736",
+            "wikidata": "Q2450901",
+            "wikipedia": "en:Bingham Canyon Mine"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1121082384,
+          "lat": 40.526923,
+          "lon": -112.1500791,
+          "tags": {
+            "landuse": "quarry",
+            "resource": "copper"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1446160503,
+          "lat": 40.5354622,
+          "lon": -112.152728,
+          "tags": {
+            "industrial": "mine",
+            "landuse": "industrial",
+            "name": "Overlook Haulage Tie Line"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1446164245,
+          "lat": 40.5350214,
+          "lon": -112.1457223,
+          "tags": {
+            "industrial": "mine",
+            "landuse": "industrial",
+            "name": "Bowl Tie Line"
+          }
+        }
+      ],
+      "error": null,
+      "truncated_at_200": false
+    },
+    "aoi_08_imperial_ag": {
+      "name": "Imperial Valley Irrigated Agriculture",
+      "role": "hard_negative",
+      "bbox": [
+        -115.62,
+        32.95,
+        -115.48,
+        33.07
+      ],
+      "source": [
+        "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+        "https://overpass.osm.ch/api/interpreter"
+      ],
+      "count": 66,
+      "truncated_at_250": false,
+      "elements": [
+        {
+          "osm_type": "way",
+          "osm_id": 33969064,
+          "lat": 32.9929418,
+          "lon": -115.5169208,
+          "tags": {
+            "aeroway": "runway",
+            "name": "8/26",
+            "source": "Yahoo aerial photos",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 44389580,
+          "lat": 32.9913557,
+          "lon": -115.5172594,
+          "tags": {
+            "Tiger:MTFCC": "K2451",
+            "addr:state": "CA",
+            "aeroway": "aerodrome",
+            "closest_town": "Brawley, California",
+            "ele": "39",
+            "faa": "BWC",
+            "gnis:feature_id": "1653280",
+            "iata": "BWC",
+            "icao": "KBWC",
+            "latitude": "+32.9916372",
+            "longitude": "-115.5157954",
+            "name": "Brawley Municipal Airport",
+            "name:en": "Brawley Municipal Airport",
+            "operator": "City of Brawley",
+            "source": "wikipedia;Tiger2009",
+            "source_ref": "geonames.usgs.gov",
+            "tiger:ALAND": "494671",
+            "tiger:AREAID": "1101445839643",
+            "tiger:AWATER": "0",
+            "tiger:COUNTYFP": "025",
+            "tiger:STATEFP": "06",
+            "type": "public",
+            "wikidata": "Q3813588",
+            "wikipedia": "en:Brawley Municipal Airport"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 184307515,
+          "lat": 32.991685,
+          "lon": -115.5141781,
+          "tags": {
+            "aeroway": "taxilane",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 184307517,
+          "lat": 32.9926106,
+          "lon": -115.5173107,
+          "tags": {
+            "aeroway": "taxiway",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 184307520,
+          "lat": 32.9926029,
+          "lon": -115.5174748,
+          "tags": {
+            "aeroway": "taxiway",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 184307523,
+          "lat": 32.9928287,
+          "lon": -115.5137544,
+          "tags": {
+            "aeroway": "taxiway",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 184307524,
+          "lat": 32.9928659,
+          "lon": -115.5209026,
+          "tags": {
+            "aeroway": "taxiway",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 184307527,
+          "lat": 32.9928304,
+          "lon": -115.5176465,
+          "tags": {
+            "aeroway": "taxiway",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 184307528,
+          "lat": 32.9918447,
+          "lon": -115.5129863,
+          "tags": {
+            "aeroway": "taxilane",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 184307531,
+          "lat": 32.9925977,
+          "lon": -115.5207846,
+          "tags": {
+            "aeroway": "taxiway",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 184307532,
+          "lat": 32.9918222,
+          "lon": -115.5141873,
+          "tags": {
+            "aeroway": "taxilane",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 184307534,
+          "lat": 32.992321,
+          "lon": -115.5176202,
+          "tags": {
+            "aeroway": "taxiway",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 184307537,
+          "lat": 32.9915612,
+          "lon": -115.511911,
+          "tags": {
+            "aeroway": "taxilane",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 184307538,
+          "lat": 32.9903586,
+          "lon": -115.5112384,
+          "tags": {
+            "aeroway": "taxilane",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 184307541,
+          "lat": 32.9923125,
+          "lon": -115.5209053,
+          "tags": {
+            "aeroway": "taxiway",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 397693399,
+          "lat": 32.9912072,
+          "lon": -115.5114084,
+          "tags": {
+            "aeroway": "hangar",
+            "building": "hangar"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 397693400,
+          "lat": 32.9894278,
+          "lon": -115.5114032,
+          "tags": {
+            "aeroway": "hangar",
+            "building": "hangar"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 397693401,
+          "lat": 32.9900115,
+          "lon": -115.5113654,
+          "tags": {
+            "aeroway": "hangar",
+            "building": "hangar"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 397693402,
+          "lat": 32.9897192,
+          "lon": -115.5113664,
+          "tags": {
+            "aeroway": "hangar",
+            "building": "hangar"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 397693403,
+          "lat": 32.9902985,
+          "lon": -115.5111428,
+          "tags": {
+            "aeroway": "hangar",
+            "building": "hangar"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 397693404,
+          "lat": 32.9905891,
+          "lon": -115.5111376,
+          "tags": {
+            "aeroway": "hangar",
+            "building": "hangar"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 397693405,
+          "lat": 32.9909149,
+          "lon": -115.5114063,
+          "tags": {
+            "aeroway": "hangar",
+            "building": "hangar"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 569796492,
+          "lat": 32.9584347,
+          "lon": -115.553144,
+          "tags": {
+            "aeroway": "helipad",
+            "faa": "9CA2",
+            "gnis:feature_id": "1653281",
+            "name": "Pioneers Memorial Hospital Heliport",
+            "surface": "concrete"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 573311848,
+          "lat": 32.9905675,
+          "lon": -115.5125571,
+          "tags": {
+            "aeroway": "apron"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1371920756,
+          "lat": 32.9924201,
+          "lon": -115.5135854,
+          "tags": {
+            "aeroway": "taxiway",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1371920757,
+          "lat": 32.9918225,
+          "lon": -115.5105348,
+          "tags": {
+            "aeroway": "taxiway",
+            "source": "Bing",
+            "surface": "paved"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1371920758,
+          "lat": 32.9921103,
+          "lon": -115.5103974,
+          "tags": {
+            "aeroway": "taxiway"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937279846,
+          "lat": 33.0083107,
+          "lon": -115.5022233,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937279847,
+          "lat": 32.9981411,
+          "lon": -115.5049313,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937279848,
+          "lat": 33.0120928,
+          "lon": -115.5248074,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937279849,
+          "lat": 33.0192267,
+          "lon": -115.531242,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937282101,
+          "lat": 33.0597334,
+          "lon": -115.5188886,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937282102,
+          "lat": 33.0670472,
+          "lon": -115.5307835,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937282103,
+          "lat": 33.0376185,
+          "lon": -115.5195941,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937282105,
+          "lat": 33.0336984,
+          "lon": -115.5122032,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937282106,
+          "lat": 33.0372854,
+          "lon": -115.5051108,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937282108,
+          "lat": 33.0229111,
+          "lon": -115.5049065,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937282109,
+          "lat": 33.0192948,
+          "lon": -115.4963957,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937282110,
+          "lat": 33.028309,
+          "lon": -115.4922074,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937282112,
+          "lat": 33.0426175,
+          "lon": -115.496554,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937282113,
+          "lat": 33.0482655,
+          "lon": -115.5050394,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937282114,
+          "lat": 33.0372182,
+          "lon": -115.4919999,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937282710,
+          "lat": 33.0482407,
+          "lon": -115.4767505,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937282711,
+          "lat": 33.055465,
+          "lon": -115.4791116,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937283562,
+          "lat": 32.9931886,
+          "lon": -115.570003,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937283563,
+          "lat": 32.9938178,
+          "lon": -115.552793,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937283564,
+          "lat": 32.9827623,
+          "lon": -115.5695677,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937283566,
+          "lat": 32.9828124,
+          "lon": -115.5830453,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937283567,
+          "lat": 32.9901478,
+          "lon": -115.5838087,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937283569,
+          "lat": 32.9865921,
+          "lon": -115.591432,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937283570,
+          "lat": 32.9901675,
+          "lon": -115.6000251,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937283571,
+          "lat": 32.9973416,
+          "lon": -115.5999931,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937283572,
+          "lat": 32.9973306,
+          "lon": -115.5914605,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937323219,
+          "lat": 33.0626979,
+          "lon": -115.4746599,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 937323221,
+          "lat": 33.0704747,
+          "lon": -115.4779906,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1130951593,
+          "lat": 32.9674213,
+          "lon": -115.5063967,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1130951608,
+          "lat": 32.9943337,
+          "lon": -115.5054545,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1130951609,
+          "lat": 32.957818,
+          "lon": -115.5480257,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1131030096,
+          "lat": 32.9898673,
+          "lon": -115.4962553,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1131030097,
+          "lat": 33.0046161,
+          "lon": -115.5829015,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1131030098,
+          "lat": 33.00458,
+          "lon": -115.591227,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1131030099,
+          "lat": 32.9702105,
+          "lon": -115.6000353,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1131030102,
+          "lat": 33.0182495,
+          "lon": -115.6024107,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1131030103,
+          "lat": 33.0263996,
+          "lon": -115.6088158,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1131030104,
+          "lat": 33.0597826,
+          "lon": -115.6173426,
+          "tags": {
+            "landuse": "farmland"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1131107726,
+          "lat": 32.9755388,
+          "lon": -115.5657445,
+          "tags": {
+            "landuse": "farmland"
+          }
+        }
+      ],
+      "error": "Partial (2/3 groups succeeded): group1@https://overpass-api.de/api/interpreter: HTTP Error 503: Service Unavailable | group1@https://overpass.kumi.systems/api/interpreter: HTTP Error 504: Gateway Timeout",
+      "truncated_at_200": false
+    },
+    "aoi_09_lake_mead": {
+      "name": "Lake Mead (Virgin Basin Shoreline)",
+      "role": "hard_negative",
+      "bbox": [
+        -114.54,
+        36.085,
+        -114.455,
+        36.16
+      ],
+      "source": [
+        "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+        "https://overpass.osm.ch/api/interpreter"
+      ],
+      "count": 0,
+      "truncated_at_250": false,
+      "elements": [],
+      "error": "Partial (2/3 groups succeeded): group2@https://overpass-api.de/api/interpreter: HTTP Error 503: Service Unavailable | group2@https://overpass.kumi.systems/api/interpreter: HTTP Error 504: Gateway Timeout",
+      "truncated_at_200": false
+    },
+    "aoi_10_donner_pass": {
+      "name": "Donner Pass (Sierra Nevada)",
+      "role": "hard_negative",
+      "bbox": [
+        -120.365,
+        39.295,
+        -120.285,
+        39.335
+      ],
+      "source": "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+      "count": 21,
+      "truncated_at_250": false,
+      "elements": [
+        {
+          "osm_type": "way",
+          "osm_id": 632645405,
+          "lat": 39.3259312,
+          "lon": -120.2854644,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 785940304,
+          "lat": 39.3253948,
+          "lon": -120.2920566,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 904314624,
+          "lat": 39.3166524,
+          "lon": -120.2930242,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126741,
+          "lat": 39.3246613,
+          "lon": -120.2850232,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126743,
+          "lat": 39.3245794,
+          "lon": -120.2850687,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126744,
+          "lat": 39.3244673,
+          "lon": -120.2852109,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126745,
+          "lat": 39.3242609,
+          "lon": -120.2854617,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126746,
+          "lat": 39.3241707,
+          "lon": -120.2856253,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126771,
+          "lat": 39.3240296,
+          "lon": -120.2860887,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126772,
+          "lat": 39.3238128,
+          "lon": -120.2866339,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126773,
+          "lat": 39.3237469,
+          "lon": -120.2869865,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126774,
+          "lat": 39.3236727,
+          "lon": -120.2872266,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126775,
+          "lat": 39.3235586,
+          "lon": -120.2874982,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126776,
+          "lat": 39.3235399,
+          "lon": -120.2876806,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126779,
+          "lat": 39.3235295,
+          "lon": -120.2880802,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126780,
+          "lat": 39.3235149,
+          "lon": -120.2885422,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126781,
+          "lat": 39.3234968,
+          "lon": -120.2887548,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126782,
+          "lat": 39.3234989,
+          "lon": -120.2889928,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 943126783,
+          "lat": 39.3234465,
+          "lon": -120.2891565,
+          "tags": {
+            "access": "private",
+            "man_made": "pier"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1077494064,
+          "lat": 39.3249026,
+          "lon": -120.291771,
+          "tags": {
+            "landuse": "industrial"
+          }
+        },
+        {
+          "osm_type": "way",
+          "osm_id": 1199515646,
+          "lat": 39.3085452,
+          "lon": -120.3320173,
+          "tags": {
+            "landuse": "industrial"
+          }
+        }
+      ],
+      "error": null,
+      "truncated_at_200": false
+    }
+  }
+}

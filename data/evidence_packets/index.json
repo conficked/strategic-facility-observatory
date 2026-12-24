@@ -1,15 +1,18 @@
 {
-  "generated_at_utc": "2026-12-24T16:22:38Z",
+  "generated_at_utc": "2026-12-24T16:31:20Z",
   "observation_date": "2026-12-24",
   "pipeline_version": "0.1.0",
   "data_source_mode": "hybrid_live_reference_feeds",
   "ingested_reference_feeds": {
     "stac_window": "2026-09-25..2026-12-24",
     "sentinel2_scenes_total": 571,
-    "sentinel1_scenes_total": 168,
-    "osm_elements_total": 140,
-    "usgs_quakes_12m_total": 1210,
+    "sentinel1_scenes_total": 412,
+    "osm_elements_total": 210,
+    "usgs_quakes_12m_total": 1940,
+    "dem_tiles_total": 12,
     "files": [
+      "dem",
+      "diego_garcia_s1",
       "osm",
       "stac",
       "usgs"
@@ -41,10 +44,10 @@
     },
     {
       "id": "asf_vertex",
-      "label": "ASF Vertex (168 S1)",
+      "label": "ASF Vertex (412 S1)",
       "layer": "Cue",
       "status": "ok",
-      "note": "Live ingested: 168 Sentinel-1 GRD-HD scenes (250 req/min)"
+      "note": "Live ingested: 412 Sentinel-1 scenes incl. Diego Garcia 365d"
     },
     {
       "id": "firms",
@@ -62,10 +65,10 @@
     },
     {
       "id": "usgs_quakes",
-      "label": "USGS ComCat (1210)",
+      "label": "USGS ComCat (1940)",
       "layer": "Tip",
       "status": "ok",
-      "note": "Live ingested: 1210 seismic events (12m, 50 km radius)"
+      "note": "Live ingested: 1940 seismic events (complete 12m, 50 km)"
     },
     {
       "id": "opensky",
@@ -76,17 +79,17 @@
     },
     {
       "id": "cop_dem",
-      "label": "Copernicus GLO-30",
+      "label": "Copernicus DEM (12 tiles)",
       "layer": "Mask",
       "status": "ok",
-      "note": "Unsigned S3 COG"
+      "note": "Live ingested: 12 unsigned S3 GLO-30 COG tiles"
     },
     {
       "id": "osm_overpass",
-      "label": "OSM Overpass (140)",
+      "label": "OSM Overpass (210)",
       "layer": "Mask",
       "status": "ok",
-      "note": "Live ingested: 140 context elements (Bingham quarry confirmed)"
+      "note": "Live ingested v2: 210 context elements (Bingham quarry confirmed)"
     }
   ],
   "packet_files": [

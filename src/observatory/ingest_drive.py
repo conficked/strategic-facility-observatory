@@ -170,34 +170,31 @@ def load_reference_feeds(reference_dir: Path | None = None) -> dict[str, Any]:
             return json.loads(path.read_text(encoding="utf-8"))
         return None
 
-    for key, filename in [
-        ("stac", "stac_real_scenes_10aois.json"),
-        ("osm", "osm_context_10aois.json"),
-        ("usgs", "usgs_seismic_12m_10aois.json"),
-        ("firms", "firms_hotspots_10aois.json"),
-        ("dem", "cop_dem_slope_10aois.json"),
-        ("viirs", "viirs_ntl_10aois.json"),
-        ("opensky", "opensky_states_10aois.json"),
-    ]:
-        data = _try_load(filename)
-        if data is not None:
-            feeds[key] = data
+    # Prefer latest versioned / complete feed files when multiple generations exist
+    preferred_map: list[tuple[str, tuple[str, ...]]] = [
+        ("stac", ("stac_real_scenes_10aois.json",)),
+        ("diego_garcia_s1", ("diego_garcia_s1_365d.json",)),
+        ("osm", ("osm_context_10aois_v2.json", "osm_context_10aois.json")),
+        ("usgs", ("usgs_seismic_12m_10aois_complete.json", "usgs_seismic_12m_10aois.json")),
+        ("dem", ("dem_tiles_10aois.json", "cop_dem_slope_10aois.json")),
+        ("firms", ("firms_hotspots_10aois.json",)),
+        ("viirs", ("viirs_ntl_10aois.json",)),
+        ("opensky", ("opensky_states_10aois.json",)),
+    ]
+    known_files = {"ingestion_state.json"}
+    for key, candidates in preferred_map:
+        known_files.update(candidates)
+        for filename in candidates:
+            data = _try_load(filename)
+            if data is not None:
+                feeds[key] = data
+                break
 
-    # Also auto-discover any additional *_10aois.json files dropped by collaborating agents
+    # Auto-discover any additional *.json files dropped by collaborating agents
     for path in sorted(ref_dir.glob("*.json")):
-        if path.name == "ingestion_state.json":
+        if path.name in known_files:
             continue
-        stem = path.stem
-        if stem not in feeds and path.name not in {
-            "stac_real_scenes_10aois.json",
-            "osm_context_10aois.json",
-            "usgs_seismic_12m_10aois.json",
-            "firms_hotspots_10aois.json",
-            "cop_dem_slope_10aois.json",
-            "viirs_ntl_10aois.json",
-            "opensky_states_10aois.json",
-        }:
-            feeds[stem] = json.loads(path.read_text(encoding="utf-8"))
+        feeds[path.stem] = json.loads(path.read_text(encoding="utf-8"))
 
     return feeds
 
@@ -329,8 +326,10 @@ def ingest_and_rebuild_packets(
 
     feeds = load_reference_feeds(ref_dir)
     stac_all = feeds.get("stac", {}).get("aois", {})
+    dg_s1_backfill = feeds.get("diego_garcia_s1")
     osm_all = feeds.get("osm", {}).get("aois", {})
     usgs_all = feeds.get("usgs", {}).get("aois", {})
+    dem_all = feeds.get("dem", {}).get("aois", {})
     firms_all = feeds.get("firms", {}).get("aois", {})
 
     stac_meta = feeds.get("stac", {}).get("metadata", {})
@@ -342,12 +341,32 @@ def ingest_and_rebuild_packets(
     total_s2 = 0
     total_osm = 0
     total_usgs = 0
+    total_dem_tiles = 0
     latest_obs_date = "2026-12-20"
 
     for aoi in aois:
-        stac_summary = summarize_stac_scenes(stac_all[aoi.id]) if aoi.id in stac_all else None
+        stac_entry = stac_all.get(aoi.id)
+        if (
+            stac_entry is not None
+            and aoi.id == "aoi_02_diego_garcia"
+            and dg_s1_backfill
+            and not stac_entry.get("sentinel_1_grd", {}).get("scenes")
+        ):
+            # Merge 365-day ASF Vertex S1 backfill for Diego Garcia
+            backfill_scenes = dg_s1_backfill.get("asf_vertex", {}).get("scenes", [])
+            stac_entry = {
+                **stac_entry,
+                "sentinel_1_grd": {
+                    **stac_entry.get("sentinel_1_grd", {}),
+                    "count": len(backfill_scenes),
+                    "scenes": backfill_scenes,
+                },
+            }
+
+        stac_summary = summarize_stac_scenes(stac_entry) if stac_entry is not None else None
         osm_summary = summarize_osm_context(osm_all[aoi.id]) if aoi.id in osm_all else None
         usgs_summary = summarize_usgs_seismic(usgs_all[aoi.id]) if aoi.id in usgs_all else None
+        dem_entry = dem_all.get(aoi.id)
 
         obs_date_str = (
             stac_summary["observation_date"] if stac_summary else "2026-12-20"
@@ -383,6 +402,13 @@ def ingest_and_rebuild_packets(
             if stac_summary["latest_s1_browse_url"]:
                 metrics["latest_s1_browse_url"] = stac_summary["latest_s1_browse_url"]
 
+        # Fuse live Copernicus DEM GLO-30 tiles
+        if dem_entry:
+            tiles = dem_entry.get("tiles", [])
+            total_dem_tiles += len(tiles)
+            metrics["dem_tile_count"] = len(tiles)
+            metrics["dem_tile_ids"] = [str(t["tile_id"]) for t in tiles if t.get("tile_id")]
+
         # Fuse live OSM Overpass context into metrics & Gate 4 provenance
         if osm_summary:
             total_osm += osm_summary["osm_feature_count"]
@@ -390,7 +416,6 @@ def ingest_and_rebuild_packets(
             metrics["osm_top_tags"] = osm_summary["osm_top_tags"]
             metrics["osm_quarry_detected"] = osm_summary["osm_is_quarry_or_mine"]
             if osm_summary["osm_is_quarry_or_mine"] and bundle.gates["dem_slope_quarry_ok"]:
-                # Live OSM quarry/mine detection strictly forces Gate 4 failure
                 bundle.gates["dem_slope_quarry_ok"] = False
 
         # Fuse live USGS 12-month seismic context
@@ -465,6 +490,7 @@ def ingest_and_rebuild_packets(
             "sentinel1_scenes_total": total_s1,
             "osm_elements_total": total_osm,
             "usgs_quakes_12m_total": total_usgs,
+            "dem_tiles_total": total_dem_tiles,
             "files": sorted(feeds.keys()),
         },
         "scoreboard": {
@@ -490,7 +516,7 @@ def ingest_and_rebuild_packets(
                 "label": f"ASF Vertex ({total_s1} S1)" if total_s1 else "ASF Vertex SAR",
                 "layer": "Cue",
                 "status": "ok",
-                "note": f"Live ingested: {total_s1} Sentinel-1 GRD-HD scenes (250 req/min)" if total_s1 else "250 req/min budget",
+                "note": f"Live ingested: {total_s1} Sentinel-1 scenes incl. Diego Garcia 365d" if total_s1 else "250 req/min budget",
             },
             {"id": "firms", "label": "NASA FIRMS", "layer": "Tip", "status": "ok" if firms_all else "key_optional", "note": "5k tx / 10 min"},
             {"id": "viirs_ntl", "label": "VIIRS VNP46A2 v2", "layer": "Tip", "status": "ok", "note": "MQF == 0 float radiance"},
@@ -499,16 +525,22 @@ def ingest_and_rebuild_packets(
                 "label": f"USGS ComCat ({total_usgs})" if total_usgs else "USGS ComCat",
                 "layer": "Tip",
                 "status": "ok",
-                "note": f"Live ingested: {total_usgs} seismic events (12m, 50 km radius)" if total_usgs else "/count preflight active",
+                "note": f"Live ingested: {total_usgs} seismic events (complete 12m, 50 km)" if total_usgs else "/count preflight active",
             },
             {"id": "opensky", "label": "OpenSky OAuth2", "layer": "Tip", "status": "key_optional", "note": "Bearer client_credentials"},
-            {"id": "cop_dem", "label": "Copernicus GLO-30", "layer": "Mask", "status": "ok", "note": "Unsigned S3 COG"},
+            {
+                "id": "cop_dem",
+                "label": f"Copernicus DEM ({total_dem_tiles} tiles)" if total_dem_tiles else "Copernicus GLO-30",
+                "layer": "Mask",
+                "status": "ok",
+                "note": f"Live ingested: {total_dem_tiles} unsigned S3 GLO-30 COG tiles" if total_dem_tiles else "Unsigned S3 COG",
+            },
             {
                 "id": "osm_overpass",
                 "label": f"OSM Overpass ({total_osm})" if total_osm else "OSM Overpass",
                 "layer": "Mask",
                 "status": "ok",
-                "note": f"Live ingested: {total_osm} context elements (Bingham quarry confirmed)" if total_osm else "Custom UA + disk cache",
+                "note": f"Live ingested v2: {total_osm} context elements (Bingham quarry confirmed)" if total_osm else "Custom UA + disk cache",
             },
         ],
         "packet_files": [f"{p['aoi']['id']}.json" for p in packets],

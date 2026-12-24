@@ -1,0 +1,224 @@
+{
+  "metadata": {
+    "source": "https://earth-search.aws.element84.com/v1/search",
+    "collection": "cop-dem-glo-30",
+    "s3_bucket": "s3://copernicus-dem-30m/ (eu-central-1, --no-sign-request)",
+    "generated_at_utc": "2026-12-24T16:26:37Z"
+  },
+  "aois": {
+    "aoi_01_engels2": {
+      "name": "Engels-2 Air Base",
+      "bbox": [
+        46.175,
+        51.455,
+        46.245,
+        51.505
+      ],
+      "tile_count": 1,
+      "tiles": [
+        {
+          "tile_id": "Copernicus_DSM_COG_10_N51_00_E046_00_DEM",
+          "datetime": "2021-04-22T00:00:00Z",
+          "proj_epsg": 4326,
+          "data_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N51_00_E046_00_DEM/Copernicus_DSM_COG_10_N51_00_E046_00_DEM.tif",
+          "s3_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N51_00_E046_00_DEM/Copernicus_DSM_COG_10_N51_00_E046_00_DEM.tif"
+        }
+      ],
+      "error": null
+    },
+    "aoi_02_diego_garcia": {
+      "name": "Diego Garcia Naval Support Facility",
+      "bbox": [
+        72.39,
+        -7.335,
+        72.44,
+        -7.285
+      ],
+      "tile_count": 1,
+      "tiles": [
+        {
+          "tile_id": "Copernicus_DSM_COG_10_S08_00_E072_00_DEM",
+          "datetime": "2021-04-22T00:00:00Z",
+          "proj_epsg": 4326,
+          "data_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_S08_00_E072_00_DEM/Copernicus_DSM_COG_10_S08_00_E072_00_DEM.tif",
+          "s3_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_S08_00_E072_00_DEM/Copernicus_DSM_COG_10_S08_00_E072_00_DEM.tif"
+        }
+      ],
+      "error": null
+    },
+    "aoi_03_jiangnan_shipyard": {
+      "name": "Jiangnan Shipyard (Changxing Island)",
+      "bbox": [
+        121.7,
+        31.332,
+        121.775,
+        31.368
+      ],
+      "tile_count": 1,
+      "tiles": [
+        {
+          "tile_id": "Copernicus_DSM_COG_10_N31_00_E121_00_DEM",
+          "datetime": "2021-04-22T00:00:00Z",
+          "proj_epsg": 4326,
+          "data_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N31_00_E121_00_DEM/Copernicus_DSM_COG_10_N31_00_E121_00_DEM.tif",
+          "s3_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N31_00_E121_00_DEM/Copernicus_DSM_COG_10_N31_00_E121_00_DEM.tif"
+        }
+      ],
+      "error": null
+    },
+    "aoi_04_newport_news": {
+      "name": "Newport News Shipbuilding",
+      "bbox": [
+        -76.462,
+        36.988,
+        -76.432,
+        37.018
+      ],
+      "tile_count": 2,
+      "tiles": [
+        {
+          "tile_id": "Copernicus_DSM_COG_10_N37_00_W077_00_DEM",
+          "datetime": "2021-04-22T00:00:00Z",
+          "proj_epsg": 4326,
+          "data_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N37_00_W077_00_DEM/Copernicus_DSM_COG_10_N37_00_W077_00_DEM.tif",
+          "s3_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N37_00_W077_00_DEM/Copernicus_DSM_COG_10_N37_00_W077_00_DEM.tif"
+        },
+        {
+          "tile_id": "Copernicus_DSM_COG_10_N36_00_W077_00_DEM",
+          "datetime": "2021-04-22T00:00:00Z",
+          "proj_epsg": 4326,
+          "data_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N36_00_W077_00_DEM/Copernicus_DSM_COG_10_N36_00_W077_00_DEM.tif",
+          "s3_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N36_00_W077_00_DEM/Copernicus_DSM_COG_10_N36_00_W077_00_DEM.tif"
+        }
+      ],
+      "error": null
+    },
+    "aoi_05_giga_texas": {
+      "name": "Tesla Gigafactory Texas",
+      "bbox": [
+        -97.638,
+        30.205,
+        -97.6,
+        30.238
+      ],
+      "tile_count": 1,
+      "tiles": [
+        {
+          "tile_id": "Copernicus_DSM_COG_10_N30_00_W098_00_DEM",
+          "datetime": "2021-04-22T00:00:00Z",
+          "proj_epsg": 4326,
+          "data_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N30_00_W098_00_DEM/Copernicus_DSM_COG_10_N30_00_W098_00_DEM.tif",
+          "s3_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N30_00_W098_00_DEM/Copernicus_DSM_COG_10_N30_00_W098_00_DEM.tif"
+        }
+      ],
+      "error": null
+    },
+    "aoi_06_tsmc_fab21": {
+      "name": "TSMC Fab 21 (Phoenix)",
+      "bbox": [
+        -112.178,
+        33.76,
+        -112.142,
+        33.788
+      ],
+      "tile_count": 1,
+      "tiles": [
+        {
+          "tile_id": "Copernicus_DSM_COG_10_N33_00_W113_00_DEM",
+          "datetime": "2021-04-22T00:00:00Z",
+          "proj_epsg": 4326,
+          "data_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N33_00_W113_00_DEM/Copernicus_DSM_COG_10_N33_00_W113_00_DEM.tif",
+          "s3_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N33_00_W113_00_DEM/Copernicus_DSM_COG_10_N33_00_W113_00_DEM.tif"
+        }
+      ],
+      "error": null
+    },
+    "aoi_07_bingham_mine": {
+      "name": "Bingham Canyon Mine",
+      "bbox": [
+        -112.178,
+        40.502,
+        -112.125,
+        40.545
+      ],
+      "tile_count": 1,
+      "tiles": [
+        {
+          "tile_id": "Copernicus_DSM_COG_10_N40_00_W113_00_DEM",
+          "datetime": "2021-04-22T00:00:00Z",
+          "proj_epsg": 4326,
+          "data_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N40_00_W113_00_DEM/Copernicus_DSM_COG_10_N40_00_W113_00_DEM.tif",
+          "s3_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N40_00_W113_00_DEM/Copernicus_DSM_COG_10_N40_00_W113_00_DEM.tif"
+        }
+      ],
+      "error": null
+    },
+    "aoi_08_imperial_ag": {
+      "name": "Imperial Valley Irrigated Agriculture",
+      "bbox": [
+        -115.62,
+        32.95,
+        -115.48,
+        33.07
+      ],
+      "tile_count": 2,
+      "tiles": [
+        {
+          "tile_id": "Copernicus_DSM_COG_10_N33_00_W116_00_DEM",
+          "datetime": "2021-04-22T00:00:00Z",
+          "proj_epsg": 4326,
+          "data_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N33_00_W116_00_DEM/Copernicus_DSM_COG_10_N33_00_W116_00_DEM.tif",
+          "s3_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N33_00_W116_00_DEM/Copernicus_DSM_COG_10_N33_00_W116_00_DEM.tif"
+        },
+        {
+          "tile_id": "Copernicus_DSM_COG_10_N32_00_W116_00_DEM",
+          "datetime": "2021-04-22T00:00:00Z",
+          "proj_epsg": 4326,
+          "data_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N32_00_W116_00_DEM/Copernicus_DSM_COG_10_N32_00_W116_00_DEM.tif",
+          "s3_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N32_00_W116_00_DEM/Copernicus_DSM_COG_10_N32_00_W116_00_DEM.tif"
+        }
+      ],
+      "error": null
+    },
+    "aoi_09_lake_mead": {
+      "name": "Lake Mead (Virgin Basin Shoreline)",
+      "bbox": [
+        -114.54,
+        36.085,
+        -114.455,
+        36.16
+      ],
+      "tile_count": 1,
+      "tiles": [
+        {
+          "tile_id": "Copernicus_DSM_COG_10_N36_00_W115_00_DEM",
+          "datetime": "2021-04-22T00:00:00Z",
+          "proj_epsg": 4326,
+          "data_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N36_00_W115_00_DEM/Copernicus_DSM_COG_10_N36_00_W115_00_DEM.tif",
+          "s3_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N36_00_W115_00_DEM/Copernicus_DSM_COG_10_N36_00_W115_00_DEM.tif"
+        }
+      ],
+      "error": null
+    },
+    "aoi_10_donner_pass": {
+      "name": "Donner Pass (Sierra Nevada)",
+      "bbox": [
+        -120.365,
+        39.295,
+        -120.285,
+        39.335
+      ],
+      "tile_count": 1,
+      "tiles": [
+        {
+          "tile_id": "Copernicus_DSM_COG_10_N39_00_W121_00_DEM",
+          "datetime": "2021-04-22T00:00:00Z",
+          "proj_epsg": 4326,
+          "data_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N39_00_W121_00_DEM/Copernicus_DSM_COG_10_N39_00_W121_00_DEM.tif",
+          "s3_href": "s3://copernicus-dem-30m/Copernicus_DSM_COG_10_N39_00_W121_00_DEM/Copernicus_DSM_COG_10_N39_00_W121_00_DEM.tif"
+        }
+      ],
+      "error": null
+    }
+  }
+}

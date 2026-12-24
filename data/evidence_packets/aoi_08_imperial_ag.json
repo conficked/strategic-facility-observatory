@@ -72,13 +72,24 @@
     "s2_latest_cloud_cover": 1.7,
     "latest_s2_visual_cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/11/S/PS/2026/12/S2A_11SPS_20261222_1_L2A/TCI.tif",
     "latest_s1_browse_url": "https://datapool.asf.alaska.edu/BROWSE/SD/S1D_IW_GRDH_1SDV_20261220T134339_20261220T134404_005989_00B933_1074.jpg",
-    "osm_feature_count": 0,
-    "osm_top_tags": [],
+    "dem_tile_count": 2,
+    "dem_tile_ids": [
+      "Copernicus_DSM_COG_10_N33_00_W116_00_DEM",
+      "Copernicus_DSM_COG_10_N32_00_W116_00_DEM"
+    ],
+    "osm_feature_count": 66,
+    "osm_top_tags": [
+      "landuse=farmland",
+      "aeroway=taxiway",
+      "aeroway=hangar",
+      "aeroway=taxilane",
+      "aeroway=runway"
+    ],
     "osm_quarry_detected": false,
-    "usgs_quakes_12m": 1000,
-    "usgs_max_mag_12m": 3.64,
-    "usgs_latest_event": "M2.7 \u00b7 1 km SW of Brawley, CA",
-    "usgs_latest_url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41379551",
+    "usgs_quakes_12m": 1730,
+    "usgs_max_mag_12m": 4.66,
+    "usgs_latest_event": "M1.18 \u00b7 16 km ESE of Ocotillo, CA",
+    "usgs_latest_url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41379767",
     "rejection_reasons": [
       "Peak |Z|=1.24 below 3.0 seasonal threshold",
       "Gate 5 failed: seasonal DOY median/MAD |Z| < 3.0",
@@ -107,7 +118,7 @@
       "S2C_11SPS_20261220_0_L2A",
       "S2B_11SPS_20261215_0_L2A"
     ],
-    "generated_at_utc": "2026-12-24T16:22:38Z",
+    "generated_at_utc": "2026-12-24T16:31:20Z",
     "pipeline_version": "0.1.0",
     "data_source_mode": "hybrid_live_reference_feeds"
   }

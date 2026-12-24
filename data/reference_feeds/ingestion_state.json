@@ -1,10 +1,25 @@
 {
-  "synced_at_utc": "2026-12-24T16:22:38Z",
+  "synced_at_utc": "2026-12-24T16:29:47Z",
   "files": [
+    {
+      "folder": "03_Reference_Feeds",
+      "name": "dem_tiles_10aois.json",
+      "id": "11a6RfOarw7pOYT8DI9yPvrtVDcCrOvPx"
+    },
+    {
+      "folder": "03_Reference_Feeds",
+      "name": "diego_garcia_s1_365d.json",
+      "id": "1q9uq-7Xmog8vll0GAEpswBXwpLpRcO75"
+    },
     {
       "folder": "03_Reference_Feeds",
       "name": "osm_context_10aois.json",
       "id": "1RVvn9pNRovmfzozsBVuSIPozcxweznM8"
+    },
+    {
+      "folder": "03_Reference_Feeds",
+      "name": "osm_context_10aois_v2.json",
+      "id": "1ypJZ0kuWh_vdQmzyuGUHWNxb2qdiEB2L"
     },
     {
       "folder": "03_Reference_Feeds",
@@ -15,6 +30,11 @@
       "folder": "03_Reference_Feeds",
       "name": "usgs_seismic_12m_10aois.json",
       "id": "1U0oDe65OO081hSCJcTZYEvRHaNwVwGOT"
+    },
+    {
+      "folder": "03_Reference_Feeds",
+      "name": "usgs_seismic_12m_10aois_complete.json",
+      "id": "1WfYYDaBaVeayfYv72TvkHjDV-fJT2nJU"
     }
   ]
 }

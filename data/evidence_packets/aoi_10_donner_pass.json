@@ -72,6 +72,10 @@
     "s2_latest_cloud_cover": 18.0,
     "latest_s2_visual_cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/10/S/GJ/2026/12/S2C_10SGJ_20261219_0_L2A/TCI.tif",
     "latest_s1_browse_url": "https://datapool.asf.alaska.edu/BROWSE/SC/S1C_IW_GRDH_1SDV_20261224T015908_20261224T015933_010910_015DA7_874C.jpg",
+    "dem_tile_count": 1,
+    "dem_tile_ids": [
+      "Copernicus_DSM_COG_10_N39_00_W121_00_DEM"
+    ],
     "osm_feature_count": 21,
     "osm_top_tags": [
       "man_made=pier",
@@ -111,7 +115,7 @@
       "S2C_11SKD_20261219_0_L2A",
       "S2C_10SGJ_20261216_0_L2A"
     ],
-    "generated_at_utc": "2026-12-24T16:22:38Z",
+    "generated_at_utc": "2026-12-24T16:31:20Z",
     "pipeline_version": "0.1.0",
     "data_source_mode": "hybrid_live_reference_feeds"
   }
