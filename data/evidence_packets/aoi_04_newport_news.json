@@ -26,14 +26,13 @@
   "metrics": {
     "sar_vv_zscore": 5.06,
     "sar_vh_zscore": 3.35,
-    "orbit_direction": "DESCENDING",
-    "relative_orbit": 150,
+    "orbit_direction": "ASCENDING",
+    "relative_orbit": 4,
     "s2_valid_fraction": 1.0,
     "s2_ndbi_zscore": 2.6,
     "s2_ndvi_zscore": -1.12,
     "vnp46a2_ntl_zscore": 2.25,
     "firms_hotspots_7d": 0,
-    "rejection_reasons": [],
     "zscore_history": [
       {
         "date": "2026-10-21",
@@ -65,7 +64,25 @@
         "s2_ndbi_z": 2.6,
         "ntl_z": 2.25
       }
-    ]
+    ],
+    "s1_scene_count_90d": 8,
+    "s1_primary_orbit_passes": 8,
+    "s2_scene_count_90d": 46,
+    "s2_clear_count_90d": 26,
+    "s2_latest_cloud_cover": 0.0,
+    "latest_s2_visual_cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/S/UF/2026/12/S2B_18SUF_20261220_0_L2A/TCI.tif",
+    "latest_s1_browse_url": "https://datapool.asf.alaska.edu/BROWSE/SD/S1D_IW_GRDH_1SDV_20261220T230542_20261220T230607_005995_00B972_DAD9.jpg",
+    "osm_feature_count": 27,
+    "osm_top_tags": [
+      "man_made=pier",
+      "landuse=industrial",
+      "industrial=shipyard",
+      "man_made=works"
+    ],
+    "osm_quarry_detected": false,
+    "usgs_quakes_12m": 0,
+    "usgs_max_mag_12m": null,
+    "rejection_reasons": []
   },
   "gates": {
     "orbit_separated": true,
@@ -82,12 +99,15 @@
   },
   "provenance": {
     "stac_items": [
-      "S1A_IW_GRDH_1SDV_20261220_DES_REL150_aoi_04_newport_news",
-      "S2B_MSIL2A_20261219_aoi_04_newport_news",
-      "VNP46A2.A2026354.aoi_04_newport_news.002"
+      "S1D_IW_GRDH_1SDV_20261220T230542_20261220T230607_005995_00B972_DAD9",
+      "S1D_IW_GRDH_1SDV_20261208T230542_20261208T230607_005820_00B361_475C",
+      "S1D_IW_GRDH_1SDV_20261126T230542_20261126T230607_005645_00AD52_5FED",
+      "S2B_18SUF_20261220_0_L2A",
+      "S2B_18SUG_20261220_0_L2A",
+      "S2A_18SUG_20261207_0_L2A"
     ],
-    "generated_at_utc": "2026-12-24T15:00:00Z",
+    "generated_at_utc": "2026-12-24T16:22:38Z",
     "pipeline_version": "0.1.0",
-    "data_source_mode": "deterministic_benchmark_calibration"
+    "data_source_mode": "hybrid_live_reference_feeds"
   }
 }

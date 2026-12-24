@@ -1,8 +1,20 @@
 {
-  "generated_at_utc": "2026-12-24T15:00:00Z",
-  "observation_date": "2026-12-20",
+  "generated_at_utc": "2026-12-24T16:22:38Z",
+  "observation_date": "2026-12-24",
   "pipeline_version": "0.1.0",
-  "data_source_mode": "deterministic_benchmark_calibration",
+  "data_source_mode": "hybrid_live_reference_feeds",
+  "ingested_reference_feeds": {
+    "stac_window": "2026-09-25..2026-12-24",
+    "sentinel2_scenes_total": 571,
+    "sentinel1_scenes_total": 168,
+    "osm_elements_total": 140,
+    "usgs_quakes_12m_total": 1210,
+    "files": [
+      "osm",
+      "stac",
+      "usgs"
+    ]
+  },
   "scoreboard": {
     "total_aois": 10,
     "true_positives": 6,
@@ -22,17 +34,17 @@
     },
     {
       "id": "earth_search",
-      "label": "Earth Search v1",
+      "label": "Earth Search (571 S2)",
       "layer": "Cue",
       "status": "ok",
-      "note": "Public AWS COG fallback"
+      "note": "Live ingested: 571 Sentinel-2 L2A COGs across 10 AOIs"
     },
     {
       "id": "asf_vertex",
-      "label": "ASF Vertex SAR",
+      "label": "ASF Vertex (168 S1)",
       "layer": "Cue",
       "status": "ok",
-      "note": "250 req/min budget"
+      "note": "Live ingested: 168 Sentinel-1 GRD-HD scenes (250 req/min)"
     },
     {
       "id": "firms",
@@ -50,10 +62,10 @@
     },
     {
       "id": "usgs_quakes",
-      "label": "USGS ComCat",
+      "label": "USGS ComCat (1210)",
       "layer": "Tip",
       "status": "ok",
-      "note": "/count preflight active"
+      "note": "Live ingested: 1210 seismic events (12m, 50 km radius)"
     },
     {
       "id": "opensky",
@@ -71,10 +83,10 @@
     },
     {
       "id": "osm_overpass",
-      "label": "OSM Overpass",
+      "label": "OSM Overpass (140)",
       "layer": "Mask",
       "status": "ok",
-      "note": "Custom UA + disk cache"
+      "note": "Live ingested: 140 context elements (Bingham quarry confirmed)"
     }
   ],
   "packet_files": [

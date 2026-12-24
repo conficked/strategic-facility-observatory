@@ -28,12 +28,11 @@
     "sar_vh_zscore": 4.1,
     "orbit_direction": "ASCENDING",
     "relative_orbit": 171,
-    "s2_valid_fraction": 1.0,
+    "s2_valid_fraction": 0.97,
     "s2_ndbi_zscore": 2.94,
     "s2_ndvi_zscore": -1.62,
     "vnp46a2_ntl_zscore": 2.68,
     "firms_hotspots_7d": 0,
-    "rejection_reasons": [],
     "zscore_history": [
       {
         "date": "2026-10-21",
@@ -65,7 +64,26 @@
         "s2_ndbi_z": 2.94,
         "ntl_z": 2.68
       }
-    ]
+    ],
+    "s1_scene_count_90d": 8,
+    "s1_primary_orbit_passes": 8,
+    "s2_scene_count_90d": 44,
+    "s2_clear_count_90d": 13,
+    "s2_latest_cloud_cover": 3.5,
+    "latest_s2_visual_cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/R/UQ/2026/12/S2A_51RUQ_20261220_1_L2A/TCI.tif",
+    "latest_s1_browse_url": "https://datapool.asf.alaska.edu/BROWSE/SD/S1D_IW_GRDH_1SDV_20261220T095425_20261220T095450_005987_00B924_BF25.jpg",
+    "osm_feature_count": 40,
+    "osm_top_tags": [
+      "man_made=pier",
+      "landuse=industrial",
+      "industrial=shipyard",
+      "landuse=farmland",
+      "industrial=factory"
+    ],
+    "osm_quarry_detected": false,
+    "usgs_quakes_12m": 0,
+    "usgs_max_mag_12m": null,
+    "rejection_reasons": []
   },
   "gates": {
     "orbit_separated": true,
@@ -82,12 +100,15 @@
   },
   "provenance": {
     "stac_items": [
-      "S1A_IW_GRDH_1SDV_20261220_ASC_REL171_aoi_03_jiangnan_shipyard",
-      "S2B_MSIL2A_20261219_aoi_03_jiangnan_shipyard",
-      "VNP46A2.A2026354.aoi_03_jiangnan_shipyard.002"
+      "S1D_IW_GRDH_1SDV_20261220T095425_20261220T095450_005987_00B924_BF25",
+      "S1D_IW_GRDH_1SDV_20261208T095426_20261208T095451_005812_00B315_693B",
+      "S1D_IW_GRDH_1SDV_20261126T095426_20261126T095451_005637_00AD07_FA09",
+      "S2A_51RUQ_20261220_1_L2A",
+      "S2B_51RUQ_20261220_0_L2A",
+      "S2A_51RUQ_20261130_1_L2A"
     ],
-    "generated_at_utc": "2026-12-24T15:00:00Z",
+    "generated_at_utc": "2026-12-24T16:22:38Z",
     "pipeline_version": "0.1.0",
-    "data_source_mode": "deterministic_benchmark_calibration"
+    "data_source_mode": "hybrid_live_reference_feeds"
   }
 }

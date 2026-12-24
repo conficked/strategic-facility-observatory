@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "packet_id": "pkt_aoi_09_lake_mead_20261220T000000Z",
+  "packet_id": "pkt_aoi_09_lake_mead_20261222T000000Z",
   "aoi": {
     "id": "aoi_09_lake_mead",
     "name": "Lake Mead (Virgin Basin Shoreline)",
@@ -19,24 +19,20 @@
   "window": {
     "baseline_start": "2020-01-01",
     "baseline_end": "2022-12-31",
-    "observation_date": "2026-12-20"
+    "observation_date": "2026-12-22"
   },
   "status": "MASKED",
   "confidence": 0.08,
   "metrics": {
     "sar_vv_zscore": 4.95,
     "sar_vh_zscore": 3.45,
-    "orbit_direction": "ASCENDING",
-    "relative_orbit": 166,
-    "s2_valid_fraction": 1.0,
+    "orbit_direction": "DESCENDING",
+    "relative_orbit": 173,
+    "s2_valid_fraction": 0.99,
     "s2_ndbi_zscore": 1.92,
     "s2_ndvi_zscore": -0.8,
     "vnp46a2_ntl_zscore": 0.12,
     "firms_hotspots_7d": 0,
-    "rejection_reasons": [
-      "Oscillating water/shoreline pixel fraction 37.50% exceeds 20% (drawdown/tidal clutter suppressed)",
-      "Gate 3 failed: dynamic water/tidal shoreline mask triggered"
-    ],
     "zscore_history": [
       {
         "date": "2026-10-21",
@@ -63,11 +59,29 @@
         "ntl_z": 0.11
       },
       {
-        "date": "2026-12-20",
+        "date": "2026-12-22",
         "sar_vv_z": 4.95,
         "s2_ndbi_z": 1.92,
         "ntl_z": 0.12
       }
+    ],
+    "s1_scene_count_90d": 34,
+    "s1_primary_orbit_passes": 14,
+    "s2_scene_count_90d": 46,
+    "s2_clear_count_90d": 27,
+    "s2_latest_cloud_cover": 0.6,
+    "latest_s2_visual_cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/11/S/QV/2026/12/S2A_11SQV_20261222_1_L2A/TCI.tif",
+    "latest_s1_browse_url": "https://datapool.asf.alaska.edu/BROWSE/SD/S1D_IW_GRDH_1SDV_20261220T134249_20261220T134314_005989_00B933_9A12.jpg",
+    "osm_feature_count": 0,
+    "osm_top_tags": [],
+    "osm_quarry_detected": false,
+    "usgs_quakes_12m": 19,
+    "usgs_max_mag_12m": 2.26,
+    "usgs_latest_event": "M1.56 \u00b7 25 km NE of Boulder City, Nevada",
+    "usgs_latest_url": "https://earthquake.usgs.gov/earthquakes/eventpage/nn00927477",
+    "rejection_reasons": [
+      "Oscillating water/shoreline pixel fraction 37.50% exceeds 20% (drawdown/tidal clutter suppressed)",
+      "Gate 3 failed: dynamic water/tidal shoreline mask triggered"
     ]
   },
   "gates": {
@@ -85,12 +99,15 @@
   },
   "provenance": {
     "stac_items": [
-      "S1A_IW_GRDH_1SDV_20261220_ASC_REL166_aoi_09_lake_mead",
-      "S2B_MSIL2A_20261219_aoi_09_lake_mead",
-      "VNP46A2.A2026354.aoi_09_lake_mead.002"
+      "S1D_IW_GRDH_1SDV_20261220T134249_20261220T134314_005989_00B933_9A12",
+      "S1C_IW_GRDH_1SDV_20261214T134244_20261214T134309_010771_0158FD_E8AA",
+      "S1D_IW_GRDH_1SDV_20261208T134250_20261208T134315_005814_00B326_869F",
+      "S2A_11SQV_20261222_1_L2A",
+      "S2A_11SQA_20261222_1_L2A",
+      "S2B_11SQV_20261215_0_L2A"
     ],
-    "generated_at_utc": "2026-12-24T15:00:00Z",
+    "generated_at_utc": "2026-12-24T16:22:38Z",
     "pipeline_version": "0.1.0",
-    "data_source_mode": "deterministic_benchmark_calibration"
+    "data_source_mode": "hybrid_live_reference_feeds"
   }
 }

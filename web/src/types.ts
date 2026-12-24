@@ -46,6 +46,20 @@ export interface EvidencePacket {
     firms_hotspots_7d: number;
     zscore_history?: ZScorePoint[];
     rejection_reasons?: string[];
+    s1_scene_count_90d?: number;
+    s1_primary_orbit_passes?: number;
+    s2_scene_count_90d?: number;
+    s2_clear_count_90d?: number;
+    s2_latest_cloud_cover?: number | null;
+    latest_s2_visual_cog?: string;
+    latest_s1_browse_url?: string;
+    osm_feature_count?: number;
+    osm_top_tags?: string[];
+    osm_quarry_detected?: boolean;
+    usgs_quakes_12m?: number;
+    usgs_max_mag_12m?: number | null;
+    usgs_latest_event?: string;
+    usgs_latest_url?: string;
   };
   gates: {
     orbit_separated: boolean;

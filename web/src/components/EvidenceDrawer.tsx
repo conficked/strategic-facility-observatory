@@ -329,6 +329,111 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
           </dl>
         </div>
 
+        {/* Live Ingested Reference Feeds (STAC, OSM, USGS) */}
+        {(packet.metrics.s2_scene_count_90d !== undefined ||
+          packet.metrics.osm_feature_count !== undefined ||
+          packet.metrics.usgs_quakes_12m !== undefined) && (
+          <div className="drawer-section">
+            <div className="section-head">
+              <h3>Live Reference Feeds</h3>
+              <span className="mono muted">03_Reference_Feeds</span>
+            </div>
+            <dl className="metrics-table mono">
+              <div>
+                <dt>S1 GRD Scenes (90d)</dt>
+                <dd>
+                  {packet.metrics.s1_scene_count_90d ?? 0}
+                  {packet.metrics.s1_primary_orbit_passes
+                    ? ` (${packet.metrics.s1_primary_orbit_passes} orb)`
+                    : ''}
+                </dd>
+              </div>
+              <div>
+                <dt>S2 L2A Scenes (90d)</dt>
+                <dd>
+                  {packet.metrics.s2_scene_count_90d ?? 0} ({packet.metrics.s2_clear_count_90d ?? 0} clear)
+                </dd>
+              </div>
+              <div>
+                <dt>OSM Elements</dt>
+                <dd>
+                  {packet.metrics.osm_feature_count ?? 0}
+                  {packet.metrics.osm_quarry_detected ? ' · QUARRY' : ''}
+                </dd>
+              </div>
+              <div>
+                <dt>USGS Quakes (12m, 50km)</dt>
+                <dd>
+                  {packet.metrics.usgs_quakes_12m ?? 0}
+                  {packet.metrics.usgs_max_mag_12m !== null &&
+                  packet.metrics.usgs_max_mag_12m !== undefined
+                    ? ` · M${packet.metrics.usgs_max_mag_12m.toFixed(1)}`
+                    : ''}
+                </dd>
+              </div>
+            </dl>
+
+            {packet.metrics.osm_top_tags && packet.metrics.osm_top_tags.length > 0 && (
+              <div className="osm-tag-row">
+                {packet.metrics.osm_top_tags.map((tag) => {
+                  const isQuarryTag = tag.includes('quarry') || tag.includes('mine');
+                  return (
+                    <span
+                      key={tag}
+                      className={isQuarryTag ? 'osm-tag danger mono' : 'osm-tag mono'}
+                    >
+                      {tag}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+
+            {packet.metrics.usgs_latest_event && (
+              <div className="seismic-note mono">
+                Latest seismic:{' '}
+                {packet.metrics.usgs_latest_url ? (
+                  <a
+                    className="ref-link"
+                    href={packet.metrics.usgs_latest_url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {packet.metrics.usgs_latest_event} ↗
+                  </a>
+                ) : (
+                  packet.metrics.usgs_latest_event
+                )}
+              </div>
+            )}
+
+            {(packet.metrics.latest_s2_visual_cog || packet.metrics.latest_s1_browse_url) && (
+              <div className="asset-links-row">
+                {packet.metrics.latest_s2_visual_cog && (
+                  <a
+                    className="ref-link"
+                    href={packet.metrics.latest_s2_visual_cog}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Latest S2 Visual COG ↗
+                  </a>
+                )}
+                {packet.metrics.latest_s1_browse_url && (
+                  <a
+                    className="ref-link"
+                    href={packet.metrics.latest_s1_browse_url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Latest S1 Browse ↗
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Context & Provenance */}
         <div className="drawer-section">
           <div className="section-head">

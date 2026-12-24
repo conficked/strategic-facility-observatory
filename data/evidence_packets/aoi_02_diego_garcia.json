@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "packet_id": "pkt_aoi_02_diego_garcia_20261220T000000Z",
+  "packet_id": "pkt_aoi_02_diego_garcia_20261221T000000Z",
   "aoi": {
     "id": "aoi_02_diego_garcia",
     "name": "Diego Garcia Naval Support Facility",
@@ -19,7 +19,7 @@
   "window": {
     "baseline_start": "2020-01-01",
     "baseline_end": "2022-12-31",
-    "observation_date": "2026-12-20"
+    "observation_date": "2026-12-21"
   },
   "status": "VERIFIED_CHANGE",
   "confidence": 0.85,
@@ -28,12 +28,11 @@
     "sar_vh_zscore": 3.15,
     "orbit_direction": "ASCENDING",
     "relative_orbit": 41,
-    "s2_valid_fraction": 0.78,
+    "s2_valid_fraction": 0.87,
     "s2_ndbi_zscore": 2.28,
     "s2_ndvi_zscore": -1.4,
     "vnp46a2_ntl_zscore": 1.65,
     "firms_hotspots_7d": 0,
-    "rejection_reasons": [],
     "zscore_history": [
       {
         "date": "2026-10-21",
@@ -60,12 +59,24 @@
         "ntl_z": 1.3
       },
       {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "sar_vv_z": 4.61,
         "s2_ndbi_z": 2.28,
         "ntl_z": 1.65
       }
-    ]
+    ],
+    "s1_scene_count_90d": 0,
+    "s1_primary_orbit_passes": 0,
+    "s2_scene_count_90d": 120,
+    "s2_clear_count_90d": 17,
+    "s2_latest_cloud_cover": 13.0,
+    "latest_s2_visual_cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/42/M/ZS/2026/12/S2B_42MZS_20261221_0_L2A/TCI.tif",
+    "osm_feature_count": 0,
+    "osm_top_tags": [],
+    "osm_quarry_detected": false,
+    "usgs_quakes_12m": 0,
+    "usgs_max_mag_12m": null,
+    "rejection_reasons": []
   },
   "gates": {
     "orbit_separated": true,
@@ -82,12 +93,12 @@
   },
   "provenance": {
     "stac_items": [
-      "S1A_IW_GRDH_1SDV_20261220_ASC_REL041_aoi_02_diego_garcia",
-      "S2B_MSIL2A_20261219_aoi_02_diego_garcia",
-      "VNP46A2.A2026354.aoi_02_diego_garcia.002"
+      "S2B_42MZS_20261221_0_L2A",
+      "S2B_43MBM_20261221_0_L2A",
+      "S2B_42MZT_20261221_1_L2A"
     ],
-    "generated_at_utc": "2026-12-24T15:00:00Z",
+    "generated_at_utc": "2026-12-24T16:22:38Z",
     "pipeline_version": "0.1.0",
-    "data_source_mode": "deterministic_benchmark_calibration"
+    "data_source_mode": "hybrid_live_reference_feeds"
   }
 }

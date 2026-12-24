@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "packet_id": "pkt_aoi_01_engels2_20261220T000000Z",
+  "packet_id": "pkt_aoi_01_engels2_20261224T000000Z",
   "aoi": {
     "id": "aoi_01_engels2",
     "name": "Engels-2 Air Base",
@@ -19,7 +19,7 @@
   "window": {
     "baseline_start": "2020-01-01",
     "baseline_end": "2022-12-31",
-    "observation_date": "2026-12-20"
+    "observation_date": "2026-12-24"
   },
   "status": "VERIFIED_CHANGE",
   "confidence": 0.87,
@@ -27,13 +27,12 @@
     "sar_vv_zscore": 4.83,
     "sar_vh_zscore": 3.22,
     "orbit_direction": "DESCENDING",
-    "relative_orbit": 123,
-    "s2_valid_fraction": 0.91,
+    "relative_orbit": 50,
+    "s2_valid_fraction": 0.99,
     "s2_ndbi_zscore": 2.45,
     "s2_ndvi_zscore": -1.85,
     "vnp46a2_ntl_zscore": 2.15,
     "firms_hotspots_7d": 2,
-    "rejection_reasons": [],
     "zscore_history": [
       {
         "date": "2026-10-21",
@@ -60,12 +59,31 @@
         "ntl_z": 1.85
       },
       {
-        "date": "2026-12-20",
+        "date": "2026-12-24",
         "sar_vv_z": 4.83,
         "s2_ndbi_z": 2.45,
         "ntl_z": 2.15
       }
-    ]
+    ],
+    "s1_scene_count_90d": 16,
+    "s1_primary_orbit_passes": 8,
+    "s2_scene_count_90d": 46,
+    "s2_clear_count_90d": 10,
+    "s2_latest_cloud_cover": 0.8,
+    "latest_s2_visual_cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/38/U/NC/2026/12/S2B_38UNC_20261212_0_L2A/TCI.tif",
+    "latest_s1_browse_url": "https://datapool.asf.alaska.edu/BROWSE/SD/S1D_IW_GRDH_1SDV_20261224T031324_20261224T031349_006041_00BB05_DBA0.jpg",
+    "osm_feature_count": 43,
+    "osm_top_tags": [
+      "aeroway=helipad",
+      "aeroway=taxiway",
+      "aeroway=apron",
+      "landuse=military",
+      "landuse=farmland"
+    ],
+    "osm_quarry_detected": false,
+    "usgs_quakes_12m": 0,
+    "usgs_max_mag_12m": null,
+    "rejection_reasons": []
   },
   "gates": {
     "orbit_separated": true,
@@ -82,12 +100,15 @@
   },
   "provenance": {
     "stac_items": [
-      "S1A_IW_GRDH_1SDV_20261220_DES_REL123_aoi_01_engels2",
-      "S2B_MSIL2A_20261219_aoi_01_engels2",
-      "VNP46A2.A2026354.aoi_01_engels2.002"
+      "S1D_IW_GRDH_1SDV_20261224T031324_20261224T031349_006041_00BB05_DBA0",
+      "S1D_IW_GRDH_1SDV_20261212T031324_20261212T031349_005866_00B4F6_270F",
+      "S1D_IW_GRDH_1SDV_20261130T031325_20261130T031350_005691_00AEE8_3216",
+      "S2B_38UNC_20261212_0_L2A",
+      "S2C_38UNC_20261207_0_L2A",
+      "S2A_38UNC_20261030_1_L2A"
     ],
-    "generated_at_utc": "2026-12-24T15:00:00Z",
+    "generated_at_utc": "2026-12-24T16:22:38Z",
     "pipeline_version": "0.1.0",
-    "data_source_mode": "deterministic_benchmark_calibration"
+    "data_source_mode": "hybrid_live_reference_feeds"
   }
 }

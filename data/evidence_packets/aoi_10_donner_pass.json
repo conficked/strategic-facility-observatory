@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "packet_id": "pkt_aoi_10_donner_pass_20261220T000000Z",
+  "packet_id": "pkt_aoi_10_donner_pass_20261224T000000Z",
   "aoi": {
     "id": "aoi_10_donner_pass",
     "name": "Donner Pass (Sierra Nevada)",
@@ -19,26 +19,20 @@
   "window": {
     "baseline_start": "2020-01-01",
     "baseline_end": "2022-12-31",
-    "observation_date": "2026-12-20"
+    "observation_date": "2026-12-24"
   },
   "status": "MASKED",
   "confidence": 0.08,
   "metrics": {
     "sar_vv_zscore": -5.28,
     "sar_vh_zscore": -3.55,
-    "orbit_direction": "DESCENDING",
-    "relative_orbit": 115,
+    "orbit_direction": "ASCENDING",
+    "relative_orbit": 137,
     "s2_valid_fraction": 0.25,
     "s2_ndbi_zscore": -2.1,
     "s2_ndvi_zscore": -3.15,
     "vnp46a2_ntl_zscore": 0.09,
     "firms_hotspots_7d": 0,
-    "rejection_reasons": [
-      "Snow fraction 75.00% exceeds limit 15% (hard snow suppression)",
-      "Steep terrain (slope > 20\u00b0) covers 43.75% of AOI (SAR layover/shadow risk)",
-      "Gate 2 failed: cloud/shadow/snow mask suppressed optical/alert",
-      "Gate 4 failed: steep DEM slope or OSM quarry/mine context"
-    ],
     "zscore_history": [
       {
         "date": "2026-10-21",
@@ -65,11 +59,34 @@
         "ntl_z": 0.08
       },
       {
-        "date": "2026-12-20",
+        "date": "2026-12-24",
         "sar_vv_z": -5.28,
         "s2_ndbi_z": -2.1,
         "ntl_z": 0.09
       }
+    ],
+    "s1_scene_count_90d": 32,
+    "s1_primary_orbit_passes": 16,
+    "s2_scene_count_90d": 92,
+    "s2_clear_count_90d": 40,
+    "s2_latest_cloud_cover": 18.0,
+    "latest_s2_visual_cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/10/S/GJ/2026/12/S2C_10SGJ_20261219_0_L2A/TCI.tif",
+    "latest_s1_browse_url": "https://datapool.asf.alaska.edu/BROWSE/SC/S1C_IW_GRDH_1SDV_20261224T015908_20261224T015933_010910_015DA7_874C.jpg",
+    "osm_feature_count": 21,
+    "osm_top_tags": [
+      "man_made=pier",
+      "landuse=industrial"
+    ],
+    "osm_quarry_detected": false,
+    "usgs_quakes_12m": 75,
+    "usgs_max_mag_12m": 3.34,
+    "usgs_latest_event": "M2.09 \u00b7 6 km NNE of Verdi, Nevada",
+    "usgs_latest_url": "https://earthquake.usgs.gov/earthquakes/eventpage/nn00927484",
+    "rejection_reasons": [
+      "Snow fraction 75.00% exceeds limit 15% (hard snow suppression)",
+      "Steep terrain (slope > 20\u00b0) covers 43.75% of AOI (SAR layover/shadow risk)",
+      "Gate 2 failed: cloud/shadow/snow mask suppressed optical/alert",
+      "Gate 4 failed: steep DEM slope or OSM quarry/mine context"
     ]
   },
   "gates": {
@@ -87,12 +104,15 @@
   },
   "provenance": {
     "stac_items": [
-      "S1A_IW_GRDH_1SDV_20261220_DES_REL115_aoi_10_donner_pass",
-      "S2B_MSIL2A_20261219_aoi_10_donner_pass",
-      "VNP46A2.A2026354.aoi_10_donner_pass.002"
+      "S1C_IW_GRDH_1SDV_20261224T015908_20261224T015933_010910_015DA7_874C",
+      "S1D_IW_GRDH_1SDV_20261218T015927_20261218T015952_005953_00B7EC_7BA8",
+      "S1C_IW_GRDH_1SDV_20261212T015909_20261212T015934_010735_0157BF_F867",
+      "S2C_10SGJ_20261219_0_L2A",
+      "S2C_11SKD_20261219_0_L2A",
+      "S2C_10SGJ_20261216_0_L2A"
     ],
-    "generated_at_utc": "2026-12-24T15:00:00Z",
+    "generated_at_utc": "2026-12-24T16:22:38Z",
     "pipeline_version": "0.1.0",
-    "data_source_mode": "deterministic_benchmark_calibration"
+    "data_source_mode": "hybrid_live_reference_feeds"
   }
 }

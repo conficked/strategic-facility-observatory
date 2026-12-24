@@ -70,7 +70,8 @@ def build_evidence_packet(
     now_str = generated_at_utc or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     compact_ts = observation_date.replace("-", "") + "T000000Z"
 
-    full_metrics = {
+    full_metrics: dict[str, Any] = {
+        **metrics,
         "sar_vv_zscore": metrics.get("sar_vv_zscore"),
         "sar_vh_zscore": metrics.get("sar_vh_zscore"),
         "orbit_direction": metrics.get("orbit_direction"),
@@ -82,8 +83,6 @@ def build_evidence_packet(
         "firms_hotspots_7d": int(metrics.get("firms_hotspots_7d", 0)),
         "rejection_reasons": list(gate_result.rejection_reasons),
     }
-    if "zscore_history" in metrics:
-        full_metrics["zscore_history"] = metrics["zscore_history"]
 
     packet: dict[str, Any] = {
         "schema_version": cfg.schema_version,

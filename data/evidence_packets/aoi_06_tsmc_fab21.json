@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "packet_id": "pkt_aoi_06_tsmc_fab21_20261220T000000Z",
+  "packet_id": "pkt_aoi_06_tsmc_fab21_20261222T000000Z",
   "aoi": {
     "id": "aoi_06_tsmc_fab21",
     "name": "TSMC Fab 21 (Phoenix)",
@@ -19,7 +19,7 @@
   "window": {
     "baseline_start": "2020-01-01",
     "baseline_end": "2022-12-31",
-    "observation_date": "2026-12-20"
+    "observation_date": "2026-12-22"
   },
   "status": "VERIFIED_CHANGE",
   "confidence": 0.95,
@@ -27,13 +27,12 @@
     "sar_vv_zscore": 5.62,
     "sar_vh_zscore": 3.88,
     "orbit_direction": "DESCENDING",
-    "relative_orbit": 173,
+    "relative_orbit": 27,
     "s2_valid_fraction": 1.0,
     "s2_ndbi_zscore": 3.65,
     "s2_ndvi_zscore": -2.42,
     "vnp46a2_ntl_zscore": 4.32,
     "firms_hotspots_7d": 0,
-    "rejection_reasons": [],
     "zscore_history": [
       {
         "date": "2026-10-21",
@@ -60,12 +59,29 @@
         "ntl_z": 4.01
       },
       {
-        "date": "2026-12-20",
+        "date": "2026-12-22",
         "sar_vv_z": 5.62,
         "s2_ndbi_z": 3.65,
         "ntl_z": 4.32
       }
-    ]
+    ],
+    "s1_scene_count_90d": 21,
+    "s1_primary_orbit_passes": 8,
+    "s2_scene_count_90d": 21,
+    "s2_clear_count_90d": 13,
+    "s2_latest_cloud_cover": 0.1,
+    "latest_s2_visual_cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/12/S/UC/2026/12/S2B_12SUC_20261222_0_L2A/TCI.tif",
+    "latest_s1_browse_url": "https://datapool.asf.alaska.edu/BROWSE/SD/S1D_IW_GRDH_1SDV_20261222T132721_20261222T132746_006018_00BA3E_3BD6.jpg",
+    "osm_feature_count": 4,
+    "osm_top_tags": [
+      "landuse=industrial",
+      "industrial=semiconductor",
+      "industrial=electrical"
+    ],
+    "osm_quarry_detected": false,
+    "usgs_quakes_12m": 0,
+    "usgs_max_mag_12m": null,
+    "rejection_reasons": []
   },
   "gates": {
     "orbit_separated": true,
@@ -82,12 +98,15 @@
   },
   "provenance": {
     "stac_items": [
-      "S1A_IW_GRDH_1SDV_20261220_DES_REL173_aoi_06_tsmc_fab21",
-      "S2B_MSIL2A_20261219_aoi_06_tsmc_fab21",
-      "VNP46A2.A2026354.aoi_06_tsmc_fab21.002"
+      "S1D_IW_GRDH_1SDV_20261222T132721_20261222T132746_006018_00BA3E_3BD6",
+      "S1D_IW_GRDH_1SDV_20261210T132722_20261210T132747_005843_00B42E_E69F",
+      "S1D_IW_GRDH_1SDV_20261128T132722_20261128T132747_005668_00AE1B_6F86",
+      "S2B_12SUC_20261222_0_L2A",
+      "S2C_12SUC_20261217_0_L2A",
+      "S2B_12SUC_20261212_0_L2A"
     ],
-    "generated_at_utc": "2026-12-24T15:00:00Z",
+    "generated_at_utc": "2026-12-24T16:22:38Z",
     "pipeline_version": "0.1.0",
-    "data_source_mode": "deterministic_benchmark_calibration"
+    "data_source_mode": "hybrid_live_reference_feeds"
   }
 }
