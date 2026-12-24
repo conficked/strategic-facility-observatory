@@ -43,7 +43,7 @@ interface AoiSidebarProps {
   onResetWorldView: () => void;
 }
 
-export const AoiSidebar: React.FC<AoiSidebarProps> = ({
+export const AoiSidebar: React.FC<AoiSidebarProps> = React.memo(({
   sites,
   packetById,
   selectedSiteId,
@@ -315,4 +315,4 @@ export const AoiSidebar: React.FC<AoiSidebarProps> = ({
       </div>
     </aside>
   );
-};
+});

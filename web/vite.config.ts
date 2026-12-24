@@ -7,5 +7,14 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          maplibre: ['maplibre-gl'],
+          deckgl: ['@deck.gl/core', '@deck.gl/layers', '@deck.gl/mapbox'],
+          react: ['react', 'react-dom'],
+        },
+      },
+    },
   },
 });

@@ -25,7 +25,7 @@ interface FeedHealthBarProps {
   onJumpToLocation: (result: GeocodeResult) => void;
 }
 
-export const FeedHealthBar: React.FC<FeedHealthBarProps> = ({
+export const FeedHealthBar: React.FC<FeedHealthBarProps> = React.memo(({
   manifest,
   activeView,
   onChangeView,
@@ -341,4 +341,4 @@ export const FeedHealthBar: React.FC<FeedHealthBarProps> = ({
       </div>
     </header>
   );
-};
+});
