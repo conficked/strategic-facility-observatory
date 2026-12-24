@@ -3,6 +3,7 @@ import type { PacketManifest } from '../types';
 
 export type BasemapMode = 'satellite' | 'osm' | 'offline';
 export type ProjectionMode = 'globe' | 'mercator';
+export type ChipOverlayMode = 'timeline' | 'off' | 'latest_rgb' | 'baseline_rgb' | 'sar_diff';
 
 interface FeedHealthBarProps {
   manifest: PacketManifest | null;
@@ -10,8 +11,8 @@ interface FeedHealthBarProps {
   onToggleBasemap: (mode: BasemapMode) => void;
   projectionMode: ProjectionMode;
   onToggleProjection: (mode: ProjectionMode) => void;
-  chipOverlayMode: 'latest_rgb' | 'baseline_rgb' | 'sar_diff' | 'off';
-  onChangeChipOverlay: (mode: 'latest_rgb' | 'baseline_rgb' | 'sar_diff' | 'off') => void;
+  chipOverlayMode: ChipOverlayMode;
+  onChangeChipOverlay: (mode: ChipOverlayMode) => void;
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
 }
@@ -134,12 +135,11 @@ export const FeedHealthBar: React.FC<FeedHealthBarProps> = ({
           </div>
         )}
 
-        <div className="seg-group" role="group" aria-label="Sentinel-2 overlay">
+        <div className="seg-group" role="group" aria-label="Sentinel-2 globe overlay">
           {(
             [
-              ['off', 'Imagery'],
-              ['latest_rgb', 'S2 2026'],
-              ['baseline_rgb', 'S2 2021'],
+              ['timeline', 'Timeline'],
+              ['off', 'Clean Sat'],
               ['sar_diff', 'Diff'],
             ] as const
           ).map(([value, label]) => (

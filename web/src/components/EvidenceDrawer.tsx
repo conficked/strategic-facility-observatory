@@ -6,10 +6,16 @@ import {
   type EvidencePacket,
 } from '../types';
 
+export type TimelineStyle = 'curtain' | 'dissolve';
+
 interface EvidenceDrawerProps {
   packet: EvidencePacket | null;
   feature: AoiGeoJsonFeature | null;
   dataBaseUrl: string;
+  swipePct: number;
+  timelineStyle: TimelineStyle;
+  onChangeSwipePct: (pct: number) => void;
+  onChangeTimelineStyle: (style: TimelineStyle) => void;
   onClose: () => void;
 }
 
@@ -33,21 +39,27 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
   packet,
   feature,
   dataBaseUrl,
+  swipePct,
+  timelineStyle,
+  onChangeSwipePct,
+  onChangeTimelineStyle,
   onClose,
 }) => {
   const [activeTab, setActiveTab] = useState<InspectorTab>('imagery');
-  const [swipePct, setSwipePct] = useState<number>(50);
   const [chipView, setChipView] = useState<'compare' | 'sar_diff'>('compare');
   const stageRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
 
-  const updateSwipeFromClientX = useCallback((clientX: number) => {
-    const el = stageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const pct = ((clientX - rect.left) / rect.width) * 100;
-    setSwipePct(Math.max(2, Math.min(98, Math.round(pct))));
-  }, []);
+  const updateSwipeFromClientX = useCallback(
+    (clientX: number) => {
+      const el = stageRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      onChangeSwipePct(Math.max(0, Math.min(100, Math.round(pct))));
+    },
+    [onChangeSwipePct]
+  );
 
   if (!packet) {
     return null;
@@ -180,15 +192,29 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
         {activeTab === 'imagery' && (
           <div className="tab-pane">
             <div className="pane-row-head">
-              <span className="pane-label">Sentinel-2 L2A True-Color Comparison</span>
+              <span className="pane-label">Globe-Synced Sentinel-2 Timeline</span>
               <div className="seg-group compact">
                 <button
                   id="chip-tab-compare"
                   type="button"
-                  className={chipView === 'compare' ? 'seg-item active' : 'seg-item'}
-                  onClick={() => setChipView('compare')}
+                  className={chipView === 'compare' && timelineStyle === 'curtain' ? 'seg-item active' : 'seg-item'}
+                  onClick={() => {
+                    setChipView('compare');
+                    onChangeTimelineStyle('curtain');
+                  }}
                 >
-                  Swipe
+                  Curtain
+                </button>
+                <button
+                  id="chip-tab-dissolve"
+                  type="button"
+                  className={chipView === 'compare' && timelineStyle === 'dissolve' ? 'seg-item active' : 'seg-item'}
+                  onClick={() => {
+                    setChipView('compare');
+                    onChangeTimelineStyle('dissolve');
+                  }}
+                >
+                  Dissolve
                 </button>
                 <button
                   id="chip-tab-sar"
@@ -196,7 +222,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                   className={chipView === 'sar_diff' ? 'seg-item active' : 'seg-item'}
                   onClick={() => setChipView('sar_diff')}
                 >
-                  Change Map
+                  Diff
                 </button>
               </div>
             </div>
@@ -219,20 +245,27 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                   }}
                 >
                   <img
-                    src={latestUrl}
-                    alt={`${packet.aoi.name} Sentinel-2 observation ${latestDateLabel}`}
+                    src={baselineUrl}
+                    alt={`${packet.aoi.name} Sentinel-2 baseline ${baseDateLabel}`}
                     className="curtain-img"
                     draggable={false}
                   />
-                  <div
-                    className="curtain-clip"
-                    style={{ clipPath: `inset(0 ${100 - swipePct}% 0 0)` }}
-                  >
-                    <img src={baselineUrl} alt="" className="curtain-img" draggable={false} />
-                  </div>
-                  <div className="curtain-line" style={{ left: `${swipePct}%` }} aria-hidden="true">
-                    <span className="curtain-handle">⇄</span>
-                  </div>
+                  <img
+                    src={latestUrl}
+                    alt={`${packet.aoi.name} Sentinel-2 observation ${latestDateLabel}`}
+                    className="curtain-img"
+                    style={
+                      timelineStyle === 'curtain'
+                        ? { clipPath: `inset(0 0 0 ${swipePct}%)`, opacity: 1 }
+                        : { clipPath: 'none', opacity: swipePct / 100 }
+                    }
+                    draggable={false}
+                  />
+                  {timelineStyle === 'curtain' && (
+                    <div className="curtain-line" style={{ left: `${swipePct}%` }} aria-hidden="true">
+                      <span className="curtain-handle">⇄</span>
+                    </div>
+                  )}
                   <span className="curtain-tag left mono">S2 {baseDateLabel}</span>
                   <span className="curtain-tag right mono">S2 {latestDateLabel}</span>
                 </div>
@@ -241,10 +274,10 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                   <input
                     id="chip-swipe-slider"
                     type="range"
-                    min={2}
-                    max={98}
+                    min={0}
+                    max={100}
                     value={swipePct}
-                    onChange={(e) => setSwipePct(Number(e.target.value))}
+                    onChange={(e) => onChangeSwipePct(Number(e.target.value))}
                   />
                   <span className="mono">{latestDateLabel}</span>
                 </label>
