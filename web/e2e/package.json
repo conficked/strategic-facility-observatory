@@ -1,0 +1,13 @@
+{
+  "name": "sfo-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Headless check that the Wayback timeline really swaps globe imagery. Not part of CI.",
+  "scripts": {
+    "wayback": "node wayback-swap.mjs --dist ../dist --out out"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "pngjs": "^7.0.0"
+  }
+}

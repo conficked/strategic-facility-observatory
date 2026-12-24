@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import maplibregl, { type StyleSpecification } from 'maplibre-gl';
+import { imageryTiles } from './imageryProtocol';
+import { loadWaybackCatalog, lngLatToTile, releasesWithLocalChanges, type CatalogRelease } from './waybackLocalChanges';
 import { MapboxOverlay } from '@deck.gl/mapbox';
 import {
   ArcLayer,
@@ -49,6 +51,42 @@ const PRIMARY_SATELLITE_URL =
 
 const OPENFREEMAP_TILEJSON = 'https://tiles.openfreemap.org/planet';
 
+// Coalesce rapid timeline drags into fewer imagery reloads (ms).
+const IMAGERY_DEBOUNCE_MS = 100;
+
+// "Changed here" timeline: only Wayback releases that changed the imagery at the map centre.
+// Below this zoom one tile spans too much ground for the answer to mean much, so the annual list is used.
+const LOCAL_CHANGE_MIN_ZOOM = 10;
+const LOCAL_CHANGE_MOVE_DEBOUNCE_MS = 350;
+
+// 3D terrain is switched off below z7 (planetary spin/zoom needs no DEM) and back on from z7.
+// The 0.5 gap stops it flapping when the zoom sits right at the threshold.
+const TERRAIN_ON_ZOOM = 7;
+const TERRAIN_OFF_ZOOM = 6.5;
+const TERRAIN_SPEC = { source: 'aws-terrarium', exaggeration: 1.4 } as const;
+
+type TimelineMode = 'local' | 'annual';
+interface TimelineEntry {
+  rid: string;
+  date: string;
+  year: number;
+  tileUrl: string;
+}
+interface LocalChangeState {
+  status: 'idle' | 'zoom' | 'loading' | 'ready' | 'error' | 'unavailable';
+  tile?: string;
+  rids?: string[]; // oldest first; kept from the previous tile while a new one loads
+}
+
+/** Turn 3D terrain off at planetary zoom and back on close in, when the style has a DEM source. */
+function applyTerrainForZoom(map: maplibregl.Map | null, wanted: boolean) {
+  if (!map || !wanted || !map.getSource('aws-terrarium')) return;
+  const z = map.getZoom();
+  const on = !!map.getTerrain();
+  if (on && z < TERRAIN_OFF_ZOOM) map.setTerrain(null);
+  else if (!on && z >= TERRAIN_ON_ZOOM) map.setTerrain({ ...TERRAIN_SPEC });
+}
+
 function buildGlobeStyle(opts: {
   basemap: BasemapMode;
   projection: ProjectionMode;
@@ -75,7 +113,7 @@ function buildGlobeStyle(opts: {
   if (basemap === 'satellite') {
     sources['wayback-imagery'] = {
       type: 'raster',
-      tiles: [imageryUrl],
+      tiles: imageryTiles(imageryUrl),
       tileSize: 256,
       maxzoom: 19,
       attribution: 'Imagery © Esri/Maxar · 3D © OpenFreeMap/OSM · DEM © AWS',
@@ -265,7 +303,7 @@ function buildGlobeStyle(opts: {
     },
   };
   if (terrain3d && basemap !== 'offline') {
-    style.terrain = { source: 'aws-terrarium', exaggeration: 1.4 };
+    style.terrain = { ...TERRAIN_SPEC };
   }
   return style;
 }
@@ -304,9 +342,15 @@ function buildCompareStyle(waybackUrl: string, projection: ProjectionMode, terra
     layers,
   };
   if (terrain3d) {
-    style.terrain = { source: 'aws-terrarium', exaggeration: 1.4 };
+    style.terrain = { ...TERRAIN_SPEC };
   }
   return style;
+}
+
+/** Left offset of slider position i of n, matching the native range thumb travel (16 px thumb). */
+function markLeft(i: number, n: number): string {
+  const f = n > 1 ? i / (n - 1) : 0.5;
+  return `calc(8px + (100% - 16px) * ${f.toFixed(5)})`;
 }
 
 export const App: React.FC = () => {
@@ -356,7 +400,11 @@ export const App: React.FC = () => {
 
   // 13-year Sub-Meter Wayback Time-Travel + Synchronized Split Curtain State
   const [temporalMode, setTemporalMode] = useState<GlobeTemporalMode>('wayback');
-  const [activeYear, setActiveYear] = useState<number>(2026);
+  // Active Wayback release id on the timeline; '' means the newest entry.
+  const [activeRid, setActiveRid] = useState<string>('');
+  const [timelineMode, setTimelineMode] = useState<TimelineMode>('local');
+  const [waybackCatalog, setWaybackCatalog] = useState<CatalogRelease[] | null>(null);
+  const [localChanges, setLocalChanges] = useState<LocalChangeState>({ status: 'idle' });
   const [beforeYear, setBeforeYear] = useState<number>(2019);
   const [activeS2Idx, setActiveS2Idx] = useState<number>(6);
   const [swipePct, setSwipePct] = useState<number>(50);
@@ -376,7 +424,6 @@ export const App: React.FC = () => {
   // Refs to prevent redundant style reloads, duplicate tile layers, and 60fps React re-renders
   const styleKeyRef = useRef<string>('');
   const appliedUrlRef = useRef<string>(PRIMARY_SATELLITE_URL);
-  const activeOverlayLayerRef = useRef<string | null>(null);
   const moveRafRef = useRef<number>(0);
   const hoverRafRef = useRef<number>(0);
   const pendingHoverRef = useRef<MapHoverInfo | null>(null);
@@ -571,9 +618,63 @@ export const App: React.FC = () => {
     [waybackReleases]
   );
 
+  // Annual timeline: one release per year (newest year served from the fast primary CDN).
+  const annualTimeline = useMemo<TimelineEntry[]>(
+    () =>
+      waybackReleases.map((r) => ({
+        rid: r.release_id,
+        date: r.date,
+        year: r.year,
+        tileUrl: r.year >= 2026 ? PRIMARY_SATELLITE_URL : r.tile_url,
+      })),
+    [waybackReleases]
+  );
+
+  const catalogById = useMemo(
+    () => new Map((waybackCatalog ?? []).map((r) => [r.rid, r])),
+    [waybackCatalog]
+  );
+  const newestRid = waybackCatalog?.[0]?.rid ?? annualTimeline[annualTimeline.length - 1]?.rid ?? '';
+
+  // "Changed here" timeline: releases that changed the imagery at the map centre, oldest first.
+  const localTimeline = useMemo<TimelineEntry[] | null>(() => {
+    if (!localChanges.rids?.length) return null;
+    const list: TimelineEntry[] = [];
+    for (const rid of localChanges.rids) {
+      const r = catalogById.get(rid);
+      if (!r) continue;
+      list.push({
+        rid,
+        date: r.date,
+        year: r.year,
+        tileUrl: rid === newestRid ? PRIMARY_SATELLITE_URL : r.tileUrl,
+      });
+    }
+    return list.length ? list : null;
+  }, [localChanges.rids, catalogById, newestRid]);
+
+  const timeline = timelineMode === 'local' && localTimeline ? localTimeline : annualTimeline;
+  const timelineIsLocal = timelineMode === 'local' && !!localTimeline;
+
+  // Position on the current timeline. A release that is not on this list maps to the newest entry at or
+  // before its date, which is the imagery that release shows at this spot.
+  const activeIndex = useMemo(() => {
+    if (!timeline.length) return 0;
+    if (!activeRid) return timeline.length - 1;
+    const exact = timeline.findIndex((e) => e.rid === activeRid);
+    if (exact >= 0) return exact;
+    const date = catalogById.get(activeRid)?.date ?? annualTimeline.find((e) => e.rid === activeRid)?.date;
+    if (!date) return timeline.length - 1;
+    let idx = 0;
+    for (let i = 0; i < timeline.length; i++) if (timeline[i].date <= date) idx = i;
+    return idx;
+  }, [timeline, activeRid, catalogById, annualTimeline]);
+  const activeEntry: TimelineEntry | null = timeline[activeIndex] ?? null;
+  const activeYear = activeEntry?.year ?? 2026;
+
   const activeImageryUrl = useMemo(
-    () => imageryUrlForYear(temporalMode === 'curtain' ? 2026 : activeYear),
-    [imageryUrlForYear, temporalMode, activeYear]
+    () => (temporalMode === 'curtain' ? PRIMARY_SATELLITE_URL : activeEntry?.tileUrl ?? PRIMARY_SATELLITE_URL),
+    [temporalMode, activeEntry]
   );
 
   const beforeWaybackUrl = useMemo(
@@ -581,9 +682,14 @@ export const App: React.FC = () => {
     [imageryUrlForYear, beforeYear]
   );
 
-  const activeRelease = waybackReleases.find((r) => r.year === activeYear) ?? null;
-  activeDateLabelRef.current = activeRelease ? activeRelease.date : `${activeYear}`;
+  activeDateLabelRef.current = activeEntry ? activeEntry.date : `${activeYear}`;
   temporalModeRef.current = temporalMode;
+  const timelineRef = useRef<TimelineEntry[]>(timeline);
+  timelineRef.current = timeline;
+  const activeIndexRef = useRef<number>(activeIndex);
+  activeIndexRef.current = activeIndex;
+  const terrainWantedRef = useRef<boolean>(layers.terrain3d);
+  terrainWantedRef.current = layers.terrain3d;
 
   const updateCoordHudDom = useCallback(() => {
     const map = mapRef.current;
@@ -597,21 +703,93 @@ export const App: React.FC = () => {
   // Refresh HUD date label when activeYear / temporalMode changes
   useEffect(() => {
     updateCoordHudDom();
-  }, [activeYear, temporalMode, activeRelease, updateCoordHudDom]);
+  }, [activeEntry, temporalMode, updateCoordHudDom]);
 
-  // 13-year Wayback playback timer (steps 2014 -> 2026 live on the 3D Globe at 0.3m resolution)
+  // Wayback playback timer: steps through whichever timeline is showing (annual or changed here)
   useEffect(() => {
-    if (!isPlaying || !waybackReleases.length) return;
+    if (!isPlaying || !timeline.length) return;
     setTemporalMode('wayback');
     const id = window.setInterval(() => {
-      setActiveYear((prev) => {
-        const idx = waybackReleases.findIndex((r) => r.year === prev);
-        const nextIdx = (idx + 1) % waybackReleases.length;
-        return waybackReleases[nextIdx].year;
-      });
+      const list = timelineRef.current;
+      if (!list.length) return;
+      const next = (activeIndexRef.current + 1) % list.length;
+      setActiveRid(list[next].rid);
     }, 1150);
     return () => window.clearInterval(id);
-  }, [isPlaying, waybackReleases]);
+  }, [isPlaying, timeline.length]);
+
+  // Full Wayback release catalog (about 200 releases) for the "Changed here" timeline.
+  useEffect(() => {
+    let cancelled = false;
+    loadWaybackCatalog()
+      .then((cat) => {
+        if (!cancelled) setWaybackCatalog(cat);
+      })
+      .catch(() => {
+        if (!cancelled) setLocalChanges({ status: 'unavailable' });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Ask Esri which releases changed the tile under the map centre. Runs after the camera settles.
+  const timelineModeRef = useRef<TimelineMode>(timelineMode);
+  timelineModeRef.current = timelineMode;
+  const localTileRef = useRef<string>('');
+  const localAbortRef = useRef<AbortController | null>(null);
+  const localTimerRef = useRef<number>(0);
+  const runLocalQuery = useCallback(() => {
+    const map = mapRef.current;
+    if (!map || !waybackCatalog || timelineModeRef.current !== 'local') return;
+    const zoom = map.getZoom();
+    if (zoom < LOCAL_CHANGE_MIN_ZOOM) {
+      localAbortRef.current?.abort();
+      localTileRef.current = '';
+      setLocalChanges({ status: 'zoom' });
+      return;
+    }
+    const z = Math.min(19, Math.round(zoom));
+    const c = map.getCenter();
+    const { x, y } = lngLatToTile(c.lng, c.lat, z);
+    const tile = `${z}/${x}/${y}`;
+    if (tile === localTileRef.current) return;
+    localTileRef.current = tile;
+    localAbortRef.current?.abort();
+    const ac = new AbortController();
+    localAbortRef.current = ac;
+    setLocalChanges((prev) => ({ status: 'loading', tile, rids: prev.rids }));
+    releasesWithLocalChanges(waybackCatalog, z, x, y, ac.signal)
+      .then((rids) => {
+        if (!ac.signal.aborted) setLocalChanges({ status: 'ready', tile, rids });
+      })
+      .catch(() => {
+        if (ac.signal.aborted) return;
+        localTileRef.current = '';
+        setLocalChanges({ status: 'error', tile });
+      });
+  }, [waybackCatalog]);
+  const runLocalQueryRef = useRef(runLocalQuery);
+  runLocalQueryRef.current = runLocalQuery;
+  const scheduleLocalQuery = useCallback(() => {
+    window.clearTimeout(localTimerRef.current);
+    localTimerRef.current = window.setTimeout(() => runLocalQueryRef.current(), LOCAL_CHANGE_MOVE_DEBOUNCE_MS);
+  }, []);
+  useEffect(() => {
+    if (timelineMode !== 'local') {
+      localAbortRef.current?.abort();
+      localTileRef.current = '';
+      return;
+    }
+    runLocalQuery();
+  }, [timelineMode, runLocalQuery]);
+  useEffect(
+    () => () => {
+      window.clearTimeout(localTimerRef.current);
+      localAbortRef.current?.abort();
+    },
+    []
+  );
 
   // Smooth 360-degree 3D turntable orbit around current target
   useEffect(() => {
@@ -793,68 +971,20 @@ export const App: React.FC = () => {
     setSwipePct(pct);
   }, []);
 
-  // Zero-flicker in-place Wayback raster layer swapper (ONLY runs when user changes year!)
-  const applyWaybackRasterInPlace = useCallback((map: maplibregl.Map, tileUrl: string) => {
-    if (!map.isStyleLoaded() || !map.getLayer('wayback-raster')) return;
-    const prevId = activeOverlayLayerRef.current;
-
-    // Returning to 2026 fast base CDN: just remove the historical overlay layer cleanly!
-    if (tileUrl === PRIMARY_SATELLITE_URL) {
-      if (prevId) {
-        try {
-          if (map.getLayer(prevId)) map.removeLayer(prevId);
-          if (map.getSource(prevId)) map.removeSource(prevId);
-        } catch {
-          // ignore
-        }
-        activeOverlayLayerRef.current = null;
-      }
+  // Swap the imagery year in place on the single 'wayback-imagery' raster source.
+  // setTiles() reloads the source's tiles from the new URL; old tiles stay on screen until new ones land,
+  // so there is no flicker. imageryTiles() routes tiles through a protocol that drops late responses from
+  // a previous year (see imageryProtocol.ts). It is deliberately NOT gated on map.isStyleLoaded(): that is false whenever any
+  // source (DEM, vector tiles, imagery) has tiles in flight, which is almost always while a user scrubs.
+  // Returns false only when the source does not exist yet (style still being built).
+  const applyImageryUrl = useCallback((map: maplibregl.Map, tileUrl: string): boolean => {
+    const src = map.getSource('wayback-imagery') as maplibregl.RasterTileSource | undefined;
+    if (!src) return false;
+    if (appliedUrlRef.current !== tileUrl) {
+      src.setTiles(imageryTiles(tileUrl));
       appliedUrlRef.current = tileUrl;
-      return;
     }
-
-    const nextId = `wayback-yr-${Date.now()}`;
-    const beforeAnchor =
-      map.getLayer('viirs-night-layer')
-        ? 'viirs-night-layer'
-        : map.getLayer('aeroway-fill')
-          ? 'aeroway-fill'
-          : map.getLayer('esri-labels')
-            ? 'esri-labels'
-            : undefined;
-
-    try {
-      map.addSource(nextId, {
-        type: 'raster',
-        tiles: [tileUrl],
-        tileSize: 256,
-        maxzoom: 19,
-      });
-      map.addLayer(
-        {
-          id: nextId,
-          type: 'raster',
-          source: nextId,
-          paint: { 'raster-fade-duration': 0 },
-        },
-        beforeAnchor
-      );
-      activeOverlayLayerRef.current = nextId;
-      appliedUrlRef.current = tileUrl;
-
-      if (prevId) {
-        window.setTimeout(() => {
-          try {
-            if (map.getLayer(prevId)) map.removeLayer(prevId);
-            if (map.getSource(prevId)) map.removeSource(prevId);
-          } catch {
-            // map may have reloaded style
-          }
-        }, 350);
-      }
-    } catch {
-      // Ignore transient style-not-ready errors
-    }
+    return true;
   }, []);
 
   const currentStyleKey = `${basemapMode}|${projectionMode}|${layers.terrain3d}|${layers.buildings3d}|${layers.viirsNight}`;
@@ -895,6 +1025,14 @@ export const App: React.FC = () => {
     const overlay = new MapboxOverlay({ interleaved: false, layers: [] });
     map.addControl(overlay as unknown as maplibregl.IControl);
 
+    map.on('moveend', scheduleLocalQuery);
+    const onZoomTerrain = () => {
+      applyTerrainForZoom(map, terrainWantedRef.current);
+      applyTerrainForZoom(compareMapRef.current, terrainWantedRef.current);
+    };
+    map.on('zoom', onZoomTerrain);
+    map.on('styledata', onZoomTerrain);
+
     // Zero React state updates on move/zoom! Update HUD directly via DOM ref in rAF
     map.on('move', () => {
       syncCompareCamera();
@@ -907,8 +1045,11 @@ export const App: React.FC = () => {
     });
 
     mapRef.current = map;
+    // Test-only hook: lets the headless e2e harness drive the camera. Compiled out unless VITE_E2E_HOOKS=1.
+    if (import.meta.env.VITE_E2E_HOOKS === '1') {
+      (window as unknown as { __SFO_MAP__?: maplibregl.Map }).__SFO_MAP__ = map;
+    }
     deckOverlayRef.current = overlay;
-    activeOverlayLayerRef.current = null;
     updateCoordHudDom();
 
     return () => {
@@ -919,7 +1060,6 @@ export const App: React.FC = () => {
       map.remove();
       mapRef.current = null;
       deckOverlayRef.current = null;
-      activeOverlayLayerRef.current = null;
     };
   }, [activeView]);
 
@@ -951,6 +1091,7 @@ export const App: React.FC = () => {
     });
 
     compareMapRef.current = cmp;
+    cmp.on('styledata', () => applyTerrainForZoom(cmp, terrainWantedRef.current));
     return () => {
       cmp.remove();
       compareMapRef.current = null;
@@ -972,7 +1113,6 @@ export const App: React.FC = () => {
     if (!map) return;
     if (styleKeyRef.current === currentStyleKey) return;
     styleKeyRef.current = currentStyleKey;
-    activeOverlayLayerRef.current = null;
     appliedUrlRef.current = activeImageryUrl;
     map.setStyle(
       buildGlobeStyle({
@@ -986,21 +1126,32 @@ export const App: React.FC = () => {
     );
   }, [currentStyleKey, basemapMode, projectionMode, layers.terrain3d, layers.buildings3d, layers.viirsNight, activeImageryUrl]);
 
-  // Swap Wayback raster tiles cleanly in-place ONLY when URL actually changes (NEVER duplicates tiles on mount!)
+  // Swap Wayback imagery in place when the timeline year changes. Rapid drags are coalesced: the first step
+  // applies at once, later steps within IMAGERY_DEBOUNCE_MS apply when the drag pauses, so a 12-year drag
+  // issues a couple of tile reloads instead of twelve.
+  const imageryTimerRef = useRef<number>(0);
+  const lastImageryApplyRef = useRef<number>(0);
   useEffect(() => {
     const map = mapRef.current;
     if (!map || basemapMode !== 'satellite') return;
     if (appliedUrlRef.current === activeImageryUrl) return;
-    if (map.isStyleLoaded()) {
-      applyWaybackRasterInPlace(map, activeImageryUrl);
+    const apply = () => {
+      imageryTimerRef.current = 0;
+      lastImageryApplyRef.current = performance.now();
+      if (!applyImageryUrl(map, activeImageryUrl)) {
+        // Style is mid-rebuild: the rebuilt style is created from activeImageryUrl, but re-check once it lands.
+        map.once('style.load', () => applyImageryUrl(map, activeImageryUrl));
+      }
+    };
+    window.clearTimeout(imageryTimerRef.current);
+    const sinceLast = performance.now() - lastImageryApplyRef.current;
+    if (sinceLast > IMAGERY_DEBOUNCE_MS) {
+      apply();
     } else {
-      const onLoad = () => applyWaybackRasterInPlace(map, activeImageryUrl);
-      map.once('styledata', onLoad);
-      return () => {
-        map.off('styledata', onLoad);
-      };
+      imageryTimerRef.current = window.setTimeout(apply, IMAGERY_DEBOUNCE_MS - sinceLast);
     }
-  }, [activeImageryUrl, basemapMode, applyWaybackRasterInPlace]);
+    return () => window.clearTimeout(imageryTimerRef.current);
+  }, [activeImageryUrl, basemapMode, applyImageryUrl]);
 
   // Interactive Vertical Split Curtain Drag Handler directly on the 3D Globe
   useEffect(() => {
@@ -1432,9 +1583,42 @@ export const App: React.FC = () => {
     scheduleHover,
   ]);
 
-  const minYear = waybackReleases[0]?.year ?? 2014;
-  const maxYear = waybackReleases[waybackReleases.length - 1]?.year ?? 2026;
-  const tickYears = [2014, 2016, 2018, 2020, 2022, 2024, 2026];
+  // Year labels under the slider, each at the first release of that year. Annual: every other year.
+  // Changed here: each year with a change, skipping labels that would sit closer than 6% of the track.
+  const tickLabels: Array<{ year: number; index: number }> = [];
+  {
+    let lastFrac = -1;
+    timeline.forEach((entry, i) => {
+      if (i > 0 && timeline[i - 1].year === entry.year) return;
+      const frac = timeline.length > 1 ? i / (timeline.length - 1) : 0.5;
+      if (timelineIsLocal ? frac - lastFrac < 0.06 && i !== timeline.length - 1 : entry.year % 2 !== 0) return;
+      if (timelineIsLocal && i === timeline.length - 1 && frac - lastFrac < 0.06 && tickLabels.length) tickLabels.pop();
+      tickLabels.push({ year: entry.year, index: i });
+      lastFrac = frac;
+    });
+  }
+  const catalogCount = waybackCatalog?.length ?? waybackManifest?.total_wayback_releases ?? 0;
+  let scopeLabel: string;
+  let scopeTitle: string;
+  if (timelineMode === 'annual') {
+    scopeLabel = `Annual · ${annualTimeline.length} of ${catalogCount}`;
+    scopeTitle = 'One Esri Wayback release per year';
+  } else if (localChanges.status === 'loading') {
+    scopeLabel = 'Checking releases here…';
+    scopeTitle = `Asking Esri which releases changed tile z${localChanges.tile}`;
+  } else if (timelineIsLocal) {
+    scopeLabel = `${timeline.length} of ${catalogCount} changed here`;
+    scopeTitle = `Releases whose imagery changed at the map centre, tile z${localChanges.tile}`;
+  } else if (localChanges.status === 'zoom') {
+    scopeLabel = `Annual · zoom to ${LOCAL_CHANGE_MIN_ZOOM}+ for local`;
+    scopeTitle = 'Local-change check runs from zoom 10; showing one release per year';
+  } else if (localChanges.status === 'error' || localChanges.status === 'unavailable') {
+    scopeLabel = 'Annual · local check unavailable';
+    scopeTitle = 'Esri Wayback catalog or tilemap could not be reached; showing one release per year';
+  } else {
+    scopeLabel = `Annual · ${annualTimeline.length} of ${catalogCount}`;
+    scopeTitle = 'Waiting for the Wayback catalog';
+  }
 
   return (
     <div className="workstation-shell">
@@ -1645,47 +1829,85 @@ export const App: React.FC = () => {
               ) : (
                 <div className="time-slider-wrap">
                   <div className="time-slider-track-row">
-                    <span className="time-bound mono">{minYear}</span>
-                    <input
-                      id="globe-timeline-slider"
-                      type="range"
-                      className="timeline-range"
-                      min={minYear}
-                      max={maxYear}
-                      step={1}
-                      value={activeYear}
-                      aria-label="Scrub global 0.3m satellite imagery year from 2014 to 2026"
-                      onChange={(e) => {
-                        setIsPlaying(false);
-                        setActiveYear(Number(e.target.value));
-                      }}
-                    />
-                    <span className="time-bound mono">{maxYear}</span>
-                    <span className="time-active-badge mono">
-                      {activeRelease ? activeRelease.date : activeYear}
-                    </span>
-                  </div>
-                  <div className="time-ticks mono">
-                    {tickYears.map((yr) => (
+                    <div className="seg-group compact" role="group" aria-label="Releases on the timeline">
                       <button
-                        key={yr}
-                        id={`wb-year-${yr}`}
+                        id="tl-mode-local"
                         type="button"
-                        className={
-                          yr === activeYear
-                            ? 'time-tick active'
-                            : selectedSite?.compare_years[0] === yr
-                              ? 'time-tick anchor'
-                              : 'time-tick'
-                        }
-                        onClick={() => {
-                          setIsPlaying(false);
-                          setActiveYear(yr);
-                        }}
+                        className={timelineMode === 'local' ? 'seg-item active' : 'seg-item'}
+                        title="Only Wayback releases whose imagery changed at the map centre (Esri local-change check)"
+                        onClick={() => setTimelineMode('local')}
                       >
-                        {yr}
+                        Changed here
                       </button>
-                    ))}
+                      <button
+                        id="tl-mode-annual"
+                        type="button"
+                        className={timelineMode === 'annual' ? 'seg-item active' : 'seg-item'}
+                        title="One Wayback release per year, 2014 to 2026"
+                        onClick={() => setTimelineMode('annual')}
+                      >
+                        Annual
+                      </button>
+                    </div>
+                    <div className="timeline-range-wrap">
+                      <input
+                        id="globe-timeline-slider"
+                        type="range"
+                        className="timeline-range"
+                        min={0}
+                        max={Math.max(0, timeline.length - 1)}
+                        step={1}
+                        value={activeIndex}
+                        aria-label="Scrub Wayback satellite imagery releases"
+                        aria-valuetext={activeEntry?.date ?? ''}
+                        onChange={(e) => {
+                          setIsPlaying(false);
+                          const entry = timeline[Number(e.target.value)];
+                          if (entry) setActiveRid(entry.rid);
+                        }}
+                      />
+                      <div className="timeline-marks" aria-hidden="true">
+                        {timeline.map((entry, i) => (
+                          <span
+                            key={entry.rid}
+                            className={i === activeIndex ? 'timeline-mark active' : 'timeline-mark'}
+                            data-rid={entry.rid}
+                            data-date={entry.date}
+                            data-index={i}
+                            style={{ left: markLeft(i, timeline.length) }}
+                          />
+                        ))}
+                      </div>
+                      <div className="time-ticks positioned mono">
+                        {tickLabels.map(({ year, index }) => (
+                          <button
+                            key={year}
+                            id={`wb-year-${year}`}
+                            type="button"
+                            style={{ left: markLeft(index, timeline.length) }}
+                            className={
+                              year === activeYear
+                                ? 'time-tick active'
+                                : selectedSite?.compare_years[0] === year
+                                  ? 'time-tick anchor'
+                                  : 'time-tick'
+                            }
+                            onClick={() => {
+                              setIsPlaying(false);
+                              setActiveRid(timeline[index].rid);
+                            }}
+                          >
+                            {year}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <span className="time-active-badge mono" id="timeline-active-date">
+                      {activeEntry ? activeEntry.date : activeYear}
+                    </span>
+                    <span className="timeline-scope mono" id="timeline-scope" title={scopeTitle}>
+                      {scopeLabel}
+                    </span>
                   </div>
                 </div>
               )}

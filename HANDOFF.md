@@ -20,6 +20,13 @@ Build a **\$0-cost, zero-API-key, reproducible global strategic facility monitor
 
 ## 2. Immediate Open Bug (Start Here!)
 
+> **Status 2026-12-24: fixed on branch `fix/wayback-timeline-swap` (PR pending merge).**
+> Measured root cause (headless Chromium, Queen Creek z14.5, terrain on and off, `web/e2e/`):
+> 1. `applyWaybackRasterInPlace()` bailed whenever `map.isStyleLoaded()` was false, i.e. whenever any tile was in flight, and its `styledata` fallback never fires on tile loads, so the swap was dropped. Terrain was not the cause: it failed the same way with terrain off.
+> 2. `setTiles()` alone was not enough: in-flight tiles from the previous year are not aborted, so late responses overwrite the new year. Tiles now go through `web/src/imageryProtocol.ts`, which re-fetches any response that finishes after the slider moved.
+> 3. Returning to 2026 after a style rebuild left the old year on screen (the overlay removal path assumed the base source was 2026).
+> Old code: 2 of 18 scrub stops showed the right year across three latency settings. New code: 18 of 18. Also shipped: "Changed here" timeline (Esri local-change tilemap walk), terrain auto-off below z7, 100 ms slider throttle. Evidence in `docs/e2e/`.
+
 ### Bug: 2014–2026 Timeline Slider Does Not Visually Swap Tiles on the 3D Globe
 **Repro reported by user:** Jump to `Queen Creek, AZ` (a city with massive residential buildout since 2014) and scrub `#globe-timeline-slider` across `2014 → 2026`. The date badge and coordinate HUD update (`WB 2014-12-30` etc.), **but the satellite imagery on the 3D globe does not visually update.**
 

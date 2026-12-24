@@ -1,0 +1,241 @@
+[
+  {
+    "label": "final",
+    "scenario": "annual",
+    "terrain": true,
+    "terrainActive": true,
+    "year": 2014,
+    "badge": "2014-12-30",
+    "expected": "5844",
+    "onScreen": {
+      "top": "5844",
+      "topLabel": "2014 (rid 5844)",
+      "share": 0.953
+    },
+    "pass": true
+  },
+  {
+    "label": "final",
+    "scenario": "annual",
+    "terrain": true,
+    "terrainActive": true,
+    "year": 2018,
+    "badge": "2018-12-14",
+    "expected": "23448",
+    "onScreen": {
+      "top": "23448",
+      "topLabel": "2018 (rid 23448)",
+      "share": 0.922
+    },
+    "pass": true
+  },
+  {
+    "label": "final",
+    "scenario": "annual",
+    "terrain": true,
+    "terrainActive": true,
+    "year": 2026,
+    "badge": "2026-12-17",
+    "expected": "primary",
+    "onScreen": {
+      "top": "primary",
+      "topLabel": "2026 (primary World Imagery CDN)",
+      "share": 1
+    },
+    "pass": true
+  },
+  {
+    "label": "final",
+    "scenario": "annual",
+    "terrain": true,
+    "pixelDiff": "2014->2018",
+    "changedShare": 1
+  },
+  {
+    "label": "final",
+    "scenario": "annual",
+    "terrain": true,
+    "pixelDiff": "2018->2026",
+    "changedShare": 1
+  },
+  {
+    "label": "final",
+    "scenario": "annual",
+    "terrain": false,
+    "terrainActive": false,
+    "year": 2014,
+    "badge": "2014-12-30",
+    "expected": "5844",
+    "onScreen": {
+      "top": "5844",
+      "topLabel": "2014 (rid 5844)",
+      "share": 0.965
+    },
+    "pass": true
+  },
+  {
+    "label": "final",
+    "scenario": "annual",
+    "terrain": false,
+    "terrainActive": false,
+    "year": 2018,
+    "badge": "2018-12-14",
+    "expected": "23448",
+    "onScreen": {
+      "top": "23448",
+      "topLabel": "2018 (rid 23448)",
+      "share": 0.923
+    },
+    "pass": true
+  },
+  {
+    "label": "final",
+    "scenario": "annual",
+    "terrain": false,
+    "terrainActive": false,
+    "year": 2026,
+    "badge": "2026-12-17",
+    "expected": "primary",
+    "onScreen": {
+      "top": "primary",
+      "topLabel": "2026 (primary World Imagery CDN)",
+      "share": 1
+    },
+    "pass": true
+  },
+  {
+    "label": "final",
+    "scenario": "annual",
+    "terrain": false,
+    "pixelDiff": "2014->2018",
+    "changedShare": 1
+  },
+  {
+    "label": "final",
+    "scenario": "annual",
+    "terrain": false,
+    "pixelDiff": "2018->2026",
+    "changedShare": 1
+  },
+  {
+    "label": "final",
+    "scenario": "local",
+    "scope": "6 of 25 changed here",
+    "catalogSize": 25,
+    "tilemapCalls": 30,
+    "expected": [
+      "5844",
+      "18966",
+      "4756",
+      "45134",
+      "13192",
+      "12718"
+    ],
+    "got": [
+      "5844",
+      "18966",
+      "4756",
+      "45134",
+      "13192",
+      "12718"
+    ],
+    "pass": true
+  },
+  {
+    "label": "final",
+    "scenario": "local",
+    "index": 5,
+    "date": "2026-12-17",
+    "badge": "2026-12-17",
+    "expected": "primary",
+    "onScreen": {
+      "top": "primary",
+      "topLabel": "2026 (primary World Imagery CDN)",
+      "share": 1
+    },
+    "pass": true
+  },
+  {
+    "label": "final",
+    "scenario": "local",
+    "index": 4,
+    "date": "2025-12-18",
+    "badge": "2025-12-18",
+    "expected": "13192",
+    "onScreen": {
+      "top": "13192",
+      "topLabel": "2025 (rid 13192)",
+      "share": 0.966
+    },
+    "pass": true
+  },
+  {
+    "label": "final",
+    "scenario": "local",
+    "index": 3,
+    "date": "2022-12-14",
+    "badge": "2022-12-14",
+    "expected": "45134",
+    "onScreen": {
+      "top": "45134",
+      "topLabel": "2022 (rid 45134)",
+      "share": 0.934
+    },
+    "pass": true
+  },
+  {
+    "label": "final",
+    "scenario": "local",
+    "index": 2,
+    "date": "2019-12-12",
+    "badge": "2019-12-12",
+    "expected": "4756",
+    "onScreen": {
+      "top": "4756",
+      "topLabel": "2019 (rid 4756)",
+      "share": 0.957
+    },
+    "pass": true
+  },
+  {
+    "label": "final",
+    "scenario": "local",
+    "index": 1,
+    "date": "2016-12-20",
+    "badge": "2016-12-20",
+    "expected": "18966",
+    "onScreen": {
+      "top": "18966",
+      "topLabel": "2016 (rid 18966)",
+      "share": 0.932
+    },
+    "pass": true
+  },
+  {
+    "label": "final",
+    "scenario": "local",
+    "index": 0,
+    "date": "2014-12-30",
+    "badge": "2014-12-30",
+    "expected": "5844",
+    "onScreen": {
+      "top": "5844",
+      "topLabel": "2014 (rid 5844)",
+      "share": 0.953
+    },
+    "pass": true
+  },
+  {
+    "label": "final",
+    "scenario": "terrain",
+    "terrainOn": {
+      "z3": false,
+      "z6_8_fromBelow": false,
+      "z8": true,
+      "z6_8_fromAbove": true,
+      "z6": false,
+      "z14_5": true
+    },
+    "pass": true
+  }
+]

@@ -2446,3 +2446,58 @@ body,
     border-bottom: 1px solid var(--border);
   }
 }
+
+/* Wayback timeline: index-based slider, one mark per release, year labels at their first release */
+.timeline-range-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.timeline-range-wrap .timeline-range {
+  width: 100%;
+  margin: 0;
+}
+
+.timeline-marks {
+  position: relative;
+  height: 4px;
+  pointer-events: none;
+}
+
+.timeline-mark {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 4px;
+  background: var(--text-3);
+  transform: translateX(-0.5px);
+}
+
+.timeline-mark.active {
+  background: var(--blue-text);
+}
+
+.time-ticks.positioned {
+  position: relative;
+  height: 12px;
+  display: block;
+  padding: 0;
+}
+
+.time-ticks.positioned .time-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 0 3px;
+}
+
+.timeline-scope {
+  flex-shrink: 0;
+  min-width: 170px;
+  font-size: 10px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
