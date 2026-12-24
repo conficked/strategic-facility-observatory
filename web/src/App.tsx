@@ -4,15 +4,17 @@ import { MapboxOverlay } from '@deck.gl/mapbox';
 import {
   ArcLayer,
   BitmapLayer,
-  ColumnLayer,
   GeoJsonLayer,
   ScatterplotLayer,
+  TextLayer,
 } from '@deck.gl/layers';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 import { AoiSidebar, type LayerVisibility, type TierFilter } from './components/AoiSidebar';
 import { EvidenceDrawer } from './components/EvidenceDrawer';
 import { FeedHealthBar, type GeocodeResult } from './components/FeedHealthBar';
+import { HoverTooltip, type MapHoverInfo } from './components/HoverTooltip';
+import { MapLegend } from './components/MapLegend';
 import { PortfolioMatrix } from './components/PortfolioMatrix';
 import { SignalAnalytics } from './components/SignalAnalytics';
 import {
@@ -27,6 +29,7 @@ import {
   type GlobalFacilitySite,
   type GlobalLiveSnapshot,
   type GlobalSeismicEvent,
+  type GlobeTemporalMode,
   type MaritimeChokepoint,
   type PacketManifest,
   type ProjectionMode,
@@ -35,7 +38,6 @@ import {
   type UsgsQuakePoint,
   type WaybackManifest,
   type WorkspaceView,
-  type GlobeTemporalMode,
 } from './types';
 
 const DEFAULT_WAYBACK_2026_URL =
@@ -316,6 +318,7 @@ export const App: React.FC = () => {
   const [activeView, setActiveView] = useState<WorkspaceView>('geospatial');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [dossierOpen, setDossierOpen] = useState(true);
+  const [legendCollapsed, setLegendCollapsed] = useState(false);
 
   const [manifest, setManifest] = useState<PacketManifest | null>(null);
   const [geojson, setGeojson] = useState<AoiFeatureCollection | null>(null);
@@ -359,7 +362,7 @@ export const App: React.FC = () => {
   const [swipePct, setSwipePct] = useState<number>(50);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isOrbiting, setIsOrbiting] = useState<boolean>(false);
-  const [hoverCallout, setHoverCallout] = useState<string | null>(null);
+  const [hoverInfo, setHoverInfo] = useState<MapHoverInfo | null>(null);
   const [cameraTelemetry, setCameraTelemetry] = useState<{
     lat: number;
     lon: number;
@@ -374,6 +377,8 @@ export const App: React.FC = () => {
   const compareMapRef = useRef<maplibregl.Map | null>(null);
   const deckOverlayRef = useRef<MapboxOverlay | null>(null);
   const draggingSplitRef = useRef<boolean>(false);
+  const activeOverlayLayerRef = useRef<string | null>(null);
+  const activeWaybackUrlRef = useRef<string>(DEFAULT_WAYBACK_2026_URL);
 
   // 1. Load static observatory corpus + live planetary refresh (USGS M2.5+ & NASA EONET)
   useEffect(() => {
@@ -556,6 +561,8 @@ export const App: React.FC = () => {
     () => waybackUrlForYear(temporalMode === 'curtain' ? 2026 : activeYear),
     [waybackUrlForYear, temporalMode, activeYear]
   );
+  activeWaybackUrlRef.current = activeWaybackUrl;
+
   const beforeWaybackUrl = useMemo(
     () => waybackUrlForYear(beforeYear),
     [waybackUrlForYear, beforeYear]
@@ -603,21 +610,18 @@ export const App: React.FC = () => {
     });
   }, []);
 
-  const flyToSite = useCallback(
-    (site: GlobalFacilitySite) => {
-      const map = mapRef.current;
-      if (!map) return;
-      map.flyTo({
-        center: [site.center_lon, site.center_lat],
-        zoom: site.camera.zoom,
-        pitch: site.camera.pitch,
-        bearing: site.camera.bearing,
-        duration: 1200,
-        essential: true,
-      });
-    },
-    []
-  );
+  const flyToSite = useCallback((site: GlobalFacilitySite) => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.flyTo({
+      center: [site.center_lon, site.center_lat],
+      zoom: site.camera.zoom,
+      pitch: site.camera.pitch,
+      bearing: site.camera.bearing,
+      duration: 1200,
+      essential: true,
+    });
+  }, []);
 
   const handleSelectSite = useCallback(
     (siteId: string) => {
@@ -706,31 +710,86 @@ export const App: React.FC = () => {
     setIsPlaying(false);
     setIsOrbiting(false);
     setTemporalMode('wayback');
+    setLegendCollapsed(false);
     mapRef.current?.flyTo({ center: [18, 22], zoom: 1.75, pitch: 12, bearing: 0, duration: 1200 });
   }, []);
 
-  const handleCameraPreset = useCallback((preset: 'oblique' | 'nadir' | 'orbit' | 'global') => {
-    const map = mapRef.current;
-    if (!map) return;
-    if (preset === 'global') {
-      handleResetWorldView();
-      return;
-    }
-    if (preset === 'orbit') {
-      setIsOrbiting((v) => !v);
-      if (map.getPitch() < 35) map.easeTo({ pitch: 56, duration: 600 });
-      return;
-    }
-    setIsOrbiting(false);
-    if (preset === 'oblique') {
-      map.easeTo({ pitch: 56, bearing: -18, duration: 650 });
-    } else {
-      map.easeTo({ pitch: 0, bearing: 0, duration: 650 });
-    }
-  }, [handleResetWorldView]);
+  const handleCameraPreset = useCallback(
+    (preset: 'oblique' | 'nadir' | 'orbit' | 'global') => {
+      const map = mapRef.current;
+      if (!map) return;
+      if (preset === 'global') {
+        handleResetWorldView();
+        return;
+      }
+      if (preset === 'orbit') {
+        setIsOrbiting((v) => !v);
+        if (map.getPitch() < 35) map.easeTo({ pitch: 56, duration: 600 });
+        return;
+      }
+      setIsOrbiting(false);
+      if (preset === 'oblique') {
+        map.easeTo({ pitch: 56, bearing: -18, duration: 650 });
+      } else {
+        map.easeTo({ pitch: 0, bearing: 0, duration: 650 });
+      }
+    },
+    [handleResetWorldView]
+  );
 
   const handleToggleLayer = useCallback((key: keyof LayerVisibility) => {
     setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
+
+  // Zero-flicker in-place Wayback raster layer swapper (keeps 3D terrain, hillshade & 3D buildings mounted!)
+  const applyWaybackRasterInPlace = useCallback((map: maplibregl.Map, tileUrl: string) => {
+    if (!map.isStyleLoaded() || !map.getLayer('wayback-raster')) return;
+    const prevId = activeOverlayLayerRef.current;
+    const nextId = `wayback-yr-${Date.now()}`;
+
+    // Insert directly above the base raster, strictly below hillshade/buildings/labels
+    const beforeAnchor =
+      map.getLayer('terrain-hillshade')
+        ? 'terrain-hillshade'
+        : map.getLayer('viirs-night-layer')
+          ? 'viirs-night-layer'
+          : map.getLayer('aeroway-fill')
+            ? 'aeroway-fill'
+            : map.getLayer('esri-labels')
+              ? 'esri-labels'
+              : undefined;
+
+    try {
+      map.addSource(nextId, {
+        type: 'raster',
+        tiles: [tileUrl],
+        tileSize: 256,
+        maxzoom: 19,
+      });
+      map.addLayer(
+        {
+          id: nextId,
+          type: 'raster',
+          source: nextId,
+          paint: { 'raster-fade-duration': 180 },
+        },
+        beforeAnchor
+      );
+      activeOverlayLayerRef.current = nextId;
+
+      if (prevId) {
+        window.setTimeout(() => {
+          try {
+            if (map.getLayer(prevId)) map.removeLayer(prevId);
+            if (map.getSource(prevId)) map.removeSource(prevId);
+          } catch {
+            // map may have reloaded style
+          }
+        }, 420);
+      }
+    } catch {
+      // Ignore transient style-not-ready errors
+    }
   }, []);
 
   // Initialize Primary MapLibre GL v5 3D Terrain + 3D Buildings Globe
@@ -746,7 +805,7 @@ export const App: React.FC = () => {
         terrain3d: layers.terrain3d,
         buildings3d: layers.buildings3d,
         viirsNight: layers.viirsNight,
-        waybackUrl: activeWaybackUrl,
+        waybackUrl: activeWaybackUrlRef.current,
       }),
       center: selectedSite ? [selectedSite.center_lon, selectedSite.center_lat] : [-97.6186, 30.2208],
       zoom: selectedSite?.camera.zoom ?? 13.8,
@@ -775,11 +834,13 @@ export const App: React.FC = () => {
 
     mapRef.current = map;
     deckOverlayRef.current = overlay;
+    activeOverlayLayerRef.current = null;
 
     return () => {
       map.remove();
       mapRef.current = null;
       deckOverlayRef.current = null;
+      activeOverlayLayerRef.current = null;
     };
   }, [activeView]);
 
@@ -823,10 +884,11 @@ export const App: React.FC = () => {
     return () => window.clearTimeout(id);
   }, [sidebarOpen, dossierOpen, activeView, temporalMode]);
 
-  // Update main map style on basemap / projection / 3D layers / Wayback year change
+  // Update structural map style ONLY on basemap / projection / 3D layers change (NOT on timeline drag!)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    activeOverlayLayerRef.current = null;
     map.setStyle(
       buildGlobeStyle({
         basemap: basemapMode,
@@ -834,10 +896,25 @@ export const App: React.FC = () => {
         terrain3d: layers.terrain3d,
         buildings3d: layers.buildings3d,
         viirsNight: layers.viirsNight,
-        waybackUrl: activeWaybackUrl,
+        waybackUrl: activeWaybackUrlRef.current,
       })
     );
-  }, [basemapMode, projectionMode, layers.terrain3d, layers.buildings3d, layers.viirsNight, activeWaybackUrl]);
+  }, [basemapMode, projectionMode, layers.terrain3d, layers.buildings3d, layers.viirsNight]);
+
+  // Swap Wayback raster tiles cleanly in-place when scrubbing the continuous timeline slider (zero flash!)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || basemapMode !== 'satellite') return;
+    if (map.isStyleLoaded()) {
+      applyWaybackRasterInPlace(map, activeWaybackUrl);
+    } else {
+      const onLoad = () => applyWaybackRasterInPlace(map, activeWaybackUrl);
+      map.once('styledata', onLoad);
+      return () => {
+        map.off('styledata', onLoad);
+      };
+    }
+  }, [activeWaybackUrl, basemapMode, applyWaybackRasterInPlace]);
 
   // Interactive Vertical Split Curtain Drag Handler directly on the 3D Globe
   useEffect(() => {
@@ -890,14 +967,14 @@ export const App: React.FC = () => {
     };
   }, [allSites, packetById]);
 
-  // Update Deck.gl Planetary & AOI Overlay Stack
+  // Update Deck.gl Planetary & AOI Overlay Stack (Zero giant cylinders; clean epicenter rings + labeled corridors + pointer tooltips!)
   useEffect(() => {
     const overlay = deckOverlayRef.current;
     if (!overlay) return;
 
-    const deckLayers: Array<ArcLayer | BitmapLayer | ColumnLayer | GeoJsonLayer | ScatterplotLayer> = [];
+    const deckLayers: Array<ArcLayer | BitmapLayer | GeoJsonLayer | ScatterplotLayer | TextLayer> = [];
 
-    // 1. Optional Sentinel-2 Raw 10m Multispectral Overlay (off by default so 0.3m Wayback stays razor-sharp)
+    // 1. Optional Sentinel-2 Raw 10m Multispectral Overlay (off by default so 0.3m Wayback stays sharp)
     if (layers.s2RawRaster && selectedPacket) {
       const fList = selectedPacket.metrics.timeseries_frames ?? [];
       const activeF = fList[Math.min(activeS2Idx, Math.max(0, fList.length - 1))];
@@ -915,7 +992,7 @@ export const App: React.FC = () => {
       );
     }
 
-    // 2. Real Sentinel-2 2020->2026 Vector ΔNDBI & ΔNDVI Structural Change Polygons (99 real polygons!)
+    // 2. Real Sentinel-2 2020->2026 Vector ΔNDBI & ΔNDVI Structural Change Polygons (99 real polygons)
     if (layers.s2ChangePolygons && s2Changes?.features.length) {
       deckLayers.push(
         new GeoJsonLayer({
@@ -937,19 +1014,32 @@ export const App: React.FC = () => {
             const obj = info.object as S2ChangeFeature | undefined;
             if (obj?.properties) {
               const p = obj.properties;
-              const label = p.change_type === 'built_up_expansion' ? 'Built-Up ΔNDBI' : 'Clearing ΔNDVI';
-              setHoverCallout(
-                `S2 Change · ${p.aoi_name} · ${label} ${p.delta_value >= 0 ? '+' : ''}${p.delta_value.toFixed(2)} · ${p.area_ha.toFixed(1)} ha`
-              );
+              const isBuilt = p.change_type === 'built_up_expansion';
+              setHoverInfo({
+                x: info.x,
+                y: info.y,
+                kind: 's2_change',
+                badge: isBuilt ? 'S2 BUILT-UP EXPANSION' : 'S2 EARTHWORKS / CLEARING',
+                title: p.aoi_name,
+                subtitle: `${p.baseline_date} → ${p.latest_date} (Sentinel-2 L2A)`,
+                metrics: [
+                  { label: 'Changed Area', value: `${p.area_ha.toFixed(1)} ha` },
+                  {
+                    label: isBuilt ? 'Peak ΔNDBI' : 'Peak ΔNDVI',
+                    value: `${p.delta_value >= 0 ? '+' : ''}${p.delta_value.toFixed(2)}`,
+                  },
+                ],
+                accentColor: isBuilt ? '#f59e0b' : '#38bdf8',
+              });
             } else {
-              setHoverCallout(null);
+              setHoverInfo(null);
             }
           },
         })
       );
     }
 
-    // 3. Global Strategic Maritime & Supply Corridors (3D Geodesic Arcs + 10 Chokepoints)
+    // 3. Global Strategic Maritime & Supply Routes (Refined thin arcs + labeled Chokepoints)
     if (layers.maritimeCorridors && corridors) {
       deckLayers.push(
         new ArcLayer<CorridorArc>({
@@ -959,70 +1049,141 @@ export const App: React.FC = () => {
           getTargetPosition: (d) => d.to,
           getSourceColor: (d) =>
             d.kind === 'energy'
-              ? [245, 158, 11, 145]
+              ? [245, 158, 11, 125]
               : d.kind === 'supply'
-                ? [168, 85, 247, 155]
-                : [56, 189, 248, 135],
+                ? [168, 85, 247, 130]
+                : [56, 189, 248, 115],
           getTargetColor: (d) =>
             d.kind === 'energy'
-              ? [251, 191, 36, 190]
+              ? [251, 191, 36, 165]
               : d.kind === 'supply'
-                ? [56, 189, 248, 190]
-                : [14, 165, 233, 180],
-          getWidth: 2,
+                ? [56, 189, 248, 165]
+                : [14, 165, 233, 155],
+          getWidth: 1.5,
+          getHeight: 0.28,
           greatCircle: true,
           pickable: true,
           onHover: (info) => {
             const obj = info.object as CorridorArc | undefined;
-            setHoverCallout(obj ? `Strategic Corridor · ${obj.name} (${obj.kind.toUpperCase()})` : null);
+            if (obj) {
+              const kindLabels: Record<CorridorArc['kind'], string> = {
+                maritime: 'MARITIME SHIPPING CORRIDOR',
+                energy: 'LNG / ENERGY TRANSIT ROUTE',
+                supply: 'SEMICONDUCTOR SUPPLY CORRIDOR',
+                aviation: 'STRATEGIC LOGISTICS CORRIDOR',
+              };
+              const accent =
+                obj.kind === 'energy' ? '#f59e0b' : obj.kind === 'supply' ? '#a855f7' : '#38bdf8';
+              setHoverInfo({
+                x: info.x,
+                y: info.y,
+                kind: 'corridor',
+                badge: kindLabels[obj.kind],
+                title: obj.name,
+                subtitle: 'Geodesic strategic trade & infrastructure corridor',
+                accentColor: accent,
+              });
+            } else {
+              setHoverInfo(null);
+            }
           },
         }),
         new ScatterplotLayer<MaritimeChokepoint>({
           id: 'maritime-chokepoints',
           data: corridors.chokepoints,
           getPosition: (d) => [d.lon, d.lat],
-          getRadius: 65000,
-          radiusMinPixels: 4.5,
-          radiusMaxPixels: 9,
+          getRadius: 55000,
+          radiusMinPixels: 4,
+          radiusMaxPixels: 8,
           stroked: true,
           lineWidthMinPixels: 1.5,
-          getFillColor: [14, 165, 233, 90],
+          getFillColor: [14, 165, 233, 70],
           getLineColor: [56, 189, 248, 235],
           pickable: true,
           onHover: (info) => {
             const obj = info.object as MaritimeChokepoint | undefined;
-            setHoverCallout(obj ? `Chokepoint · ${obj.name} · ${obj.volume}` : null);
+            if (obj) {
+              setHoverInfo({
+                x: info.x,
+                y: info.y,
+                kind: 'chokepoint',
+                badge: 'MARITIME CHOKEPOINT',
+                title: obj.name,
+                subtitle: obj.volume,
+                metrics: [
+                  { label: 'Lat', value: `${obj.lat.toFixed(2)}°` },
+                  { label: 'Lon', value: `${obj.lon.toFixed(2)}°` },
+                ],
+                accentColor: '#38bdf8',
+              });
+            } else {
+              setHoverInfo(null);
+            }
           },
+        }),
+        new TextLayer<MaritimeChokepoint>({
+          id: 'maritime-chokepoint-labels',
+          data: corridors.chokepoints,
+          getPosition: (d) => [d.lon, d.lat],
+          getText: (d) => d.name,
+          getSize: 10.5,
+          getColor: [186, 230, 253, 220],
+          getPixelOffset: [0, -13],
+          background: true,
+          getBackgroundColor: [10, 14, 20, 190],
+          backgroundPadding: [4, 2],
+          fontFamily: 'Inter, -apple-system, sans-serif',
+          fontWeight: 600,
+          pickable: false,
         })
       );
     }
 
-    // 4. Live Global USGS M2.5+ 30-Day Seismic 3D Spikes (ColumnLayer rising off the globe!)
+    // 4. Live Global USGS M2.5+ 30-Day Earthquakes (Clean flat epicenter rings — NO giant 3D cylinders!)
     if (layers.globalSeismic && globalSeismic.length) {
       deckLayers.push(
-        new ColumnLayer<GlobalSeismicEvent>({
-          id: 'global-seismic-3d-columns',
+        new ScatterplotLayer<GlobalSeismicEvent>({
+          id: 'global-seismic-epicenter-rings',
           data: globalSeismic,
-          diskResolution: 8,
-          radius: 18000,
-          extruded: true,
-          elevationScale: 1,
           getPosition: (d) => [d.lon, d.lat],
-          getElevation: (d) => Math.pow(Math.max(1, d.mag - 1.5), 2.35) * 18000,
+          getRadius: (d) => Math.pow(Math.max(1.5, d.mag - 1.2), 2.1) * 14000,
+          radiusMinPixels: 2.8,
+          radiusMaxPixels: 13,
+          stroked: true,
+          filled: true,
+          lineWidthMinPixels: 1.25,
           getFillColor: (d) =>
             d.mag >= 5.5
-              ? [244, 63, 94, 225]
+              ? [244, 63, 94, 75]
               : d.mag >= 4.2
-                ? [249, 115, 22, 200]
-                : [245, 158, 11, 150],
+                ? [249, 115, 22, 55]
+                : [245, 158, 11, 35],
+          getLineColor: (d) =>
+            d.mag >= 5.5
+              ? [251, 113, 133, 235]
+              : d.mag >= 4.2
+                ? [251, 146, 60, 210]
+                : [245, 158, 11, 165],
           pickable: true,
           onHover: (info) => {
             const q = info.object as GlobalSeismicEvent | undefined;
             if (q) {
-              const dt = q.time_ms ? new Date(q.time_ms).toISOString().slice(0, 10) : '';
-              setHoverCallout(`USGS Global M${q.mag.toFixed(1)} · ${q.place} · Depth ${q.depth_km} km · ${dt}`);
+              const dt = q.time_ms ? new Date(q.time_ms).toISOString().slice(0, 10) : 'Recent';
+              setHoverInfo({
+                x: info.x,
+                y: info.y,
+                kind: 'seismic',
+                badge: 'USGS EARTHQUAKE (30D)',
+                title: `M${q.mag.toFixed(1)} · ${q.place || 'Seismic Event'}`,
+                subtitle: `Recorded ${dt} via USGS Real-Time Feed`,
+                metrics: [
+                  { label: 'Magnitude', value: `M${q.mag.toFixed(1)}` },
+                  { label: 'Depth', value: `${q.depth_km.toFixed(1)} km` },
+                ],
+                accentColor: q.mag >= 5.5 ? '#f43f5e' : q.mag >= 4.2 ? '#f97316' : '#f59e0b',
+              });
             } else {
-              setHoverCallout(null);
+              setHoverInfo(null);
             }
           },
         })
@@ -1036,22 +1197,39 @@ export const App: React.FC = () => {
           id: 'nasa-eonet-live-layer',
           data: eonetEvents,
           getPosition: (d) => [d.lon, d.lat],
-          getRadius: 55000,
-          radiusMinPixels: 4.5,
-          radiusMaxPixels: 11,
+          getRadius: 48000,
+          radiusMinPixels: 4,
+          radiusMaxPixels: 9.5,
           stroked: true,
-          lineWidthMinPixels: 1.4,
+          lineWidthMinPixels: 1.3,
           getFillColor: (d) => {
-            if (d.category.includes('Volcano')) return [239, 68, 68, 220];
-            if (d.category.includes('Wildfire')) return [249, 115, 22, 215];
-            if (d.category.includes('Storm')) return [56, 189, 248, 200];
-            return [148, 163, 184, 200];
+            if (d.category.includes('Volcano')) return [239, 68, 68, 210];
+            if (d.category.includes('Wildfire')) return [249, 115, 22, 200];
+            if (d.category.includes('Storm')) return [56, 189, 248, 195];
+            return [148, 163, 184, 190];
           },
-          getLineColor: [255, 255, 255, 210],
+          getLineColor: [255, 255, 255, 200],
           pickable: true,
           onHover: (info) => {
             const ev = info.object as GlobalEonetEvent | undefined;
-            setHoverCallout(ev ? `NASA EONET [${ev.category}] · ${ev.title} (${ev.date})` : null);
+            if (ev) {
+              const accent = ev.category.includes('Volcano')
+                ? '#ef4444'
+                : ev.category.includes('Wildfire')
+                  ? '#f97316'
+                  : '#38bdf8';
+              setHoverInfo({
+                x: info.x,
+                y: info.y,
+                kind: 'eonet',
+                badge: `NASA EONET · ${ev.category.toUpperCase()}`,
+                title: ev.title,
+                subtitle: `Active planetary event (${ev.date})`,
+                accentColor: accent,
+              });
+            } else {
+              setHoverInfo(null);
+            }
           },
         })
       );
@@ -1098,7 +1276,7 @@ export const App: React.FC = () => {
           id: 'all-facility-pins',
           data: allSites,
           getPosition: (s) => [s.center_lon, s.center_lat],
-          getRadius: (s) => (s.id === selectedSiteId ? 30000 : 19000),
+          getRadius: (s) => (s.id === selectedSiteId ? 28000 : 18000),
           radiusMinPixels: 4.5,
           radiusMaxPixels: 9,
           stroked: true,
@@ -1117,12 +1295,29 @@ export const App: React.FC = () => {
           onHover: (info) => {
             const obj = info.object as GlobalFacilitySite | undefined;
             if (obj) {
+              const pkt = packetById.get(obj.id);
               const bldgs = obj.structure_summary?.counts.buildings ?? 0;
-              setHoverCallout(
-                `${obj.name} (${obj.country}) · ${bldgs > 0 ? `${bldgs.toLocaleString()} mapped buildings` : obj.region}`
-              );
+              const accent = pkt ? STATUS_COLORS[pkt.status].hex : '#38bdf8';
+              setHoverInfo({
+                x: info.x,
+                y: info.y,
+                kind: 'facility',
+                badge: pkt ? STATUS_COLORS[pkt.status].label.toUpperCase() : 'GLOBAL HORIZON FACILITY',
+                title: obj.name,
+                subtitle: `${obj.country} · ${obj.region} (click to fly 3D)`,
+                metrics: [
+                  { label: 'OSM Bldgs', value: bldgs > 0 ? bldgs.toLocaleString() : '3D Global' },
+                  {
+                    label: pkt ? 'Gates' : 'Wayback',
+                    value: pkt
+                      ? `${Object.values(pkt.gates).filter(Boolean).length}/6`
+                      : `${obj.compare_years[0]}–${obj.compare_years[1]}`,
+                  },
+                ],
+                accentColor: accent,
+              });
             } else {
-              setHoverCallout(null);
+              setHoverInfo(null);
             }
           },
           updateTriggers: {
@@ -1151,6 +1346,9 @@ export const App: React.FC = () => {
   ]);
 
   const activeRelease = waybackReleases.find((r) => r.year === activeYear) ?? null;
+  const minYear = waybackReleases[0]?.year ?? 2014;
+  const maxYear = waybackReleases[waybackReleases.length - 1]?.year ?? 2026;
+  const tickYears = [2014, 2016, 2018, 2020, 2022, 2024, 2026];
 
   return (
     <div className="workstation-shell">
@@ -1196,10 +1394,14 @@ export const App: React.FC = () => {
             />
           )}
 
-          {/* Center 3D Globe Viewport + Synchronized Sub-Meter Split Curtain + 13-Year Scrubber */}
+          {/* Center 3D Globe Viewport + Synchronized Sub-Meter Split Curtain + Always-Visible Drag-Bar Slider */}
           <div className="viewport-column">
-            <div className="map-stage" ref={stageRef}>
-              {/* Primary 3D Globe (2026 or Active Wayback Year + 3D Buildings + Deck.gl Layers) */}
+            <div
+              className="map-stage"
+              ref={stageRef}
+              onMouseLeave={() => setHoverInfo(null)}
+            >
+              {/* Primary 3D Globe (Active Wayback Year + 3D Buildings + Deck.gl Layers) */}
               <div ref={mapContainerRef} className="map-canvas" id="observatory-map" />
 
               {/* Synchronized Secondary 3D Globe for Sub-Meter Split Curtain (Left = Historical Before Year) */}
@@ -1225,6 +1427,20 @@ export const App: React.FC = () => {
                   </div>
                 </>
               )}
+
+              {/* Collapsible Self-Documenting Map Legend */}
+              <MapLegend
+                layers={layers}
+                collapsed={legendCollapsed}
+                onToggleCollapsed={() => setLegendCollapsed((v) => !v)}
+              />
+
+              {/* Pointer-Following Rich Hover Tooltip */}
+              <HoverTooltip
+                info={hoverInfo}
+                containerWidth={stageRef.current?.clientWidth}
+                containerHeight={stageRef.current?.clientHeight}
+              />
 
               {/* Compact 3D Camera Preset Strip */}
               <div className="camera-toolbar" aria-label="3D camera controls">
@@ -1283,13 +1499,12 @@ export const App: React.FC = () => {
                 )}
               </div>
 
-              {hoverCallout && <div className="hover-inspector mono">{hoverCallout}</div>}
               {loading && <div className="stage-banner">Loading global 3D telemetry corpus…</div>}
               {loadError && <div className="stage-banner error">{loadError}</div>}
             </div>
 
-            {/* Docked Bottom 13-Year Sub-Meter Wayback Timeline (2014-2026) & Split Curtain Controls */}
-            <div className="filmstrip-bar compact-timeline" aria-label="13-year global sub-meter satellite timeline">
+            {/* Docked Bottom Continuous Drag-Bar Timeline Slider (Always Visible in Both Time & Split Modes!) */}
+            <div className="filmstrip-bar slider-timeline" aria-label="13-year global sub-meter satellite timeline">
               <div className="filmstrip-controls">
                 <button
                   id="btn-filmstrip-play"
@@ -1307,7 +1522,7 @@ export const App: React.FC = () => {
                     className={temporalMode === 'wayback' ? 'seg-item active' : 'seg-item'}
                     onClick={() => setTemporalMode('wayback')}
                   >
-                    13-Yr
+                    Timeline
                   </button>
                   <button
                     id="film-mode-curtain"
@@ -1337,7 +1552,7 @@ export const App: React.FC = () => {
                         .filter((r) => r.year < 2026)
                         .map((r) => (
                           <option key={r.year} value={r.year}>
-                            {r.year} ({r.date.slice(5)})
+                            {r.year}
                           </option>
                         ))}
                     </select>
@@ -1345,43 +1560,59 @@ export const App: React.FC = () => {
                   <input
                     id="globe-timeline-slider"
                     type="range"
+                    className="timeline-range"
                     min={4}
                     max={96}
                     value={swipePct}
                     onChange={(e) => setSwipePct(Number(e.target.value))}
                   />
-                  <span className="split-after-label">2026 (0.3m)</span>
+                  <span className="split-after-label">2026 ({swipePct}%)</span>
                 </div>
               ) : (
-                <div className="wayback-strip" role="listbox" aria-label="Annual 0.3m Esri Wayback global releases">
-                  {waybackReleases.map((rel) => {
-                    const isActive = rel.year === activeYear;
-                    const isCompareAnchor = selectedSite?.compare_years[0] === rel.year;
-                    return (
+                <div className="time-slider-wrap">
+                  <div className="time-slider-track-row">
+                    <span className="time-bound mono">{minYear}</span>
+                    <input
+                      id="globe-timeline-slider"
+                      type="range"
+                      className="timeline-range"
+                      min={minYear}
+                      max={maxYear}
+                      step={1}
+                      value={activeYear}
+                      aria-label="Scrub global 0.3m satellite imagery year from 2014 to 2026"
+                      onChange={(e) => {
+                        setIsPlaying(false);
+                        setActiveYear(Number(e.target.value));
+                      }}
+                    />
+                    <span className="time-bound mono">{maxYear}</span>
+                    <span className="time-active-badge mono">
+                      {activeRelease ? activeRelease.date : activeYear}
+                    </span>
+                  </div>
+                  <div className="time-ticks mono">
+                    {tickYears.map((yr) => (
                       <button
-                        key={rel.year}
-                        id={`wb-year-${rel.year}`}
+                        key={yr}
+                        id={`wb-year-${yr}`}
                         type="button"
-                        role="option"
-                        aria-selected={isActive}
-                        title={`Esri Wayback ${rel.date} (${rel.release_count_in_year} releases in ${rel.year}) — Global 0.3m resolution`}
                         className={
-                          isActive
-                            ? 'wb-pill active mono'
-                            : isCompareAnchor
-                              ? 'wb-pill anchor mono'
-                              : 'wb-pill mono'
+                          yr === activeYear
+                            ? 'time-tick active'
+                            : selectedSite?.compare_years[0] === yr
+                              ? 'time-tick anchor'
+                              : 'time-tick'
                         }
                         onClick={() => {
                           setIsPlaying(false);
-                          setTemporalMode('wayback');
-                          setActiveYear(rel.year);
+                          setActiveYear(yr);
                         }}
                       >
-                        {String(rel.year).slice(2)}
+                        {yr}
                       </button>
-                    );
-                  })}
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

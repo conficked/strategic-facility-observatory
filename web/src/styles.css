@@ -1678,7 +1678,7 @@ body,
   background: rgba(10, 14, 20, 0.84) !important;
   color: var(--text-3) !important;
   font-size: 9.5px !important;
-  max-width: 260px;
+  max-width: 175px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2066,6 +2066,346 @@ body,
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ==================== SIDEBAR LAYER SWATCHES ==================== */
+.swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.swatch-terrain {
+  background: linear-gradient(135deg, #475569 0%, #94a3b8 100%);
+  border: 1px solid #64748b;
+}
+
+.swatch-bldg {
+  background: #567497;
+  border: 1px solid #8eb4db;
+}
+
+.swatch-s2poly {
+  background: rgba(245, 158, 11, 0.35);
+  border: 1px solid #fbbf24;
+}
+
+.swatch-seismic {
+  border-radius: 50%;
+  background: rgba(249, 115, 22, 0.25);
+  border: 1.5px solid #fb923c;
+}
+
+.swatch-eonet {
+  border-radius: 50%;
+  background: #ef4444;
+  border: 1px solid #fecaca;
+}
+
+.swatch-corridor {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #38bdf8 0%, #f59e0b 100%);
+}
+
+.swatch-viirs {
+  border-radius: 50%;
+  background: #fde047;
+  border: 1px solid #ca8a04;
+}
+
+.swatch-s2raw {
+  background: #10b981;
+  border: 1px solid #34d399;
+}
+
+/* ==================== COLLAPSIBLE MAP LEGEND ==================== */
+.map-legend {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  width: 224px;
+  max-height: calc(100% - 56px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(11, 15, 22, 0.92);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.map-legend.collapsed {
+  width: auto;
+}
+
+.map-legend-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 8px;
+  border: none;
+  background: rgba(18, 24, 34, 0.95);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.map-legend-header:hover {
+  background: var(--bg-2);
+}
+
+.map-legend-header-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-3);
+}
+
+.map-legend-count {
+  font-size: 10px;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--bg-0);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+
+.map-legend-chevron {
+  font-size: 10px;
+  color: var(--text-2);
+}
+
+.map-legend-body {
+  padding: 6px 8px 8px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border-top: 1px solid var(--border);
+}
+
+.map-legend-empty {
+  font-size: 11px;
+  color: var(--text-3);
+  padding: 2px 0;
+}
+
+.map-legend-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.map-legend-group-title {
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+}
+
+.map-legend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.map-legend-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.map-legend-swatch {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+}
+
+.map-legend-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.map-legend-label {
+  font-size: 10.5px;
+  color: var(--text-1);
+  line-height: 1.25;
+}
+
+.map-legend-note {
+  font-size: 9.5px;
+  color: var(--text-3);
+  line-height: 1.2;
+}
+
+/* ==================== POINTER-FOLLOWING HOVER TOOLTIP ==================== */
+.map-hover-tooltip {
+  z-index: 25;
+  width: 248px;
+  padding: 8px 10px;
+  background: rgba(10, 13, 18, 0.96);
+  border: 1px solid var(--border-strong);
+  border-left-width: 2.5px;
+  border-radius: 4px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58);
+  color: var(--text-1);
+}
+
+.map-hover-tooltip-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.map-hover-tooltip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.map-hover-tooltip-badge {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+  text-transform: uppercase;
+}
+
+.map-hover-tooltip-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-1);
+  line-height: 1.3;
+}
+
+.map-hover-tooltip-subtitle {
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--text-3);
+  line-height: 1.3;
+}
+
+.map-hover-tooltip-metrics {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.map-hover-tooltip-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.map-hover-tooltip-metric-label {
+  font-size: 9.5px;
+  color: var(--text-3);
+}
+
+.map-hover-tooltip-metric-value {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+/* ==================== RESTORED CONTINUOUS DRAG-BAR TIMELINE SLIDER ==================== */
+.filmstrip-bar.slider-timeline {
+  height: 54px;
+  padding: 5px 10px;
+  gap: 10px;
+}
+
+.time-slider-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.time-slider-track-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.time-bound {
+  font-size: 10.5px;
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+.timeline-range {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+.time-active-badge {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--blue-soft);
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  color: #dbeafe;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.time-ticks {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 116px 0 34px;
+}
+
+.time-tick {
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.2;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.time-tick:hover {
+  color: var(--text-1);
+}
+
+.time-tick.anchor {
+  color: #fcd34d;
+}
+
+.time-tick.active {
+  color: #93c5fd;
+  font-weight: 700;
 }
 
 @media (max-width: 1420px) {

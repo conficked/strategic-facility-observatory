@@ -170,90 +170,98 @@ export const AoiSidebar: React.FC<AoiSidebarProps> = ({
           <span>3D &amp; Planetary Layers</span>
         </div>
 
-        <label className="layer-toggle" htmlFor="layer-terrain3d">
+        <label className="layer-toggle" htmlFor="layer-terrain3d" title="30m AWS Terrarium elevation mesh and topographic hillshade">
           <input
             id="layer-terrain3d"
             type="checkbox"
             checked={layers.terrain3d}
             onChange={() => onToggleLayer('terrain3d')}
           />
+          <span className="swatch swatch-terrain" />
           <span className="layer-name">3D Terrain &amp; Hillshade</span>
           <span className="layer-meta mono">30m DEM</span>
         </label>
 
-        <label className="layer-toggle" htmlFor="layer-buildings3d">
+        <label className="layer-toggle" htmlFor="layer-buildings3d" title="Global 3D extruded buildings, runways, aprons, and rail spurs (OpenFreeMap/OSM)">
           <input
             id="layer-buildings3d"
             type="checkbox"
             checked={layers.buildings3d}
             onChange={() => onToggleLayer('buildings3d')}
           />
-          <span className="layer-name">3D Buildings &amp; Aeroways</span>
+          <span className="swatch swatch-bldg" />
+          <span className="layer-name">3D Buildings &amp; Runways</span>
           <span className="layer-meta mono">Global</span>
         </label>
 
-        <label className="layer-toggle" htmlFor="layer-s2change">
+        <label className="layer-toggle" htmlFor="layer-s2change" title="Sentinel-2 2020–2026 built-up construction (amber) and clearing (cyan) vector footprints">
           <input
             id="layer-s2change"
             type="checkbox"
             checked={layers.s2ChangePolygons}
             onChange={() => onToggleLayer('s2ChangePolygons')}
           />
-          <span className="layer-name">S2 ΔNDBI Change Polygons</span>
+          <span className="swatch swatch-s2poly" />
+          <span className="layer-name">S2 Construction Polygons</span>
           <span className="layer-meta mono">{s2PolyCount}</span>
         </label>
 
-        <label className="layer-toggle" htmlFor="layer-seismic">
+        <label className="layer-toggle" htmlFor="layer-seismic" title="Live USGS global M2.5+ earthquakes (30d) shown as magnitude-scaled epicenter rings">
           <input
             id="layer-seismic"
             type="checkbox"
             checked={layers.globalSeismic}
             onChange={() => onToggleLayer('globalSeismic')}
           />
-          <span className="layer-name">Global Seismic 3D Spikes</span>
+          <span className="swatch swatch-seismic" />
+          <span className="layer-name">USGS Earthquakes (30d)</span>
           <span className="layer-meta mono">{globalQuakeCount.toLocaleString()}</span>
         </label>
 
-        <label className="layer-toggle" htmlFor="layer-eonet">
+        <label className="layer-toggle" htmlFor="layer-eonet" title="Live NASA EONET global active wildfires, volcanoes, storms, and sea-ice events">
           <input
             id="layer-eonet"
             type="checkbox"
             checked={layers.eonetEvents}
             onChange={() => onToggleLayer('eonetEvents')}
           />
-          <span className="layer-name">NASA EONET Live Events</span>
+          <span className="swatch swatch-eonet" />
+          <span className="layer-name">NASA Wildfires &amp; Events</span>
           <span className="layer-meta mono">{eonetCount}</span>
         </label>
 
-        <label className="layer-toggle" htmlFor="layer-corridors">
+        <label className="layer-toggle" htmlFor="layer-corridors" title="Major maritime chokepoints and geodesic shipping, LNG energy, and semiconductor supply routes">
           <input
             id="layer-corridors"
             type="checkbox"
             checked={layers.maritimeCorridors}
             onChange={() => onToggleLayer('maritimeCorridors')}
           />
-          <span className="layer-name">Maritime Corridors</span>
+          <span className="swatch swatch-corridor" />
+          <span className="layer-name">Maritime &amp; Supply</span>
           <span className="layer-meta mono">10 Straits</span>
         </label>
 
-        <label className="layer-toggle" htmlFor="layer-viirs">
+        <label className="layer-toggle" htmlFor="layer-viirs" title="NASA GIBS VIIRS Black Marble global nighttime industrial radiance">
           <input
             id="layer-viirs"
             type="checkbox"
             checked={layers.viirsNight}
             onChange={() => onToggleLayer('viirsNight')}
           />
+          <span className="swatch swatch-viirs" />
           <span className="layer-name">VIIRS Nighttime Lights</span>
           <span className="layer-meta mono">NASA</span>
         </label>
 
-        <label className="layer-toggle" htmlFor="layer-s2raw">
+        <label className="layer-toggle" htmlFor="layer-s2raw" title="Raw 10m Sentinel-2 L2A multi-spectral tile overlay for benchmark sites">
           <input
             id="layer-s2raw"
             type="checkbox"
             checked={layers.s2RawRaster}
             onChange={() => onToggleLayer('s2RawRaster')}
           />
+          <span className="swatch swatch-s2raw" />
           <span className="layer-name">Sentinel-2 Raw 10m</span>
           <span className="layer-meta mono">L2A</span>
         </label>
