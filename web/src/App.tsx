@@ -4,153 +4,129 @@ import { MapboxOverlay } from '@deck.gl/mapbox';
 import { BitmapLayer, GeoJsonLayer, PathLayer, ScatterplotLayer } from '@deck.gl/layers';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-import { AoiSidebar } from './components/AoiSidebar';
-import { EvidenceDrawer, type TimelineStyle } from './components/EvidenceDrawer';
-import {
-  FeedHealthBar,
-  type BasemapMode,
-  type ChipOverlayMode,
-  type ProjectionMode,
-} from './components/FeedHealthBar';
+import { AoiSidebar, type LayerVisibility } from './components/AoiSidebar';
+import { EvidenceDrawer, type GlobeTemporalMode } from './components/EvidenceDrawer';
+import { FeedHealthBar } from './components/FeedHealthBar';
+import { PortfolioMatrix } from './components/PortfolioMatrix';
+import { SignalAnalytics } from './components/SignalAnalytics';
 import {
   STATUS_COLORS,
   type AoiFeatureCollection,
   type AoiRole,
+  type BasemapMode,
   type EvidencePacket,
+  type OsmFeaturePoint,
   type PacketManifest,
+  type ProjectionMode,
+  type UsgsQuakePoint,
+  type WorkspaceView,
 } from './types';
 
-function createSatelliteGlobeStyle(projection: ProjectionMode): StyleSpecification {
-  return {
-    version: 8,
-    projection: { type: projection },
-    sources: {
-      'esri-world-imagery': {
-        type: 'raster',
-        tiles: [
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        ],
-        tileSize: 256,
-        maxzoom: 19,
-        attribution: 'Imagery © Esri, Maxar, Earthstar Geographics',
-      },
-      'esri-reference-labels': {
-        type: 'raster',
-        tiles: [
-          'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-        ],
-        tileSize: 256,
-        maxzoom: 19,
-      },
-    },
-    layers: [
+function buildMapStyle(
+  basemap: BasemapMode,
+  projection: ProjectionMode,
+  terrain3d: boolean
+): StyleSpecification {
+  const sources: StyleSpecification['sources'] = {};
+  const layers: StyleSpecification['layers'] = [];
+
+  if (terrain3d && basemap !== 'offline') {
+    sources['aws-terrarium'] = {
+      type: 'raster-dem',
+      tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      maxzoom: 15,
+      encoding: 'terrarium',
+    };
+  }
+
+  if (basemap === 'satellite') {
+    sources['esri-world-imagery'] = {
+      type: 'raster',
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: 'Imagery © Esri, Maxar, Earthstar Geographics · Terrain © Mapzen/AWS',
+    };
+    sources['esri-reference-labels'] = {
+      type: 'raster',
+      tiles: [
+        'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+      maxzoom: 19,
+    };
+    layers.push(
+      { id: 'bg', type: 'background', paint: { 'background-color': '#080b10' } },
+      { id: 'esri-imagery', type: 'raster', source: 'esri-world-imagery' },
       {
-        id: 'space-bg',
-        type: 'background',
-        paint: { 'background-color': '#060a10' },
-      },
-      {
-        id: 'esri-imagery-layer',
-        type: 'raster',
-        source: 'esri-world-imagery',
-      },
-      {
-        id: 'esri-labels-layer',
+        id: 'esri-labels',
         type: 'raster',
         source: 'esri-reference-labels',
         paint: { 'raster-opacity': 0.72 },
-      },
-    ],
-  };
-}
-
-function createOsmRasterStyle(projection: ProjectionMode): StyleSpecification {
-  return {
-    version: 8,
-    projection: { type: projection },
-    sources: {
-      osm: {
-        type: 'raster',
-        tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-        tileSize: 256,
-        attribution: '© OpenStreetMap contributors',
-      },
-    },
-    layers: [
-      {
-        id: 'bg',
-        type: 'background',
-        paint: { 'background-color': '#0b1017' },
-      },
+      }
+    );
+  } else if (basemap === 'osm') {
+    sources.osm = {
+      type: 'raster',
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      attribution: '© OpenStreetMap contributors',
+    };
+    layers.push(
+      { id: 'bg', type: 'background', paint: { 'background-color': '#0b0e14' } },
       {
         id: 'osm-tiles',
         type: 'raster',
         source: 'osm',
-        paint: {
-          'raster-saturation': -0.5,
-          'raster-brightness-max': 0.76,
-          'raster-contrast': 0.12,
-        },
-      },
-    ],
-  };
-}
+        paint: { 'raster-saturation': -0.5, 'raster-brightness-max': 0.78 },
+      }
+    );
+  } else {
+    const lines: Array<{
+      type: 'Feature';
+      properties: Record<string, never>;
+      geometry: { type: 'LineString'; coordinates: number[][] };
+    }> = [];
+    for (let lon = -180; lon <= 180; lon += 15) {
+      lines.push({
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'LineString', coordinates: [[lon, -80], [lon, 80]] },
+      });
+    }
+    for (let lat = -60; lat <= 75; lat += 15) {
+      lines.push({
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'LineString', coordinates: [[-180, lat], [180, lat]] },
+      });
+    }
+    sources.graticule = {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: lines },
+    };
+    layers.push(
+      { id: 'bg', type: 'background', paint: { 'background-color': '#0a0d12' } },
+      { id: 'graticule', type: 'line', source: 'graticule', paint: { 'line-color': '#1d2633', 'line-width': 1 } }
+    );
+  }
 
-function createOfflineVectorStyle(projection: ProjectionMode): StyleSpecification {
-  const lines: Array<{
-    type: 'Feature';
-    properties: Record<string, never>;
-    geometry: { type: 'LineString'; coordinates: number[][] };
-  }> = [];
-  for (let lon = -180; lon <= 180; lon += 15) {
-    lines.push({
-      type: 'Feature',
-      properties: {},
-      geometry: { type: 'LineString', coordinates: [[lon, -80], [lon, 80]] },
-    });
-  }
-  for (let lat = -60; lat <= 75; lat += 15) {
-    lines.push({
-      type: 'Feature',
-      properties: {},
-      geometry: { type: 'LineString', coordinates: [[-180, lat], [180, lat]] },
-    });
-  }
-  return {
+  const style: StyleSpecification = {
     version: 8,
     projection: { type: projection },
-    sources: {
-      graticule: {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: lines },
-      },
-    },
-    layers: [
-      {
-        id: 'offline-bg',
-        type: 'background',
-        paint: { 'background-color': '#0b1017' },
-      },
-      {
-        id: 'graticule-lines',
-        type: 'line',
-        source: 'graticule',
-        paint: {
-          'line-color': '#1b2635',
-          'line-width': 1,
-        },
-      },
-    ],
+    sources,
+    layers,
   };
+  if (terrain3d && basemap !== 'offline') {
+    style.terrain = { source: 'aws-terrarium', exaggeration: 1.5 };
+  }
+  return style;
 }
 
-function buildMapStyle(basemap: BasemapMode, projection: ProjectionMode): StyleSpecification {
-  if (basemap === 'satellite') return createSatelliteGlobeStyle(projection);
-  if (basemap === 'osm') return createOsmRasterStyle(projection);
-  return createOfflineVectorStyle(projection);
-}
-
-interface LoadedChipPair {
+interface LoadedPair {
   aoiId: string;
   baseline: HTMLImageElement;
   latest: HTMLImageElement;
@@ -162,51 +138,69 @@ export const App: React.FC = () => {
     return `${base.replace(/\/$/, '')}/data`;
   }, []);
 
+  const [activeView, setActiveView] = useState<WorkspaceView>('geospatial');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [dossierOpen, setDossierOpen] = useState(true);
+
   const [manifest, setManifest] = useState<PacketManifest | null>(null);
   const [geojson, setGeojson] = useState<AoiFeatureCollection | null>(null);
   const [packets, setPackets] = useState<EvidencePacket[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [usgsQuakes, setUsgsQuakes] = useState<UsgsQuakePoint[]>([]);
+  const [osmFeatures, setOsmFeatures] = useState<OsmFeaturePoint[]>([]);
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [selectedAoiId, setSelectedAoiId] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [roleFilter, setRoleFilter] = useState<'all' | AoiRole>('all');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [basemapMode, setBasemapMode] = useState<BasemapMode>('satellite');
   const [projectionMode, setProjectionMode] = useState<ProjectionMode>('globe');
-  const [chipOverlayMode, setChipOverlayMode] = useState<ChipOverlayMode>('timeline');
+
+  const [layers, setLayers] = useState<LayerVisibility>({
+    terrain3d: true,
+    s2Raster: true,
+    aoiPolygons: true,
+    osmVectors: true,
+    usgsSeismic: true,
+  });
+
+  const [temporalMode, setTemporalMode] = useState<GlobeTemporalMode>('filmstrip');
+  const [activeFrameIdx, setActiveFrameIdx] = useState<number>(6);
   const [swipePct, setSwipePct] = useState<number>(50);
-  const [timelineStyle, setTimelineStyle] = useState<TimelineStyle>('curtain');
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [loadedPair, setLoadedPair] = useState<LoadedChipPair | null>(null);
+  const [loadedPair, setLoadedPair] = useState<LoadedPair | null>(null);
+  const [hoverCallout, setHoverCallout] = useState<string | null>(null);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const deckOverlayRef = useRef<MapboxOverlay | null>(null);
   const canvasPoolRef = useRef<[HTMLCanvasElement, HTMLCanvasElement] | null>(null);
-  const canvasTickRef = useRef<number>(0);
+  const canvasTickRef = useRef(0);
 
+  // Load all static datasets (manifest, GeoJSON, 10 packets, 1,940 USGS quakes, 210 OSM features)
   useEffect(() => {
     let cancelled = false;
-    async function loadStaticData() {
+    async function loadAll() {
       try {
         setLoading(true);
-        const [manifestRes, geoRes] = await Promise.all([
+        const [manifestRes, geoRes, quakesRes, osmRes] = await Promise.all([
           fetch(`${dataBaseUrl}/evidence_packets/index.json`),
           fetch(`${dataBaseUrl}/aoi_registry_starter.geojson`),
+          fetch(`${dataBaseUrl}/map_layers/usgs_quakes_layer.json`),
+          fetch(`${dataBaseUrl}/map_layers/osm_features_layer.json`),
         ]);
-        if (!manifestRes.ok || !geoRes.ok) {
-          throw new Error('Failed to load static observatory datasets');
-        }
+        if (!manifestRes.ok || !geoRes.ok) throw new Error('Failed to load observatory datasets');
+
         const manifestData: PacketManifest = await manifestRes.json();
         const geoData: AoiFeatureCollection = await geoRes.json();
+        const quakesData: UsgsQuakePoint[] = quakesRes.ok ? await quakesRes.json() : [];
+        const osmData: OsmFeaturePoint[] = osmRes.ok ? await osmRes.json() : [];
 
         const loadedPackets = await Promise.all(
-          manifestData.packet_files.map(async (fileName) => {
-            const res = await fetch(`${dataBaseUrl}/evidence_packets/${fileName}`);
-            if (!res.ok) throw new Error(`Failed to fetch ${fileName}`);
-            return (await res.json()) as EvidencePacket;
+          manifestData.packet_files.map(async (f) => {
+            const r = await fetch(`${dataBaseUrl}/evidence_packets/${f}`);
+            if (!r.ok) throw new Error(`Failed to fetch ${f}`);
+            return (await r.json()) as EvidencePacket;
           })
         );
 
@@ -214,7 +208,11 @@ export const App: React.FC = () => {
           setManifest(manifestData);
           setGeojson(geoData);
           setPackets(loadedPackets);
-          setSelectedAoiId(loadedPackets[4]?.aoi.id ?? loadedPackets[0]?.aoi.id ?? null);
+          setUsgsQuakes(quakesData);
+          setOsmFeatures(osmData);
+          const initial = loadedPackets[4] ?? loadedPackets[0] ?? null;
+          setSelectedAoiId(initial?.aoi.id ?? null);
+          setActiveFrameIdx(Math.max(0, (initial?.metrics.timeseries_frames?.length ?? 7) - 1));
           setLoading(false);
         }
       } catch (err) {
@@ -224,16 +222,16 @@ export const App: React.FC = () => {
         }
       }
     }
-    loadStaticData();
+    loadAll();
     return () => {
       cancelled = true;
     };
   }, [dataBaseUrl]);
 
   const packetById = useMemo(() => {
-    const map = new Map<string, EvidencePacket>();
-    for (const p of packets) map.set(p.aoi.id, p);
-    return map;
+    const m = new Map<string, EvidencePacket>();
+    for (const p of packets) m.set(p.aoi.id, p);
+    return m;
   }, [packets]);
 
   const selectedPacket = selectedAoiId ? packetById.get(selectedAoiId) ?? null : null;
@@ -242,79 +240,64 @@ export const App: React.FC = () => {
     [geojson, selectedAoiId]
   );
 
-  // Preload active AOI's real Sentinel-2 2021 baseline & 2026 latest images for instant 60fps globe scrubbing
+  const frames = selectedPacket?.metrics.timeseries_frames ?? [];
+  const totalFramesCount = useMemo(
+    () => packets.reduce((acc, p) => acc + (p.metrics.timeseries_frames?.length ?? 0), 0),
+    [packets]
+  );
+
+  // Preload 2020 baseline & 2026 latest images for instant 60fps Curtain scrubbing on 3D Globe
   useEffect(() => {
     if (!selectedPacket) {
       setLoadedPair(null);
       return;
     }
+    const fList = selectedPacket.metrics.timeseries_frames ?? [];
+    const baseRel = fList[0]?.chip ?? selectedPacket.evidence_chips.baseline_rgb;
+    const latestRel = fList[fList.length - 1]?.chip ?? selectedPacket.evidence_chips.latest_rgb;
+
     let cancelled = false;
-    const baseImg = new Image();
-    const latestImg = new Image();
-    baseImg.crossOrigin = 'anonymous';
-    latestImg.crossOrigin = 'anonymous';
-
-    let baseReady = false;
-    let latestReady = false;
-
-    const tryCommit = () => {
-      if (!cancelled && baseReady && latestReady) {
-        setLoadedPair({ aoiId: selectedPacket.aoi.id, baseline: baseImg, latest: latestImg });
+    const bImg = new Image();
+    const lImg = new Image();
+    bImg.crossOrigin = 'anonymous';
+    lImg.crossOrigin = 'anonymous';
+    let bOk = false;
+    let lOk = false;
+    const done = () => {
+      if (!cancelled && bOk && lOk) {
+        setLoadedPair({ aoiId: selectedPacket.aoi.id, baseline: bImg, latest: lImg });
       }
     };
-
-    baseImg.onload = () => {
-      baseReady = true;
-      tryCommit();
+    bImg.onload = () => {
+      bOk = true;
+      done();
     };
-    latestImg.onload = () => {
-      latestReady = true;
-      tryCommit();
+    lImg.onload = () => {
+      lOk = true;
+      done();
     };
-
-    baseImg.src = `${dataBaseUrl}/${selectedPacket.evidence_chips.baseline_rgb}`;
-    latestImg.src = `${dataBaseUrl}/${selectedPacket.evidence_chips.latest_rgb}`;
-
+    bImg.src = `${dataBaseUrl}/${baseRel}`;
+    lImg.src = `${dataBaseUrl}/${latestRel}`;
     return () => {
       cancelled = true;
     };
   }, [selectedPacket, dataBaseUrl]);
 
-  // Smooth timeline playback animation driving the 3D Globe
+  // 7-year filmstrip playback timer (steps year-by-year 2020 -> 2026 directly on the 3D Globe!)
   useEffect(() => {
-    if (!isPlaying) return;
-    setChipOverlayMode('timeline');
-    let rafId = 0;
-    let lastTs = performance.now();
-    const step = (ts: number) => {
-      const dt = (ts - lastTs) / 1000;
-      lastTs = ts;
-      setSwipePct((prev) => {
-        const next = prev + dt * 26;
-        return next > 100 ? 0 : next;
-      });
-      rafId = requestAnimationFrame(step);
-    };
-    rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
-  }, [isPlaying]);
-
-  const handleTimelineScrub = useCallback((pct: number) => {
-    setIsPlaying(false);
-    setChipOverlayMode('timeline');
-    setSwipePct(pct);
-  }, []);
-
-  const handleTimelineStyleChange = useCallback((style: TimelineStyle) => {
-    setChipOverlayMode('timeline');
-    setTimelineStyle(style);
-  }, []);
+    if (!isPlaying || !frames.length) return;
+    setLayers((prev) => (prev.s2Raster ? prev : { ...prev, s2Raster: true }));
+    setTemporalMode('filmstrip');
+    const id = window.setInterval(() => {
+      setActiveFrameIdx((prev) => (prev + 1) % frames.length);
+    }, 900);
+    return () => window.clearInterval(id);
+  }, [isPlaying, frames.length]);
 
   const visiblePackets = useMemo(
     () =>
       packets.filter((pkt) => {
         if (roleFilter !== 'all' && pkt.aoi.role !== roleFilter) return false;
-        if (categoryFilter !== 'all' && pkt.aoi.category !== categoryFilter) return false;
         if (searchQuery.trim()) {
           const q = searchQuery.trim().toLowerCase();
           const hay = `${pkt.aoi.name} ${pkt.aoi.country} ${pkt.aoi.id} ${pkt.aoi.category}`.toLowerCase();
@@ -322,7 +305,7 @@ export const App: React.FC = () => {
         }
         return true;
       }),
-    [packets, roleFilter, categoryFilter, searchQuery]
+    [packets, roleFilter, searchQuery]
   );
 
   const enrichedGeoJson = useMemo<AoiFeatureCollection | null>(() => {
@@ -352,77 +335,77 @@ export const App: React.FC = () => {
       const map = mapRef.current;
       if (!pkt || !map) return;
       const [w, s, e, n] = pkt.aoi.bbox;
+      const hasSteepRelief = (pkt.metrics.dem_stats?.relief_m ?? 0) > 250;
       map.fitBounds(
         [
           [w, s],
           [e, n],
         ],
         {
-          padding: { top: 90, bottom: 96, left: sidebarOpen ? 330 : 60, right: 410 },
+          padding: 48,
           maxZoom: 13.8,
-          pitch: 28,
-          duration: 1050,
+          pitch: hasSteepRelief ? 46 : 26,
+          bearing: hasSteepRelief ? -18 : 0,
+          duration: 1000,
         }
       );
     },
-    [packetById, sidebarOpen]
+    [packetById]
   );
 
   const handleSelectAoi = useCallback(
     (aoiId: string) => {
       setIsPlaying(false);
       setSelectedAoiId(aoiId);
+      const pkt = packetById.get(aoiId);
+      const count = pkt?.metrics.timeseries_frames?.length ?? 7;
+      setActiveFrameIdx(Math.max(0, count - 1));
       flyToAoi(aoiId);
     },
-    [flyToAoi]
+    [packetById, flyToAoi]
   );
 
-  const handleStepAoi = useCallback(
-    (delta: number) => {
-      if (!visiblePackets.length) return;
-      const idx = visiblePackets.findIndex((p) => p.aoi.id === selectedAoiId);
-      const nextIdx = idx < 0 ? 0 : (idx + delta + visiblePackets.length) % visiblePackets.length;
-      handleSelectAoi(visiblePackets[nextIdx].aoi.id);
+  const handleInspectOnGlobe = useCallback(
+    (aoiId: string) => {
+      setActiveView('geospatial');
+      setDossierOpen(true);
+      setSelectedAoiId(aoiId);
+      const pkt = packetById.get(aoiId);
+      setActiveFrameIdx(Math.max(0, (pkt?.metrics.timeseries_frames?.length ?? 7) - 1));
+      window.setTimeout(() => flyToAoi(aoiId), 60);
     },
-    [visiblePackets, selectedAoiId, handleSelectAoi]
+    [packetById, flyToAoi]
   );
 
   const handleResetWorldView = useCallback(() => {
     setIsPlaying(false);
-    mapRef.current?.flyTo({ center: [-38, 28], zoom: 1.85, pitch: 0, bearing: 0, duration: 950 });
+    mapRef.current?.flyTo({ center: [-42, 27], zoom: 1.7, pitch: 0, bearing: 0, duration: 900 });
   }, []);
 
-  // Keyboard shortcuts (ArrowLeft / ArrowRight to step facilities, Space to toggle timeline playback)
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'SELECT') return;
-      if (e.key === 'ArrowRight') handleStepAoi(1);
-      else if (e.key === 'ArrowLeft') handleStepAoi(-1);
-      else if (e.key === 'Escape') setSelectedAoiId(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleStepAoi]);
+  const handleToggleLayer = useCallback((key: keyof LayerVisibility) => {
+    setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
 
-  // Initialize Full-Bleed MapLibre GL v5 3D Satellite Globe
+  // Initialize MapLibre GL v5 3D Terrain Satellite Globe
   useEffect(() => {
+    if (activeView !== 'geospatial') return;
     if (!mapContainerRef.current || mapRef.current) return;
 
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
-      style: buildMapStyle('satellite', 'globe'),
-      center: [-97.6186, 30.2208],
+      style: buildMapStyle(basemapMode, projectionMode, layers.terrain3d),
+      center: selectedPacket
+        ? [selectedPacket.aoi.center_lon, selectedPacket.aoi.center_lat]
+        : [-97.6186, 30.2208],
       zoom: 12.6,
-      pitch: 30,
+      pitch: 28,
       attributionControl: false,
     });
 
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
 
-    const overlay = new MapboxOverlay({
-      interleaved: false,
-      layers: [],
-    });
+    const overlay = new MapboxOverlay({ interleaved: false, layers: [] });
     map.addControl(overlay as unknown as maplibregl.IControl);
 
     mapRef.current = map;
@@ -433,28 +416,34 @@ export const App: React.FC = () => {
       mapRef.current = null;
       deckOverlayRef.current = null;
     };
-  }, []);
+  }, [activeView]);
 
+  // Trigger map resize cleanly when docked left/right panels toggle
+  useEffect(() => {
+    const id = window.setTimeout(() => mapRef.current?.resize(), 50);
+    return () => window.clearTimeout(id);
+  }, [sidebarOpen, dossierOpen, activeView]);
+
+  // Update map style on basemap / projection / 3D terrain toggle
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    map.setStyle(buildMapStyle(basemapMode, projectionMode));
-  }, [basemapMode, projectionMode]);
+    map.setStyle(buildMapStyle(basemapMode, projectionMode, layers.terrain3d));
+  }, [basemapMode, projectionMode, layers.terrain3d]);
 
-  // Render Live Temporal Sentinel-2 Globe Layer + Split Meridian + AOI Polygons + Global Pins
+  // Update Deck.gl Spatial Layers on the 3D Globe
   useEffect(() => {
     const overlay = deckOverlayRef.current;
     if (!overlay || !enrichedGeoJson) return;
 
-    const layers: Array<GeoJsonLayer | BitmapLayer | PathLayer | ScatterplotLayer> = [];
+    const deckLayers: Array<BitmapLayer | GeoJsonLayer | PathLayer | ScatterplotLayer> = [];
 
-    if (selectedPacket && chipOverlayMode !== 'off') {
-      if (
-        chipOverlayMode === 'timeline' &&
-        loadedPair &&
-        loadedPair.aoiId === selectedPacket.aoi.id
-      ) {
-        // Pre-allocate 2-canvas ping-pong pool so Deck.gl uploads fresh frame at 60fps with zero GC churn
+    // 1. Real Multi-Year Sentinel-2 Raster Layer (Filmstrip Year, Live 2020|2026 Curtain, or Diff)
+    if (layers.s2Raster && selectedPacket) {
+      const fList = selectedPacket.metrics.timeseries_frames ?? [];
+      const activeF = fList[Math.min(activeFrameIdx, Math.max(0, fList.length - 1))];
+
+      if (temporalMode === 'curtain' && loadedPair && loadedPair.aoiId === selectedPacket.aoi.id) {
         if (!canvasPoolRef.current) {
           const c0 = document.createElement('canvas');
           const c1 = document.createElement('canvas');
@@ -462,47 +451,33 @@ export const App: React.FC = () => {
           c0.height = c1.height = 384;
           canvasPoolRef.current = [c0, c1];
         }
-        const idx = canvasTickRef.current++ % 2;
-        const canvas = canvasPoolRef.current[idx];
+        const canvas = canvasPoolRef.current[canvasTickRef.current++ % 2];
         const ctx = canvas.getContext('2d');
         if (ctx) {
-          const size = 384;
-          ctx.clearRect(0, 0, size, size);
-          if (timelineStyle === 'curtain') {
-            ctx.globalAlpha = 1;
-            ctx.drawImage(loadedPair.latest, 0, 0, size, size);
-            const splitPx = Math.round((swipePct / 100) * size);
-            if (splitPx > 0) {
-              ctx.save();
-              ctx.beginPath();
-              ctx.rect(0, 0, splitPx, size);
-              ctx.clip();
-              ctx.drawImage(loadedPair.baseline, 0, 0, size, size);
-              ctx.restore();
-            }
-          } else {
-            ctx.globalAlpha = 1;
-            ctx.drawImage(loadedPair.baseline, 0, 0, size, size);
-            ctx.globalAlpha = Math.max(0, Math.min(1, swipePct / 100));
-            ctx.drawImage(loadedPair.latest, 0, 0, size, size);
-            ctx.globalAlpha = 1;
+          ctx.clearRect(0, 0, 384, 384);
+          ctx.drawImage(loadedPair.latest, 0, 0, 384, 384);
+          const splitPx = Math.round((swipePct / 100) * 384);
+          if (splitPx > 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, splitPx, 384);
+            ctx.clip();
+            ctx.drawImage(loadedPair.baseline, 0, 0, 384, 384);
+            ctx.restore();
           }
-
-          layers.push(
+          deckLayers.push(
             new BitmapLayer({
-              id: 'globe-temporal-s2-layer',
+              id: 'globe-s2-curtain',
               bounds: selectedPacket.aoi.bbox,
               image: canvas,
               opacity: 0.96,
               pickable: false,
             })
           );
-
-          // Render crisp georeferenced meridian divider directly across the 3D Globe in Curtain mode
-          if (timelineStyle === 'curtain' && swipePct > 0.5 && swipePct < 99.5) {
+          if (swipePct > 0.5 && swipePct < 99.5) {
             const [west, south, east, north] = selectedPacket.aoi.bbox;
             const splitLon = west + (east - west) * (swipePct / 100);
-            layers.push(
+            deckLayers.push(
               new PathLayer<{ path: [number, number][] }>({
                 id: 'globe-curtain-meridian',
                 data: [{ path: [[splitLon, south], [splitLon, north]] }],
@@ -515,70 +490,147 @@ export const App: React.FC = () => {
             );
           }
         }
-      } else if (chipOverlayMode !== 'timeline') {
-        const chipRel = selectedPacket.evidence_chips[chipOverlayMode];
-        layers.push(
+      } else {
+        const imgPath =
+          temporalMode === 'diff'
+            ? selectedPacket.evidence_chips.sar_diff
+            : activeF?.chip ?? selectedPacket.evidence_chips.latest_rgb;
+        deckLayers.push(
           new BitmapLayer({
-            id: `chip-${selectedPacket.aoi.id}-${chipOverlayMode}`,
+            id: `globe-s2-frame-${selectedPacket.aoi.id}-${temporalMode}-${activeF?.year ?? 'latest'}`,
             bounds: selectedPacket.aoi.bbox,
-            image: `${dataBaseUrl}/${chipRel}`,
-            opacity: 0.92,
+            image: `${dataBaseUrl}/${imgPath}`,
+            opacity: 0.95,
             pickable: false,
           })
         );
       }
     }
 
-    // Crisp AOI boundary polygons
-    layers.push(
-      new GeoJsonLayer({
-        id: 'aoi-polygons-layer',
-        data: enrichedGeoJson,
-        pickable: true,
-        stroked: true,
-        filled: true,
-        lineWidthUnits: 'pixels',
-        lineWidthMinPixels: 1.8,
-        getLineWidth: (f) => (f.properties?.id === selectedAoiId ? 2.6 : 1.8),
-        getFillColor: (f) => {
-          const status = f.properties?.status as keyof typeof STATUS_COLORS | undefined;
-          const base = STATUS_COLORS[status ?? 'NO_ALERT'].rgba;
-          return [base[0], base[1], base[2], chipOverlayMode === 'off' ? 18 : 0];
-        },
-        getLineColor: (f) => {
-          const status = f.properties?.status as keyof typeof STATUS_COLORS | undefined;
-          const base = STATUS_COLORS[status ?? 'NO_ALERT'].rgba;
-          return [base[0], base[1], base[2], 245];
-        },
-        onClick: (info) => {
-          const id = info.object?.properties?.id;
-          if (id) handleSelectAoi(id);
-        },
-        updateTriggers: {
-          getLineWidth: [selectedAoiId],
-          getFillColor: [chipOverlayMode, packets],
-          getLineColor: [packets],
-        },
-      })
-    );
+    // 2. AOI Boundaries
+    if (layers.aoiPolygons) {
+      deckLayers.push(
+        new GeoJsonLayer({
+          id: 'aoi-polygons-layer',
+          data: enrichedGeoJson,
+          pickable: true,
+          stroked: true,
+          filled: true,
+          lineWidthUnits: 'pixels',
+          lineWidthMinPixels: 1.6,
+          getLineWidth: (f) => (f.properties?.id === selectedAoiId ? 2.5 : 1.6),
+          getFillColor: (f) => {
+            const st = f.properties?.status as keyof typeof STATUS_COLORS | undefined;
+            const c = STATUS_COLORS[st ?? 'NO_ALERT'].rgba;
+            return [c[0], c[1], c[2], layers.s2Raster ? 0 : 18];
+          },
+          getLineColor: (f) => {
+            const st = f.properties?.status as keyof typeof STATUS_COLORS | undefined;
+            const c = STATUS_COLORS[st ?? 'NO_ALERT'].rgba;
+            return [c[0], c[1], c[2], 245];
+          },
+          onClick: (info) => {
+            const id = info.object?.properties?.id;
+            if (id) handleSelectAoi(id);
+          },
+          updateTriggers: {
+            getLineWidth: [selectedAoiId],
+            getFillColor: [layers.s2Raster, packets],
+          },
+        })
+      );
+    }
 
-    // Clean institutional geospatial markers visible at global 3D Earth scale
-    layers.push(
+    // 3. Real 1,940 USGS 12-Month Seismic Events Layer
+    if (layers.usgsSeismic && usgsQuakes.length > 0) {
+      deckLayers.push(
+        new ScatterplotLayer<UsgsQuakePoint>({
+          id: 'usgs-seismic-layer',
+          data: usgsQuakes,
+          pickable: true,
+          radiusUnits: 'pixels',
+          getPosition: (d) => [d.lon, d.lat],
+          getRadius: (d) => Math.max(2.5, Math.min(11, 2 + d.mag * 1.9)),
+          stroked: true,
+          lineWidthUnits: 'pixels',
+          getLineWidth: 1,
+          getFillColor: (d) =>
+            d.mag >= 3.0 ? [244, 63, 94, 155] : [251, 146, 60, 125],
+          getLineColor: [255, 255, 255, 110],
+          onHover: (info) => {
+            if (info.object) {
+              const q = info.object;
+              setHoverCallout(
+                `USGS M${q.mag.toFixed(1)} · ${q.place} · Depth ${q.depth_km} km · ${q.date}`
+              );
+            } else {
+              setHoverCallout(null);
+            }
+          },
+        })
+      );
+    }
+
+    // 4. Real 210 OSM Overpass v2 Infrastructure Vectors Layer
+    if (layers.osmVectors && osmFeatures.length > 0) {
+      const osmColor = (kind: OsmFeaturePoint['kind']): [number, number, number, number] => {
+        if (kind === 'extraction') return [244, 63, 94, 220];
+        if (kind === 'aviation' || kind === 'defense') return [96, 165, 250, 220];
+        if (kind === 'maritime') return [56, 189, 248, 220];
+        return [52, 211, 153, 210];
+      };
+      deckLayers.push(
+        new ScatterplotLayer<OsmFeaturePoint>({
+          id: 'osm-vectors-layer',
+          data: osmFeatures,
+          pickable: true,
+          radiusUnits: 'pixels',
+          getPosition: (d) => [d.lon, d.lat],
+          getRadius: 4.2,
+          stroked: true,
+          lineWidthUnits: 'pixels',
+          getLineWidth: 1.2,
+          getFillColor: (d) => osmColor(d.kind),
+          getLineColor: [10, 14, 20, 230],
+          onHover: (info) => {
+            if (info.object) {
+              const o = info.object;
+              setHoverCallout(`OSM · ${o.name} (${o.tag})`);
+            } else {
+              setHoverCallout(null);
+            }
+          },
+        })
+      );
+    }
+
+    // 5. Global Facility Pins (always clickable at global 3D Earth zoom)
+    deckLayers.push(
       new ScatterplotLayer<EvidencePacket>({
         id: 'aoi-global-pins',
         data: visiblePackets,
         pickable: true,
         radiusUnits: 'pixels',
         getPosition: (d) => [d.aoi.center_lon, d.aoi.center_lat],
-        getRadius: (d) => (d.aoi.id === selectedAoiId ? 6 : 5.5),
+        getRadius: (d) => (d.aoi.id === selectedAoiId ? 6.5 : 5.5),
         stroked: true,
         lineWidthUnits: 'pixels',
         getLineWidth: (d) => (d.aoi.id === selectedAoiId ? 2 : 1.5),
         getFillColor: (d) => STATUS_COLORS[d.status].rgba,
         getLineColor: (d) =>
-          d.aoi.id === selectedAoiId ? [255, 255, 255, 255] : [13, 17, 23, 220],
+          d.aoi.id === selectedAoiId ? [255, 255, 255, 255] : [10, 14, 20, 230],
         onClick: (info) => {
           if (info.object) handleSelectAoi(info.object.aoi.id);
+        },
+        onHover: (info) => {
+          const p = info.object as EvidencePacket | undefined;
+          if (p) {
+            setHoverCallout(
+              `${p.aoi.name} · ${STATUS_COLORS[p.status].label} · ${Math.round(p.confidence * 100)}% conf`
+            );
+          } else {
+            setHoverCallout(null);
+          }
         },
         updateTriggers: {
           getRadius: [selectedAoiId],
@@ -588,141 +640,214 @@ export const App: React.FC = () => {
       })
     );
 
-    overlay.setProps({ layers });
+    overlay.setProps({ layers: deckLayers });
   }, [
     enrichedGeoJson,
     visiblePackets,
     selectedPacket,
     selectedAoiId,
-    chipOverlayMode,
-    loadedPair,
+    layers,
+    temporalMode,
+    activeFrameIdx,
     swipePct,
-    timelineStyle,
+    loadedPair,
+    usgsQuakes,
+    osmFeatures,
     dataBaseUrl,
     handleSelectAoi,
     packets,
   ]);
 
-  const baseDateLabel =
-    selectedPacket?.metrics.chip_baseline_date ?? selectedPacket?.window.baseline_start.slice(0, 4) ?? '2021';
-  const latestDateLabel =
-    selectedPacket?.metrics.chip_latest_date ?? selectedPacket?.window.observation_date ?? '2026';
+  const activeFrame = frames[Math.min(activeFrameIdx, Math.max(0, frames.length - 1))] ?? null;
 
   return (
-    <div className="workstation">
-      {/* Full-Bleed 3D Satellite Globe Canvas */}
-      <div ref={mapContainerRef} className="globe-canvas" id="observatory-map" />
-
-      {/* Floating Top Command Bar */}
+    <div className="foundry-shell">
       <FeedHealthBar
         manifest={manifest}
-        basemapMode={basemapMode}
-        onToggleBasemap={setBasemapMode}
-        projectionMode={projectionMode}
-        onToggleProjection={setProjectionMode}
-        chipOverlayMode={chipOverlayMode}
-        onChangeChipOverlay={setChipOverlayMode}
+        activeView={activeView}
+        onChangeView={setActiveView}
         sidebarOpen={sidebarOpen}
         onToggleSidebar={() => setSidebarOpen((v) => !v)}
+        dossierOpen={dossierOpen}
+        onToggleDossier={() => setDossierOpen((v) => !v)}
+        quakeCount={usgsQuakes.length}
+        osmCount={osmFeatures.length}
+        frameCount={totalFramesCount}
       />
 
-      {/* Floating Left Entity Rail */}
-      {sidebarOpen && (
-        <AoiSidebar
+      {activeView === 'geospatial' && (
+        <div className="geospatial-grid">
+          {sidebarOpen && (
+            <AoiSidebar
+              packets={packets}
+              selectedAoiId={selectedAoiId}
+              roleFilter={roleFilter}
+              searchQuery={searchQuery}
+              layers={layers}
+              basemapMode={basemapMode}
+              projectionMode={projectionMode}
+              quakeCount={usgsQuakes.length}
+              osmCount={osmFeatures.length}
+              onSelectAoi={handleSelectAoi}
+              onChangeRole={setRoleFilter}
+              onChangeSearch={setSearchQuery}
+              onToggleLayer={handleToggleLayer}
+              onToggleBasemap={setBasemapMode}
+              onToggleProjection={setProjectionMode}
+              onResetWorldView={handleResetWorldView}
+            />
+          )}
+
+          {/* Center Globe Viewport + Docked 7-Year Sentinel-2 Filmstrip */}
+          <div className="viewport-column">
+            <div className="map-stage">
+              <div ref={mapContainerRef} className="map-canvas" id="observatory-map" />
+
+              {hoverCallout && <div className="hover-inspector mono">{hoverCallout}</div>}
+              {loading && <div className="stage-banner">Loading multi-year satellite corpus…</div>}
+              {loadError && <div className="stage-banner error">{loadError}</div>}
+            </div>
+
+            {/* Docked Bottom 7-Year Sentinel-2 Filmstrip & Curtain Bar */}
+            <div className="filmstrip-bar" aria-label="7-year Sentinel-2 globe timeline">
+              <div className="filmstrip-controls">
+                <button
+                  id="btn-filmstrip-play"
+                  type="button"
+                  className={isPlaying ? 'play-btn active' : 'play-btn'}
+                  title={isPlaying ? 'Pause 7-year playback' : 'Play 2020–2026 Sentinel-2 sequence on globe'}
+                  onClick={() => setIsPlaying((p) => !p)}
+                >
+                  {isPlaying ? '❚❚' : '▶'}
+                </button>
+                <div className="seg-group compact">
+                  <button
+                    id="film-mode-years"
+                    type="button"
+                    className={temporalMode === 'filmstrip' ? 'seg-item active' : 'seg-item'}
+                    onClick={() => {
+                      setTemporalMode('filmstrip');
+                      setLayers((l) => ({ ...l, s2Raster: true }));
+                    }}
+                  >
+                    Years
+                  </button>
+                  <button
+                    id="film-mode-curtain"
+                    type="button"
+                    className={temporalMode === 'curtain' ? 'seg-item active' : 'seg-item'}
+                    onClick={() => {
+                      setIsPlaying(false);
+                      setTemporalMode('curtain');
+                      setLayers((l) => ({ ...l, s2Raster: true }));
+                    }}
+                  >
+                    Split
+                  </button>
+                </div>
+              </div>
+
+              {temporalMode === 'curtain' ? (
+                <div className="curtain-bar-wrap mono">
+                  <span>{frames[0]?.date ?? '2020'}</span>
+                  <input
+                    id="globe-timeline-slider"
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={swipePct}
+                    onChange={(e) => {
+                      setLayers((l) => ({ ...l, s2Raster: true }));
+                      setSwipePct(Number(e.target.value));
+                    }}
+                  />
+                  <span>{frames[frames.length - 1]?.date ?? '2026'}</span>
+                </div>
+              ) : (
+                <div className="filmstrip-frames" role="listbox" aria-label="Annual Sentinel-2 captures">
+                  {frames.map((frame, idx) => {
+                    const isActive = idx === activeFrameIdx && layers.s2Raster;
+                    return (
+                      <button
+                        key={frame.date}
+                        id={`film-frame-${frame.year}`}
+                        type="button"
+                        role="option"
+                        aria-selected={isActive}
+                        title={`${frame.date} · Cloud ${frame.cloud_cover.toFixed(1)}% · NDBI ${frame.ndbi.toFixed(3)} · NDVI ${frame.ndvi.toFixed(3)}`}
+                        className={isActive ? 'frame-tile active' : 'frame-tile'}
+                        onClick={() => {
+                          setIsPlaying(false);
+                          setTemporalMode('filmstrip');
+                          setLayers((l) => ({ ...l, s2Raster: true }));
+                          setActiveFrameIdx(idx);
+                        }}
+                      >
+                        <img src={`${dataBaseUrl}/${frame.chip}`} alt={`${frame.year}`} />
+                        <div className="frame-meta mono">
+                          <strong>{frame.year}</strong>
+                          <span className="frame-md">{frame.date.slice(5)}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {activeFrame && temporalMode === 'filmstrip' && (
+                <div className="filmstrip-readout mono">
+                  <div>NDBI {activeFrame.ndbi.toFixed(3)}</div>
+                  <div>NDVI {activeFrame.ndvi.toFixed(3)}</div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {dossierOpen && (
+            <EvidenceDrawer
+              packet={selectedPacket}
+              feature={selectedFeature}
+              dataBaseUrl={dataBaseUrl}
+              activeFrameIdx={activeFrameIdx}
+              temporalMode={temporalMode}
+              swipePct={swipePct}
+              onSelectFrameIdx={(idx) => {
+                setIsPlaying(false);
+                setTemporalMode('filmstrip');
+                setLayers((l) => ({ ...l, s2Raster: true }));
+                setActiveFrameIdx(idx);
+              }}
+              onChangeTemporalMode={(m) => {
+                setIsPlaying(false);
+                setTemporalMode(m);
+                setLayers((l) => ({ ...l, s2Raster: true }));
+              }}
+              onChangeSwipePct={(pct) => {
+                setIsPlaying(false);
+                setTemporalMode('curtain');
+                setLayers((l) => ({ ...l, s2Raster: true }));
+                setSwipePct(pct);
+              }}
+            />
+          )}
+        </div>
+      )}
+
+      {activeView === 'matrix' && (
+        <PortfolioMatrix
           packets={packets}
           selectedAoiId={selectedAoiId}
-          roleFilter={roleFilter}
-          categoryFilter={categoryFilter}
-          searchQuery={searchQuery}
-          onSelectAoi={handleSelectAoi}
-          onChangeRole={setRoleFilter}
-          onChangeCategory={setCategoryFilter}
-          onChangeSearch={setSearchQuery}
-          onResetWorldView={handleResetWorldView}
+          onInspectOnGlobe={handleInspectOnGlobe}
         />
       )}
 
-      {/* Floating Right Tabbed Evidence Inspector */}
-      <EvidenceDrawer
-        packet={selectedPacket}
-        feature={selectedFeature}
-        dataBaseUrl={dataBaseUrl}
-        swipePct={Math.round(swipePct)}
-        timelineStyle={timelineStyle}
-        onChangeSwipePct={handleTimelineScrub}
-        onChangeTimelineStyle={handleTimelineStyleChange}
-        onClose={() => setSelectedAoiId(null)}
-      />
-
-      {/* Bottom-Center Floating 3D Globe Temporal Timeline Dock */}
-      <div className="camera-dock mono" aria-label="3D Globe temporal timeline and navigation">
-        <button
-          id="btn-timeline-play"
-          type="button"
-          className={isPlaying ? 'dock-btn play active' : 'dock-btn play'}
-          title={isPlaying ? 'Pause globe timeline' : 'Play 2021 to 2026 globe transition'}
-          onClick={() => setIsPlaying((p) => !p)}
-        >
-          {isPlaying ? '❚❚' : '▶'}
-        </button>
-
-        <button
-          id="btn-timeline-style"
-          type="button"
-          className="dock-mode-pill"
-          title="Switch between spatial curtain swipe and temporal dissolve on the 3D globe"
-          onClick={() =>
-            handleTimelineStyleChange(timelineStyle === 'curtain' ? 'dissolve' : 'curtain')
-          }
-        >
-          {timelineStyle === 'curtain' ? 'Curtain' : 'Dissolve'}
-        </button>
-
-        <span className="dock-date">{baseDateLabel}</span>
-        <input
-          id="globe-timeline-slider"
-          aria-label="3D Globe temporal slider"
-          className="dock-slider"
-          type="range"
-          min={0}
-          max={100}
-          value={Math.round(swipePct)}
-          onChange={(e) => handleTimelineScrub(Number(e.target.value))}
+      {activeView === 'analytics' && (
+        <SignalAnalytics
+          packets={packets}
+          manifest={manifest}
+          onInspectOnGlobe={handleInspectOnGlobe}
         />
-        <span className="dock-date">{latestDateLabel}</span>
-
-        <span className="pill-div" />
-
-        <button
-          id="btn-prev-aoi"
-          type="button"
-          className="dock-btn"
-          title="Previous facility (Left Arrow)"
-          onClick={() => handleStepAoi(-1)}
-        >
-          ←
-        </button>
-        <button
-          id="btn-next-aoi"
-          type="button"
-          className="dock-btn"
-          title="Next facility (Right Arrow)"
-          onClick={() => handleStepAoi(1)}
-        >
-          →
-        </button>
-        <button
-          id="btn-dock-globe"
-          type="button"
-          className="dock-btn text"
-          onClick={handleResetWorldView}
-        >
-          Orbit
-        </button>
-      </div>
-
-      {loading && <div className="toast-status">Synchronizing observatory datasets…</div>}
-      {loadError && <div className="toast-status error">{loadError}</div>}
+      )}
     </div>
   );
 };

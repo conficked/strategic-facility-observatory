@@ -1,32 +1,30 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { PacketManifest } from '../types';
-
-export type BasemapMode = 'satellite' | 'osm' | 'offline';
-export type ProjectionMode = 'globe' | 'mercator';
-export type ChipOverlayMode = 'timeline' | 'off' | 'latest_rgb' | 'baseline_rgb' | 'sar_diff';
+import type { PacketManifest, WorkspaceView } from '../types';
 
 interface FeedHealthBarProps {
   manifest: PacketManifest | null;
-  basemapMode: BasemapMode;
-  onToggleBasemap: (mode: BasemapMode) => void;
-  projectionMode: ProjectionMode;
-  onToggleProjection: (mode: ProjectionMode) => void;
-  chipOverlayMode: ChipOverlayMode;
-  onChangeChipOverlay: (mode: ChipOverlayMode) => void;
+  activeView: WorkspaceView;
+  onChangeView: (view: WorkspaceView) => void;
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
+  dossierOpen: boolean;
+  onToggleDossier: () => void;
+  quakeCount: number;
+  osmCount: number;
+  frameCount: number;
 }
 
 export const FeedHealthBar: React.FC<FeedHealthBarProps> = ({
   manifest,
-  basemapMode,
-  onToggleBasemap,
-  projectionMode,
-  onToggleProjection,
-  chipOverlayMode,
-  onChangeChipOverlay,
+  activeView,
+  onChangeView,
   sidebarOpen,
   onToggleSidebar,
+  dossierOpen,
+  onToggleDossier,
+  quakeCount,
+  osmCount,
+  frameCount,
 }) => {
   const [feedsOpen, setFeedsOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement | null>(null);
@@ -46,56 +44,83 @@ export const FeedHealthBar: React.FC<FeedHealthBarProps> = ({
   const totalFeeds = manifest?.feeds.length ?? 9;
 
   return (
-    <header className="command-bar" role="banner">
-      <div className="command-left">
-        <button
-          id="btn-toggle-sidebar"
-          type="button"
-          className="ghost-icon-btn"
-          title={sidebarOpen ? 'Hide facility directory' : 'Show facility directory'}
-          aria-label="Toggle facility directory"
-          onClick={onToggleSidebar}
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
-            <line x1="5.5" y1="2.5" x2="5.5" y2="13.5" />
-          </svg>
-        </button>
+    <header className="app-topbar" role="banner">
+      <div className="topbar-left">
+        {activeView === 'geospatial' && (
+          <button
+            id="btn-toggle-sidebar"
+            type="button"
+            className={sidebarOpen ? 'tb-icon-btn active' : 'tb-icon-btn'}
+            title="Toggle left explorer"
+            onClick={onToggleSidebar}
+          >
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+              <line x1="5.5" y1="2.5" x2="5.5" y2="13.5" />
+            </svg>
+          </button>
+        )}
 
-        <div className="brand-lockup">
-          <svg className="brand-emblem" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+        <div className="brand-crumb">
+          <svg className="brand-mark-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <circle cx="12" cy="12" r="9" />
             <ellipse cx="12" cy="12" rx="4.2" ry="9" />
             <line x1="3" y1="12" x2="21" y2="12" />
           </svg>
-          <h1 className="brand-wordmark">Strategic Facility Observatory</h1>
+          <span className="crumb-org">Observatory</span>
+          <span className="crumb-slash">/</span>
+          <h1 className="crumb-title">Strategic Facilities</h1>
+        </div>
+      </div>
+
+      {/* Primary Multi-View Workspace Switcher */}
+      <nav className="workspace-nav" aria-label="Workspace views">
+        {(
+          [
+            ['geospatial', 'Geospatial'],
+            ['matrix', 'Object Matrix'],
+            ['analytics', 'Signal Analytics'],
+          ] as const
+        ).map(([view, label]) => (
+          <button
+            key={view}
+            id={`nav-view-${view}`}
+            type="button"
+            className={activeView === view ? 'nav-tab active' : 'nav-tab'}
+            onClick={() => onChangeView(view)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      <div className="topbar-right">
+        <div className="corpus-readout mono" title="Live ingested geospatial corpus">
+          <span>{frameCount} S2 frames</span>
+          <span className="dot-sep">·</span>
+          <span>{quakeCount.toLocaleString()} seismic</span>
+          <span className="dot-sep">·</span>
+          <span>{osmCount} OSM</span>
         </div>
 
-        <span className="cmd-sep" aria-hidden="true" />
-
-        {/* Data Sources & Pipeline Health Popover */}
         <div className="feeds-popover-anchor" ref={popoverRef}>
           <button
             id="btn-feeds-popover"
             type="button"
-            className={feedsOpen ? 'feeds-trigger active' : 'feeds-trigger'}
+            className={feedsOpen ? 'feeds-btn active' : 'feeds-btn'}
             onClick={() => setFeedsOpen((v) => !v)}
           >
-            <span className="status-dot nominal" aria-hidden="true" />
-            <span>
-              {activeCount}/{totalFeeds} Data Sources
-            </span>
-            {manifest && <span className="mono muted">· {manifest.observation_date}</span>}
-            <span className="caret" aria-hidden="true">▾</span>
+            <span className="status-dot nominal" />
+            <span>{activeCount}/{totalFeeds} Feeds</span>
           </button>
 
           {feedsOpen && manifest && (
-            <div className="feeds-popover" role="dialog" aria-label="Ingested data feeds status">
+            <div className="feeds-popover" role="dialog" aria-label="Pipeline data sources">
               <div className="popover-head">
                 <div>
-                  <div className="popover-title">Open-Data Ingestion Pipeline</div>
+                  <div className="popover-title">Open-Data Ingestion Corpus</div>
                   <div className="popover-sub mono">
-                    Updated {manifest.generated_at_utc.replace('T', ' ').replace('Z', ' UTC')}
+                    Obs {manifest.observation_date} · {manifest.generated_at_utc.replace('T', ' ').replace('Z', ' UTC')}
                   </div>
                 </div>
                 {sb && (
@@ -108,10 +133,7 @@ export const FeedHealthBar: React.FC<FeedHealthBarProps> = ({
                 {manifest.feeds.map((feed) => (
                   <div key={feed.id} className="popover-feed-row">
                     <div className="popover-feed-main">
-                      <span
-                        className={`status-dot ${feed.status === 'ok' ? 'nominal' : 'optional'}`}
-                        aria-hidden="true"
-                      />
+                      <span className={`status-dot ${feed.status === 'ok' ? 'nominal' : 'optional'}`} />
                       <span className="popover-feed-name">{feed.label}</span>
                       <span className="popover-feed-layer">{feed.layer}</span>
                     </div>
@@ -122,84 +144,21 @@ export const FeedHealthBar: React.FC<FeedHealthBarProps> = ({
             </div>
           )}
         </div>
-      </div>
 
-      <div className="command-right">
-        {sb && (
-          <div className="benchmark-pill mono" title="Validation scoreboard across 6 monitored and 4 calibration-negative sites">
-            <span className="muted">Verified</span>
-            <strong>{sb.true_positives}/6</strong>
-            <span className="pill-div" />
-            <span className="muted">FP</span>
-            <strong>{sb.false_positives}/4</strong>
-          </div>
+        {activeView === 'geospatial' && (
+          <button
+            id="btn-toggle-dossier"
+            type="button"
+            className={dossierOpen ? 'tb-icon-btn active' : 'tb-icon-btn'}
+            title="Toggle right analytical dossier"
+            onClick={onToggleDossier}
+          >
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+              <line x1="10.5" y1="2.5" x2="10.5" y2="13.5" />
+            </svg>
+          </button>
         )}
-
-        <div className="seg-group" role="group" aria-label="Sentinel-2 globe overlay">
-          {(
-            [
-              ['timeline', 'Timeline'],
-              ['off', 'Clean Sat'],
-              ['sar_diff', 'Diff'],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              id={`overlay-mode-${value}`}
-              type="button"
-              className={chipOverlayMode === value ? 'seg-item active' : 'seg-item'}
-              onClick={() => onChangeChipOverlay(value)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="seg-group" role="group" aria-label="Projection">
-          <button
-            id="proj-globe"
-            type="button"
-            className={projectionMode === 'globe' ? 'seg-item active' : 'seg-item'}
-            onClick={() => onToggleProjection('globe')}
-          >
-            3D Globe
-          </button>
-          <button
-            id="proj-mercator"
-            type="button"
-            className={projectionMode === 'mercator' ? 'seg-item active' : 'seg-item'}
-            onClick={() => onToggleProjection('mercator')}
-          >
-            2D
-          </button>
-        </div>
-
-        <div className="seg-group" role="group" aria-label="Basemap">
-          <button
-            id="basemap-satellite"
-            type="button"
-            className={basemapMode === 'satellite' ? 'seg-item active' : 'seg-item'}
-            onClick={() => onToggleBasemap('satellite')}
-          >
-            Satellite
-          </button>
-          <button
-            id="basemap-osm"
-            type="button"
-            className={basemapMode === 'osm' ? 'seg-item active' : 'seg-item'}
-            onClick={() => onToggleBasemap('osm')}
-          >
-            Map
-          </button>
-          <button
-            id="basemap-offline"
-            type="button"
-            className={basemapMode === 'offline' ? 'seg-item active' : 'seg-item'}
-            onClick={() => onToggleBasemap('offline')}
-          >
-            Offline
-          </button>
-        </div>
       </div>
     </header>
   );

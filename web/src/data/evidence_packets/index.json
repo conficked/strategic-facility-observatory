@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-24T16:55:02Z",
+  "generated_at_utc": "2026-12-24T17:27:54Z",
   "observation_date": "2026-12-24",
   "pipeline_version": "0.1.0",
   "data_source_mode": "hybrid_live_reference_feeds",
@@ -15,6 +15,7 @@
       "diego_garcia_s1",
       "osm",
       "real_chips",
+      "real_timeseries",
       "stac",
       "usgs"
     ]

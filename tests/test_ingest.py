@@ -65,11 +65,16 @@ def test_ingest_live_reference_feeds_populates_real_stac_osm_usgs(tmp_path: Path
     assert bingham["gates"]["dem_slope_quarry_ok"] is False
     assert bingham["metrics"]["osm_quarry_detected"] is True
     assert bingham["metrics"]["usgs_quakes_12m"] == 116
+    assert bingham["metrics"]["dem_stats"]["steep_fraction_gt20"] > 0.7
+    assert bingham["metrics"]["dem_stats"]["relief_m"] > 1000
     assert any(item.startswith("S1") or item.startswith("S2") for item in bingham["provenance"]["stac_items"])
 
-    # Giga Texas carries real S1 ascending orbit 107 and real S2 COG link
+    # Giga Texas carries real S1 ascending orbit 107, real 7-year S2 stack, and real S2 COG link
     giga = json.loads((out_packets / "aoi_05_giga_texas.json").read_text(encoding="utf-8"))
     validate_evidence_packet(giga)
     assert giga["metrics"]["orbit_direction"] == "ASCENDING"
     assert giga["metrics"]["relative_orbit"] == 107
     assert giga["metrics"]["latest_s2_visual_cog"].startswith("https://sentinel-cogs.s3")
+    assert len(giga["metrics"]["timeseries_frames"]) == 7
+    assert giga["metrics"]["real_ndbi_delta"] > 0.1
+

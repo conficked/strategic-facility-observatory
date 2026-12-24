@@ -3,19 +3,35 @@ import {
   CATEGORY_LABELS,
   STATUS_COLORS,
   type AoiRole,
+  type BasemapMode,
   type EvidencePacket,
+  type ProjectionMode,
 } from '../types';
+
+export interface LayerVisibility {
+  terrain3d: boolean;
+  s2Raster: boolean;
+  aoiPolygons: boolean;
+  osmVectors: boolean;
+  usgsSeismic: boolean;
+}
 
 interface AoiSidebarProps {
   packets: EvidencePacket[];
   selectedAoiId: string | null;
   roleFilter: 'all' | AoiRole;
-  categoryFilter: string;
   searchQuery: string;
+  layers: LayerVisibility;
+  basemapMode: BasemapMode;
+  projectionMode: ProjectionMode;
+  quakeCount: number;
+  osmCount: number;
   onSelectAoi: (aoiId: string) => void;
   onChangeRole: (role: 'all' | AoiRole) => void;
-  onChangeCategory: (category: string) => void;
   onChangeSearch: (query: string) => void;
+  onToggleLayer: (key: keyof LayerVisibility) => void;
+  onToggleBasemap: (mode: BasemapMode) => void;
+  onToggleProjection: (mode: ProjectionMode) => void;
   onResetWorldView: () => void;
 }
 
@@ -23,19 +39,22 @@ export const AoiSidebar: React.FC<AoiSidebarProps> = ({
   packets,
   selectedAoiId,
   roleFilter,
-  categoryFilter,
   searchQuery,
+  layers,
+  basemapMode,
+  projectionMode,
+  quakeCount,
+  osmCount,
   onSelectAoi,
   onChangeRole,
-  onChangeCategory,
   onChangeSearch,
+  onToggleLayer,
+  onToggleBasemap,
+  onToggleProjection,
   onResetWorldView,
 }) => {
-  const categories = Array.from(new Set(packets.map((p) => p.aoi.category))).sort();
-
   const filtered = packets.filter((pkt) => {
     if (roleFilter !== 'all' && pkt.aoi.role !== roleFilter) return false;
-    if (categoryFilter !== 'all' && pkt.aoi.category !== categoryFilter) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
       const hay = `${pkt.aoi.name} ${pkt.aoi.country} ${pkt.aoi.id} ${pkt.aoi.category}`.toLowerCase();
@@ -48,137 +67,196 @@ export const AoiSidebar: React.FC<AoiSidebarProps> = ({
   const negCount = packets.filter((p) => p.aoi.role === 'hard_negative').length;
 
   return (
-    <aside className="entity-rail" aria-label="Monitored facilities directory">
-      <div className="rail-header">
-        <div className="rail-title-row">
-          <h2>Facilities</h2>
-          <button
-            id="btn-reset-view"
-            type="button"
-            className="link-action"
-            onClick={onResetWorldView}
-          >
+    <aside className="dock-left" aria-label="Facilities and map layers explorer">
+      {/* Section 1: Facilities Directory */}
+      <div className="explorer-head">
+        <div className="sec-header">
+          <span>Facilities ({filtered.length})</span>
+          <button id="btn-reset-view" type="button" className="btn-link" onClick={onResetWorldView}>
             Global Orbit
           </button>
         </div>
-
-        <div className="search-wrap">
-          <svg className="search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <circle cx="7" cy="7" r="4.8" />
-            <line x1="10.6" y1="10.6" x2="14" y2="14" />
-          </svg>
-          <input
-            id="aoi-search-input"
-            type="search"
-            className="rail-search"
-            placeholder="Search facility, country, ID"
-            value={searchQuery}
-            onChange={(e) => onChangeSearch(e.target.value)}
-          />
-        </div>
-
-        <div className="filter-tabs" role="tablist" aria-label="Filter facilities by role">
+        <input
+          id="aoi-search-input"
+          type="search"
+          className="dock-input"
+          placeholder="Filter site, country, ID..."
+          value={searchQuery}
+          onChange={(e) => onChangeSearch(e.target.value)}
+        />
+        <div className="seg-group compact full">
           <button
             id="filter-role-all"
             type="button"
-            role="tab"
-            aria-selected={roleFilter === 'all'}
-            className={roleFilter === 'all' ? 'filter-tab active' : 'filter-tab'}
+            className={roleFilter === 'all' ? 'seg-item active' : 'seg-item'}
             onClick={() => onChangeRole('all')}
           >
-            All <span className="mono">{packets.length}</span>
+            All ({packets.length})
           </button>
           <button
             id="filter-role-positive"
             type="button"
-            role="tab"
-            aria-selected={roleFilter === 'positive'}
-            className={roleFilter === 'positive' ? 'filter-tab active' : 'filter-tab'}
+            className={roleFilter === 'positive' ? 'seg-item active' : 'seg-item'}
             onClick={() => onChangeRole('positive')}
           >
-            Monitored <span className="mono">{posCount}</span>
+            Sites ({posCount})
           </button>
           <button
             id="filter-role-hard-negative"
             type="button"
-            role="tab"
-            aria-selected={roleFilter === 'hard_negative'}
-            className={roleFilter === 'hard_negative' ? 'filter-tab active' : 'filter-tab'}
+            className={roleFilter === 'hard_negative' ? 'seg-item active' : 'seg-item'}
             onClick={() => onChangeRole('hard_negative')}
           >
-            Negatives <span className="mono">{negCount}</span>
+            Neg ({negCount})
           </button>
         </div>
-
-        <select
-          id="aoi-category-select"
-          aria-label="Filter by category"
-          className="rail-select"
-          value={categoryFilter}
-          onChange={(e) => onChangeCategory(e.target.value)}
-        >
-          <option value="all">All facility classes</option>
-          {categories.map((cat) => (
-            <option key={cat} value={cat}>
-              {CATEGORY_LABELS[cat] ?? cat}
-            </option>
-          ))}
-        </select>
       </div>
 
-      <div className="entity-list" role="list">
+      <div className="explorer-list" role="list">
         {filtered.map((pkt) => {
           const st = STATUS_COLORS[pkt.status];
           const isSelected = pkt.aoi.id === selectedAoiId;
           const passedGates = Object.values(pkt.gates).filter(Boolean).length;
+          const ndbiD = pkt.metrics.real_ndbi_delta;
+          const steepPct = pkt.metrics.dem_stats
+            ? (pkt.metrics.dem_stats.steep_fraction_gt20 * 100).toFixed(0)
+            : null;
           return (
             <button
               key={pkt.aoi.id}
               id={`aoi-item-${pkt.aoi.id}`}
               type="button"
               role="listitem"
-              className={isSelected ? 'entity-row selected' : 'entity-row'}
+              className={isSelected ? 'site-row selected' : 'site-row'}
               onClick={() => onSelectAoi(pkt.aoi.id)}
             >
-              <span className="entity-accent" style={{ backgroundColor: st.hex }} aria-hidden="true" />
-              <div className="entity-body">
-                <div className="entity-top">
-                  <span className="entity-name">{pkt.aoi.name}</span>
-                  <span className="entity-status" style={{ color: st.hex }}>
-                    {st.short}
-                  </span>
-                </div>
-                <div className="entity-sub">
-                  {pkt.aoi.country} · {CATEGORY_LABELS[pkt.aoi.category] ?? pkt.aoi.category}
-                </div>
-                <div className="entity-stats mono">
-                  <span>VV {pkt.metrics.sar_vv_zscore?.toFixed(2) ?? '—'}σ</span>
-                  <span>{passedGates}/6 gates</span>
-                  <span>{Math.round(pkt.confidence * 100)}%</span>
-                </div>
+              <div className="site-row-top">
+                <span className="dot" style={{ backgroundColor: st.hex }} />
+                <span className="site-name">{pkt.aoi.name}</span>
+                <span className="site-score mono">{passedGates}/6</span>
+              </div>
+              <div className="site-row-sub">
+                <span>{CATEGORY_LABELS[pkt.aoi.category] ?? pkt.aoi.category}</span>
+                <span className="mono">
+                  {pkt.aoi.role === 'hard_negative' && steepPct && Number(steepPct) > 25
+                    ? `slope ${steepPct}%`
+                    : ndbiD !== undefined
+                      ? `ΔNDBI ${ndbiD >= 0 ? '+' : ''}${ndbiD.toFixed(2)}`
+                      : `VV ${pkt.metrics.sar_vv_zscore?.toFixed(1)}σ`}
+                </span>
               </div>
             </button>
           );
         })}
-
-        {filtered.length === 0 && (
-          <div className="empty-list">No facilities match the active filter.</div>
-        )}
       </div>
 
-      <div className="rail-footer">
-        <span className="legend-dot-item">
-          <span className="dot" style={{ backgroundColor: STATUS_COLORS.VERIFIED_CHANGE.hex }} />
-          Verified
-        </span>
-        <span className="legend-dot-item">
-          <span className="dot" style={{ backgroundColor: STATUS_COLORS.NO_ALERT.hex }} />
-          Nominal
-        </span>
-        <span className="legend-dot-item">
-          <span className="dot" style={{ backgroundColor: STATUS_COLORS.MASKED.hex }} />
-          Suppressed
-        </span>
+      {/* Section 2: Docked Geospatial Layer Tree */}
+      <div className="layer-tree">
+        <div className="sec-header">
+          <span>Spatial Data Layers</span>
+        </div>
+
+        <label className="layer-toggle" htmlFor="layer-terrain3d">
+          <input
+            id="layer-terrain3d"
+            type="checkbox"
+            checked={layers.terrain3d}
+            onChange={() => onToggleLayer('terrain3d')}
+          />
+          <span className="layer-name">3D Elevation Terrain</span>
+          <span className="layer-meta mono">DEM</span>
+        </label>
+
+        <label className="layer-toggle" htmlFor="layer-s2raster">
+          <input
+            id="layer-s2raster"
+            type="checkbox"
+            checked={layers.s2Raster}
+            onChange={() => onToggleLayer('s2Raster')}
+          />
+          <span className="layer-name">Sentinel-2 Time Series</span>
+          <span className="layer-meta mono">2020–26</span>
+        </label>
+
+        <label className="layer-toggle" htmlFor="layer-osm">
+          <input
+            id="layer-osm"
+            type="checkbox"
+            checked={layers.osmVectors}
+            onChange={() => onToggleLayer('osmVectors')}
+          />
+          <span className="layer-name">OSM Infrastructure</span>
+          <span className="layer-meta mono">{osmCount}</span>
+        </label>
+
+        <label className="layer-toggle" htmlFor="layer-usgs">
+          <input
+            id="layer-usgs"
+            type="checkbox"
+            checked={layers.usgsSeismic}
+            onChange={() => onToggleLayer('usgsSeismic')}
+          />
+          <span className="layer-name">USGS Seismic (12m)</span>
+          <span className="layer-meta mono">{quakeCount.toLocaleString()}</span>
+        </label>
+
+        <label className="layer-toggle" htmlFor="layer-aoi">
+          <input
+            id="layer-aoi"
+            type="checkbox"
+            checked={layers.aoiPolygons}
+            onChange={() => onToggleLayer('aoiPolygons')}
+          />
+          <span className="layer-name">AOI Boundaries</span>
+          <span className="layer-meta mono">{packets.length}</span>
+        </label>
+
+        <div className="layer-controls-row">
+          <div className="seg-group compact full">
+            <button
+              id="basemap-satellite"
+              type="button"
+              className={basemapMode === 'satellite' ? 'seg-item active' : 'seg-item'}
+              onClick={() => onToggleBasemap('satellite')}
+            >
+              Sat
+            </button>
+            <button
+              id="basemap-osm"
+              type="button"
+              className={basemapMode === 'osm' ? 'seg-item active' : 'seg-item'}
+              onClick={() => onToggleBasemap('osm')}
+            >
+              Map
+            </button>
+            <button
+              id="basemap-offline"
+              type="button"
+              className={basemapMode === 'offline' ? 'seg-item active' : 'seg-item'}
+              onClick={() => onToggleBasemap('offline')}
+            >
+              Off
+            </button>
+          </div>
+          <div className="seg-group compact">
+            <button
+              id="proj-globe"
+              type="button"
+              className={projectionMode === 'globe' ? 'seg-item active' : 'seg-item'}
+              onClick={() => onToggleProjection('globe')}
+            >
+              3D
+            </button>
+            <button
+              id="proj-mercator"
+              type="button"
+              className={projectionMode === 'mercator' ? 'seg-item active' : 'seg-item'}
+              onClick={() => onToggleProjection('mercator')}
+            >
+              2D
+            </button>
+          </div>
+        </div>
       </div>
     </aside>
   );

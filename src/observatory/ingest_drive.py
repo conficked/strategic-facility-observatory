@@ -178,6 +178,7 @@ def load_reference_feeds(reference_dir: Path | None = None) -> dict[str, Any]:
         ("usgs", ("usgs_seismic_12m_10aois_complete.json", "usgs_seismic_12m_10aois.json")),
         ("dem", ("dem_tiles_10aois.json", "cop_dem_slope_10aois.json")),
         ("real_chips", ("real_chip_metadata.json",)),
+        ("real_timeseries", ("real_timeseries_10aois.json",)),
         ("firms", ("firms_hotspots_10aois.json",)),
         ("viirs", ("viirs_ntl_10aois.json",)),
         ("opensky", ("opensky_states_10aois.json",)),
@@ -332,6 +333,7 @@ def ingest_and_rebuild_packets(
     usgs_all = feeds.get("usgs", {}).get("aois", {})
     dem_all = feeds.get("dem", {}).get("aois", {})
     real_chips_all = feeds.get("real_chips", {})
+    real_ts_all = feeds.get("real_timeseries", {}).get("aois", {})
     firms_all = feeds.get("firms", {}).get("aois", {})
 
     stac_meta = feeds.get("stac", {}).get("metadata", {})
@@ -437,8 +439,30 @@ def ingest_and_rebuild_packets(
                 firms_entry.get("count", len(firms_entry.get("hotspots", [])))
             )
 
-        # Attach exact real Sentinel-2 chip capture dates when extracted from AWS COGs
-        if aoi.id in real_chips_all:
+        # Attach real 7-year Sentinel-2 multi-spectral frames & Copernicus DEM 30m terrain stats
+        if aoi.id in real_ts_all:
+            ts = real_ts_all[aoi.id]
+            frames = ts.get("frames", [])
+            metrics["timeseries_frames"] = frames
+            metrics["dem_stats"] = ts.get("dem")
+            metrics["real_water_oscillation_fraction"] = ts.get("real_water_oscillation_fraction")
+            metrics["real_persistent_water_fraction"] = ts.get("real_persistent_water_fraction")
+            metrics["real_ndbi_delta"] = ts.get("real_ndbi_delta")
+            metrics["real_ndvi_delta"] = ts.get("real_ndvi_delta")
+            metrics["real_ndwi_delta"] = ts.get("real_ndwi_delta")
+            if ts.get("real_ndbi_zscore") is not None:
+                metrics["real_ndbi_zscore"] = ts["real_ndbi_zscore"]
+            if ts.get("real_ndvi_zscore") is not None:
+                metrics["real_ndvi_zscore"] = ts["real_ndvi_zscore"]
+            if frames:
+                metrics["chip_source"] = "real_sentinel2_l2a_7yr_cog"
+                metrics["chip_baseline_date"] = frames[0]["date"]
+                metrics["chip_baseline_scene"] = frames[0]["scene_id"]
+                metrics["chip_latest_date"] = frames[-1]["date"]
+                metrics["chip_latest_scene"] = frames[-1]["scene_id"]
+                metrics["s2_valid_fraction"] = round(float(frames[-1]["valid_fraction"]), 2)
+                metrics["real_snow_fraction"] = round(float(frames[-1]["snow_fraction"]), 3)
+        elif aoi.id in real_chips_all:
             rc = real_chips_all[aoi.id]
             metrics["chip_source"] = rc.get("chip_source", "real_sentinel2_l2a_cog")
             metrics["chip_baseline_date"] = rc.get("baseline", {}).get("datetime")

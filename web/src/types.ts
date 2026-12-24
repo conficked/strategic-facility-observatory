@@ -6,12 +6,63 @@ export type AlertStatus =
   | 'MASKED';
 
 export type AoiRole = 'positive' | 'hard_negative';
+export type WorkspaceView = 'geospatial' | 'matrix' | 'analytics';
+export type BasemapMode = 'satellite' | 'osm' | 'offline';
+export type ProjectionMode = 'globe' | 'mercator';
+
+export interface TimeseriesFrame {
+  year: number;
+  date: string;
+  scene_id: string;
+  chip: string;
+  cloud_cover: number;
+  valid_fraction: number;
+  snow_fraction: number;
+  water_fraction: number;
+  ndvi: number;
+  ndbi: number;
+  ndwi: number;
+  ndsi: number;
+}
+
+export interface DemStats {
+  source: string;
+  tile_used?: string;
+  min_elev_m: number;
+  mean_elev_m: number;
+  max_elev_m: number;
+  relief_m: number;
+  mean_slope_deg: number;
+  p95_slope_deg: number;
+  steep_fraction_gt20: number;
+  elev_profile_m: number[];
+}
 
 export interface ZScorePoint {
   date: string;
   sar_vv_z: number | null;
   s2_ndbi_z: number | null;
   ntl_z: number | null;
+}
+
+export interface UsgsQuakePoint {
+  aoi_id: string;
+  lon: number;
+  lat: number;
+  depth_km: number;
+  mag: number;
+  date: string;
+  place: string;
+  url: string;
+}
+
+export interface OsmFeaturePoint {
+  aoi_id: string;
+  lon: number;
+  lat: number;
+  name: string;
+  kind: 'aviation' | 'defense' | 'extraction' | 'maritime' | 'industrial';
+  tag: string;
 }
 
 export interface EvidencePacket {
@@ -67,6 +118,16 @@ export interface EvidencePacket {
     chip_baseline_scene?: string;
     chip_latest_date?: string;
     chip_latest_scene?: string;
+    timeseries_frames?: TimeseriesFrame[];
+    dem_stats?: DemStats;
+    real_water_oscillation_fraction?: number;
+    real_persistent_water_fraction?: number;
+    real_ndbi_delta?: number;
+    real_ndvi_delta?: number;
+    real_ndwi_delta?: number;
+    real_ndbi_zscore?: number;
+    real_ndvi_zscore?: number;
+    real_snow_fraction?: number;
   };
   gates: {
     orbit_separated: boolean;
@@ -158,42 +219,42 @@ export const STATUS_COLORS: Record<
 > = {
   VERIFIED_CHANGE: {
     hex: '#f59e0b',
-    rgba: [245, 158, 11, 220],
+    rgba: [245, 158, 11, 230],
     label: 'Verified Change',
     short: 'Verified',
   },
   CANDIDATE_CHANGE: {
     hex: '#eab308',
-    rgba: [234, 179, 8, 210],
-    label: 'Candidate Change',
+    rgba: [234, 179, 8, 220],
+    label: 'Candidate',
     short: 'Candidate',
   },
   TRANSIENT_WATCH: {
     hex: '#38bdf8',
-    rgba: [56, 189, 248, 200],
+    rgba: [56, 189, 248, 210],
     label: 'Transient Watch',
     short: 'Watch',
   },
   MASKED: {
-    hex: '#94a3b8',
-    rgba: [148, 163, 184, 200],
+    hex: '#8b99ab',
+    rgba: [139, 153, 171, 210],
     label: 'Suppressed',
     short: 'Suppressed',
   },
   NO_ALERT: {
     hex: '#10b981',
-    rgba: [16, 185, 129, 200],
+    rgba: [16, 185, 129, 210],
     label: 'Nominal',
     short: 'Nominal',
   },
 };
 
 export const CATEGORY_LABELS: Record<string, string> = {
-  airbase: 'Aviation Facility',
+  airbase: 'Aviation',
   naval_yard: 'Maritime / Shipyard',
   industrial_buildout: 'Industrial Buildout',
-  hard_negative_quarry: 'Calibration · Extraction',
-  hard_negative_ag: 'Calibration · Agriculture',
-  hard_negative_seasonal_water: 'Calibration · Hydrology',
-  hard_negative_snow: 'Calibration · Cryosphere',
+  hard_negative_quarry: 'Neg · Extraction',
+  hard_negative_ag: 'Neg · Agriculture',
+  hard_negative_seasonal_water: 'Neg · Hydrology',
+  hard_negative_snow: 'Neg · Cryosphere',
 };
