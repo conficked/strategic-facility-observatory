@@ -373,9 +373,10 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
               </div>
             </dl>
 
-            {packet.metrics.osm_top_tags && packet.metrics.osm_top_tags.length > 0 && (
+            {((packet.metrics.osm_top_tags && packet.metrics.osm_top_tags.length > 0) ||
+              (packet.metrics.dem_tile_ids && packet.metrics.dem_tile_ids.length > 0)) && (
               <div className="osm-tag-row">
-                {packet.metrics.osm_top_tags.map((tag) => {
+                {(packet.metrics.osm_top_tags ?? []).map((tag) => {
                   const isQuarryTag = tag.includes('quarry') || tag.includes('mine');
                   return (
                     <span
@@ -386,6 +387,11 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                     </span>
                   );
                 })}
+                {(packet.metrics.dem_tile_ids ?? []).map((tileId) => (
+                  <span key={tileId} className="osm-tag mono">
+                    DEM: {tileId}
+                  </span>
+                ))}
               </div>
             )}
 

@@ -60,6 +60,8 @@ export interface EvidencePacket {
     usgs_max_mag_12m?: number | null;
     usgs_latest_event?: string;
     usgs_latest_url?: string;
+    dem_tile_count?: number;
+    dem_tile_ids?: string[];
   };
   gates: {
     orbit_separated: boolean;

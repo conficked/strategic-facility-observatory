@@ -42,12 +42,21 @@ def test_ingest_live_reference_feeds_populates_real_stac_osm_usgs(tmp_path: Path
     assert sb["precision"] == 1.0
     assert sb["recall"] == 1.0
 
-    # Real STAC, OSM, and USGS totals ingested
+    # Real STAC, Diego Garcia 365d S1, DEM, OSM v2, and complete USGS totals ingested
     ingested = manifest["ingested_reference_feeds"]
-    assert ingested["sentinel2_scenes_total"] > 400
-    assert ingested["sentinel1_scenes_total"] > 150
-    assert ingested["osm_elements_total"] > 100
-    assert ingested["usgs_quakes_12m_total"] > 1000
+    assert ingested["sentinel2_scenes_total"] == 571
+    assert ingested["sentinel1_scenes_total"] == 412
+    assert ingested["osm_elements_total"] == 210
+    assert ingested["usgs_quakes_12m_total"] == 1940
+    assert ingested["dem_tiles_total"] == 12
+
+    # Diego Garcia receives 365-day S1 backfill (orbit ASCENDING 41) & DEM tile
+    diego = json.loads((out_packets / "aoi_02_diego_garcia.json").read_text(encoding="utf-8"))
+    validate_evidence_packet(diego)
+    assert diego["metrics"]["s1_scene_count_90d"] == 244
+    assert diego["metrics"]["orbit_direction"] == "ASCENDING"
+    assert diego["metrics"]["relative_orbit"] == 41
+    assert diego["metrics"]["dem_tile_count"] == 1
 
     # Bingham Mine confirms live OSM quarry detection & real USGS seismicity
     bingham = json.loads((out_packets / "aoi_07_bingham_mine.json").read_text(encoding="utf-8"))
