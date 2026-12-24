@@ -170,7 +170,7 @@ export const AoiSidebar: React.FC<AoiSidebarProps> = React.memo(({
           <span>3D &amp; Planetary Layers</span>
         </div>
 
-        <label className="layer-toggle" htmlFor="layer-terrain3d" title="30m AWS Terrarium elevation mesh and topographic hillshade">
+        <label className="layer-toggle" htmlFor="layer-terrain3d" title="30m AWS Terrarium elevation mesh. Switches off below zoom 7 for fast planetary pan and zoom, back on from zoom 7">
           <input
             id="layer-terrain3d"
             type="checkbox"
@@ -179,7 +179,7 @@ export const AoiSidebar: React.FC<AoiSidebarProps> = React.memo(({
           />
           <span className="swatch swatch-terrain" />
           <span className="layer-name">3D Terrain &amp; Hillshade</span>
-          <span className="layer-meta mono">30m DEM</span>
+          <span className="layer-meta mono">30m DEM · z7+</span>
         </label>
 
         <label className="layer-toggle" htmlFor="layer-buildings3d" title="Global 3D extruded buildings, runways, aprons, and rail spurs (OpenFreeMap/OSM)">

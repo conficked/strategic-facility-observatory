@@ -1,0 +1,120 @@
+[
+  {
+    "label": "before_lat450_step110",
+    "scenario": "annual",
+    "terrain": true,
+    "terrainActive": true,
+    "year": 2014,
+    "badge": "2014-12-30",
+    "expected": "5844",
+    "onScreen": {
+      "top": "28163",
+      "topLabel": "2015 (rid 28163)",
+      "share": 0.967
+    },
+    "pass": false
+  },
+  {
+    "label": "before_lat450_step110",
+    "scenario": "annual",
+    "terrain": true,
+    "terrainActive": true,
+    "year": 2018,
+    "badge": "2018-12-14",
+    "expected": "23448",
+    "onScreen": {
+      "top": "18966",
+      "topLabel": "2016 (rid 18966)",
+      "share": 0.932
+    },
+    "pass": false
+  },
+  {
+    "label": "before_lat450_step110",
+    "scenario": "annual",
+    "terrain": true,
+    "terrainActive": true,
+    "year": 2026,
+    "badge": "2026-12-17",
+    "expected": "primary",
+    "onScreen": {
+      "top": "4756",
+      "topLabel": "2019 (rid 4756)",
+      "share": 0.957
+    },
+    "pass": false
+  },
+  {
+    "label": "before_lat450_step110",
+    "scenario": "annual",
+    "terrain": true,
+    "pixelDiff": "2014->2018",
+    "changedShare": 1
+  },
+  {
+    "label": "before_lat450_step110",
+    "scenario": "annual",
+    "terrain": true,
+    "pixelDiff": "2018->2026",
+    "changedShare": 1
+  },
+  {
+    "label": "before_lat450_step110",
+    "scenario": "annual",
+    "terrain": false,
+    "terrainActive": false,
+    "year": 2014,
+    "badge": "2014-12-30",
+    "expected": "5844",
+    "onScreen": {
+      "top": "primary",
+      "topLabel": "2026 (primary World Imagery CDN)",
+      "share": 1
+    },
+    "pass": false
+  },
+  {
+    "label": "before_lat450_step110",
+    "scenario": "annual",
+    "terrain": false,
+    "terrainActive": false,
+    "year": 2018,
+    "badge": "2018-12-14",
+    "expected": "23448",
+    "onScreen": {
+      "top": "28163",
+      "topLabel": "2015 (rid 28163)",
+      "share": 0.975
+    },
+    "pass": false
+  },
+  {
+    "label": "before_lat450_step110",
+    "scenario": "annual",
+    "terrain": false,
+    "terrainActive": false,
+    "year": 2026,
+    "badge": "2026-12-17",
+    "expected": "primary",
+    "onScreen": {
+      "top": "4756",
+      "topLabel": "2019 (rid 4756)",
+      "share": 0.967
+    },
+    "pass": false
+  },
+  {
+    "label": "before_lat450_step110",
+    "scenario": "annual",
+    "terrain": false,
+    "pixelDiff": "2014->2018",
+    "changedShare": 1
+  },
+  {
+    "label": "before_lat450_step110",
+    "scenario": "annual",
+    "terrain": false,
+    "pixelDiff": "2018->2026",
+    "changedShare": 1
+  }
+]

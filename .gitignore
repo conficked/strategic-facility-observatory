@@ -32,3 +32,5 @@ web/public/data/
 Thumbs.db
 .vscode/
 .idea/
+web/e2e/node_modules/
+web/e2e/out/
