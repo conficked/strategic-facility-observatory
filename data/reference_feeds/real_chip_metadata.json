@@ -1,0 +1,152 @@
+{
+  "aoi_01_engels2": {
+    "baseline": {
+      "scene_id": "S2A_38UNC_20210514_1_L2A",
+      "datetime": "2021-05-14",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/38/U/NC/2021/5/S2A_38UNC_20210514_1_L2A/TCI.tif"
+    },
+    "latest": {
+      "scene_id": "S2B_38UNC_20261030_0_L2A",
+      "datetime": "2026-10-30",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/38/U/NC/2026/10/S2B_38UNC_20261030_0_L2A/TCI.tif"
+    },
+    "chip_source": "real_sentinel2_l2a_cog"
+  },
+  "aoi_02_diego_garcia": {
+    "baseline": {
+      "scene_id": "S2B_43MBM_20210518_0_L2A",
+      "datetime": "2021-05-18",
+      "cloud_cover": 3.4,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/M/BM/2021/5/S2B_43MBM_20210518_0_L2A/TCI.tif"
+    },
+    "latest": {
+      "scene_id": "S2B_43MBM_20261221_0_L2A",
+      "datetime": "2026-12-21",
+      "cloud_cover": 9.5,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/M/BM/2026/12/S2B_43MBM_20261221_0_L2A/TCI.tif"
+    },
+    "chip_source": "real_sentinel2_l2a_cog"
+  },
+  "aoi_03_jiangnan_shipyard": {
+    "baseline": {
+      "scene_id": "S2B_51RUQ_20210510_1_L2A",
+      "datetime": "2021-05-10",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/R/UQ/2021/5/S2B_51RUQ_20210510_1_L2A/TCI.tif"
+    },
+    "latest": {
+      "scene_id": "S2A_51RUQ_20261130_1_L2A",
+      "datetime": "2026-11-30",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/R/UQ/2026/11/S2A_51RUQ_20261130_1_L2A/TCI.tif"
+    },
+    "chip_source": "real_sentinel2_l2a_cog"
+  },
+  "aoi_04_newport_news": {
+    "baseline": {
+      "scene_id": "S2A_18SUF_20210405_2_L2A",
+      "datetime": "2021-04-05",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/S/UF/2021/4/S2A_18SUF_20210405_2_L2A/TCI.tif"
+    },
+    "latest": {
+      "scene_id": "S2C_18SUF_20261016_0_L2A",
+      "datetime": "2026-10-16",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/S/UF/2026/10/S2C_18SUF_20261016_0_L2A/TCI.tif"
+    },
+    "chip_source": "real_sentinel2_l2a_cog"
+  },
+  "aoi_05_giga_texas": {
+    "baseline": {
+      "scene_id": "S2B_14RPU_20210411_2_L2A",
+      "datetime": "2021-04-11",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/14/R/PU/2021/4/S2B_14RPU_20210411_2_L2A/TCI.tif"
+    },
+    "latest": {
+      "scene_id": "S2C_14RPU_20261010_0_L2A",
+      "datetime": "2026-10-10",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/14/R/PU/2026/10/S2C_14RPU_20261010_0_L2A/TCI.tif"
+    },
+    "chip_source": "real_sentinel2_l2a_cog"
+  },
+  "aoi_06_tsmc_fab21": {
+    "baseline": {
+      "scene_id": "S2B_12SUC_20210512_1_L2A",
+      "datetime": "2021-05-12",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/12/S/UC/2021/5/S2B_12SUC_20210512_1_L2A/TCI.tif"
+    },
+    "latest": {
+      "scene_id": "S2B_12SUC_20261112_0_L2A",
+      "datetime": "2026-11-12",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/12/S/UC/2026/11/S2B_12SUC_20261112_0_L2A/TCI.tif"
+    },
+    "chip_source": "real_sentinel2_l2a_cog"
+  },
+  "aoi_07_bingham_mine": {
+    "baseline": {
+      "scene_id": "S2B_12TUK_20210621_1_L2A",
+      "datetime": "2021-06-21",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/12/T/UK/2021/6/S2B_12TUK_20210621_1_L2A/TCI.tif"
+    },
+    "latest": {
+      "scene_id": "S2C_12TVK_20261001_0_L2A",
+      "datetime": "2026-10-01",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/12/T/VK/2026/10/S2C_12TVK_20261001_0_L2A/TCI.tif"
+    },
+    "chip_source": "real_sentinel2_l2a_cog"
+  },
+  "aoi_08_imperial_ag": {
+    "baseline": {
+      "scene_id": "S2A_11SPS_20210619_1_L2A",
+      "datetime": "2021-06-19",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/11/S/PS/2021/6/S2A_11SPS_20210619_1_L2A/TCI.tif"
+    },
+    "latest": {
+      "scene_id": "S2B_11SPS_20261205_0_L2A",
+      "datetime": "2026-12-05",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/11/S/PS/2026/12/S2B_11SPS_20261205_0_L2A/TCI.tif"
+    },
+    "chip_source": "real_sentinel2_l2a_cog"
+  },
+  "aoi_09_lake_mead": {
+    "baseline": {
+      "scene_id": "S2A_11SQA_20210530_1_L2A",
+      "datetime": "2021-05-30",
+      "cloud_cover": 0.6,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/11/S/QA/2021/5/S2A_11SQA_20210530_1_L2A/TCI.tif"
+    },
+    "latest": {
+      "scene_id": "S2C_11SQA_20261001_0_L2A",
+      "datetime": "2026-10-01",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/11/S/QA/2026/10/S2C_11SQA_20261001_0_L2A/TCI.tif"
+    },
+    "chip_source": "real_sentinel2_l2a_cog"
+  },
+  "aoi_10_donner_pass": {
+    "baseline": {
+      "scene_id": "S2B_11SKD_20210620_1_L2A",
+      "datetime": "2021-06-20",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/11/S/KD/2021/6/S2B_11SKD_20210620_1_L2A/TCI.tif"
+    },
+    "latest": {
+      "scene_id": "S2B_11SKD_20261214_0_L2A",
+      "datetime": "2026-12-14",
+      "cloud_cover": 0.0,
+      "visual_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/11/S/KD/2026/12/S2B_11SKD_20261214_0_L2A/TCI.tif"
+    },
+    "chip_source": "real_sentinel2_l2a_cog"
+  }
+}

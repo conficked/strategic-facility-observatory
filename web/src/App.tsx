@@ -6,7 +6,11 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 import { AoiSidebar } from './components/AoiSidebar';
 import { EvidenceDrawer } from './components/EvidenceDrawer';
-import { FeedHealthBar } from './components/FeedHealthBar';
+import {
+  FeedHealthBar,
+  type BasemapMode,
+  type ProjectionMode,
+} from './components/FeedHealthBar';
 import {
   STATUS_COLORS,
   type AoiFeatureCollection,
@@ -15,9 +19,54 @@ import {
   type PacketManifest,
 } from './types';
 
-function createOsmRasterStyle(): StyleSpecification {
+function createSatelliteGlobeStyle(projection: ProjectionMode): StyleSpecification {
   return {
     version: 8,
+    projection: { type: projection },
+    sources: {
+      'esri-world-imagery': {
+        type: 'raster',
+        tiles: [
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        ],
+        tileSize: 256,
+        maxzoom: 19,
+        attribution: 'Imagery © Esri, Maxar, Earthstar Geographics',
+      },
+      'esri-reference-labels': {
+        type: 'raster',
+        tiles: [
+          'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        ],
+        tileSize: 256,
+        maxzoom: 19,
+      },
+    },
+    layers: [
+      {
+        id: 'space-bg',
+        type: 'background',
+        paint: { 'background-color': '#050911' },
+      },
+      {
+        id: 'esri-imagery-layer',
+        type: 'raster',
+        source: 'esri-world-imagery',
+      },
+      {
+        id: 'esri-labels-layer',
+        type: 'raster',
+        source: 'esri-reference-labels',
+        paint: { 'raster-opacity': 0.78 },
+      },
+    ],
+  };
+}
+
+function createOsmRasterStyle(projection: ProjectionMode): StyleSpecification {
+  return {
+    version: 8,
+    projection: { type: projection },
     sources: {
       osm: {
         type: 'raster',
@@ -38,16 +87,15 @@ function createOsmRasterStyle(): StyleSpecification {
         source: 'osm',
         paint: {
           'raster-saturation': -0.45,
-          'raster-brightness-max': 0.72,
-          'raster-contrast': 0.14,
+          'raster-brightness-max': 0.78,
+          'raster-contrast': 0.12,
         },
       },
     ],
   };
 }
 
-function createOfflineVectorStyle(): StyleSpecification {
-  // Generates lightweight graticule GeoJSON so Offline / strict-CSP mode always renders clean cartography
+function createOfflineVectorStyle(projection: ProjectionMode): StyleSpecification {
   const lines: Array<{
     type: 'Feature';
     properties: Record<string, never>;
@@ -69,6 +117,7 @@ function createOfflineVectorStyle(): StyleSpecification {
   }
   return {
     version: 8,
+    projection: { type: projection },
     sources: {
       graticule: {
         type: 'geojson',
@@ -94,6 +143,12 @@ function createOfflineVectorStyle(): StyleSpecification {
   };
 }
 
+function buildMapStyle(basemap: BasemapMode, projection: ProjectionMode): StyleSpecification {
+  if (basemap === 'satellite') return createSatelliteGlobeStyle(projection);
+  if (basemap === 'osm') return createOsmRasterStyle(projection);
+  return createOfflineVectorStyle(projection);
+}
+
 export const App: React.FC = () => {
   const dataBaseUrl = useMemo(() => {
     const base = import.meta.env.BASE_URL || './';
@@ -110,8 +165,11 @@ export const App: React.FC = () => {
   const [roleFilter, setRoleFilter] = useState<'all' | AoiRole>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [basemapMode, setBasemapMode] = useState<'osm' | 'offline'>('osm');
-  const [chipOverlayMode, setChipOverlayMode] = useState<'latest_rgb' | 'baseline_rgb' | 'sar_diff' | 'off'>('latest_rgb');
+  const [basemapMode, setBasemapMode] = useState<BasemapMode>('satellite');
+  const [projectionMode, setProjectionMode] = useState<ProjectionMode>('globe');
+  const [chipOverlayMode, setChipOverlayMode] = useState<
+    'latest_rgb' | 'baseline_rgb' | 'sar_diff' | 'off'
+  >('off');
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -206,7 +264,7 @@ export const App: React.FC = () => {
           [w, s],
           [e, n],
         ],
-        { padding: { top: 80, bottom: 80, left: 60, right: 420 }, maxZoom: 13.2, duration: 850 }
+        { padding: { top: 80, bottom: 80, left: 60, right: 420 }, maxZoom: 13.8, duration: 1000 }
       );
     },
     [packetById]
@@ -221,22 +279,23 @@ export const App: React.FC = () => {
   );
 
   const handleResetWorldView = useCallback(() => {
-    mapRef.current?.flyTo({ center: [-30, 28], zoom: 1.7, duration: 750 });
+    mapRef.current?.flyTo({ center: [-45, 26], zoom: 1.8, pitch: 0, bearing: 0, duration: 900 });
   }, []);
 
-  // Initialize MapLibre GL + Deck.gl overlay
+  // Initialize MapLibre GL v5 3D Satellite Globe + Deck.gl overlay
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
-      style: createOsmRasterStyle(),
+      style: buildMapStyle('satellite', 'globe'),
       center: [-97.6186, 30.2208],
-      zoom: 11.2,
+      zoom: 12.6,
+      pitch: 32,
       attributionControl: false,
     });
 
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'bottom-left');
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'bottom-left');
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
 
     const overlay = new MapboxOverlay({
@@ -255,21 +314,20 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  // Switch basemap cleanly between public OSM raster and pure offline vector graticule
+  // Update basemap and 3D Globe / 2D Flat projection
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    map.setStyle(basemapMode === 'osm' ? createOsmRasterStyle() : createOfflineVectorStyle());
-  }, [basemapMode]);
+    map.setStyle(buildMapStyle(basemapMode, projectionMode));
+  }, [basemapMode, projectionMode]);
 
-  // Update Deck.gl GeoJsonLayer & georeferenced BitmapLayer chip overlays
+  // Update Deck.gl GeoJsonLayer & optional real Sentinel-2 BitmapLayer overlay
   useEffect(() => {
     const overlay = deckOverlayRef.current;
     if (!overlay || !enrichedGeoJson) return;
 
     const layers: Array<GeoJsonLayer | BitmapLayer> = [];
 
-    // Render georeferenced WebP chip overlay for the active AOI bounding box
     if (chipOverlayMode !== 'off' && selectedAoiId) {
       const activePkt = packetById.get(selectedAoiId);
       if (activePkt) {
@@ -279,7 +337,7 @@ export const App: React.FC = () => {
             id: `chip-${activePkt.aoi.id}-${chipOverlayMode}`,
             bounds: activePkt.aoi.bbox,
             image: `${dataBaseUrl}/${chipRel}`,
-            opacity: 0.92,
+            opacity: 0.9,
             pickable: false,
           })
         );
@@ -295,14 +353,12 @@ export const App: React.FC = () => {
         filled: true,
         lineWidthUnits: 'pixels',
         lineWidthMinPixels: 2,
-        getLineWidth: (f) => (f.properties?.id === selectedAoiId ? 3.5 : 2),
+        getLineWidth: (f) => (f.properties?.id === selectedAoiId ? 3.2 : 2),
         getFillColor: (f) => {
           const status = f.properties?.status as keyof typeof STATUS_COLORS | undefined;
           const base = STATUS_COLORS[status ?? 'NO_ALERT'].rgba;
-          if (chipOverlayMode !== 'off') {
-            return [base[0], base[1], base[2], 32];
-          }
-          return base;
+          // Subtle transparent tint so real high-resolution satellite imagery shows cleanly underneath
+          return [base[0], base[1], base[2], 24];
         },
         getLineColor: (f) => {
           const status = f.properties?.status as keyof typeof STATUS_COLORS | undefined;
@@ -336,6 +392,8 @@ export const App: React.FC = () => {
         manifest={manifest}
         basemapMode={basemapMode}
         onToggleBasemap={setBasemapMode}
+        projectionMode={projectionMode}
+        onToggleProjection={setProjectionMode}
         chipOverlayMode={chipOverlayMode}
         onChangeChipOverlay={setChipOverlayMode}
       />
@@ -362,8 +420,9 @@ export const App: React.FC = () => {
 
           <div className="map-hud mono">
             <span>
-              {enrichedGeoJson?.features.length ?? 0} AOIs visible · Chip Overlay:{' '}
-              {chipOverlayMode.toUpperCase()} · Map: {basemapMode.toUpperCase()}
+              {enrichedGeoJson?.features.length ?? 0} AOIs · {projectionMode === 'globe' ? '3D GLOBE' : '2D FLAT'} ·{' '}
+              {basemapMode.toUpperCase()}
+              {chipOverlayMode !== 'off' ? ` · S2 ${chipOverlayMode.toUpperCase()}` : ''}
             </span>
           </div>
         </div>

@@ -114,6 +114,26 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
           </div>
         </div>
 
+        <div className="earth-launch-row">
+          <a
+            id="btn-open-google-earth"
+            className="earth-btn"
+            href={`https://earth.google.com/web/@${packet.aoi.center_lat},${packet.aoi.center_lon},1200a,4500d,35y,0h,45t,0r`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open in Google Earth 3D ↗
+          </a>
+          <a
+            className="earth-btn secondary"
+            href={`https://www.google.com/maps/@${packet.aoi.center_lat},${packet.aoi.center_lon},15z/data=!3m1!1e3`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Google Satellite ↗
+          </a>
+        </div>
+
         {/* Before / After Chip Comparison Slider */}
         <div className="drawer-section">
           <div className="section-head">

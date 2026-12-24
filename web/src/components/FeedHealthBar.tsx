@@ -1,10 +1,15 @@
 import React from 'react';
 import type { PacketManifest } from '../types';
 
+export type BasemapMode = 'satellite' | 'osm' | 'offline';
+export type ProjectionMode = 'globe' | 'mercator';
+
 interface FeedHealthBarProps {
   manifest: PacketManifest | null;
-  basemapMode: 'osm' | 'offline';
-  onToggleBasemap: (mode: 'osm' | 'offline') => void;
+  basemapMode: BasemapMode;
+  onToggleBasemap: (mode: BasemapMode) => void;
+  projectionMode: ProjectionMode;
+  onToggleProjection: (mode: ProjectionMode) => void;
   chipOverlayMode: 'latest_rgb' | 'baseline_rgb' | 'sar_diff' | 'off';
   onChangeChipOverlay: (mode: 'latest_rgb' | 'baseline_rgb' | 'sar_diff' | 'off') => void;
 }
@@ -13,6 +18,8 @@ export const FeedHealthBar: React.FC<FeedHealthBarProps> = ({
   manifest,
   basemapMode,
   onToggleBasemap,
+  projectionMode,
+  onToggleProjection,
   chipOverlayMode,
   onChangeChipOverlay,
 }) => {
@@ -35,13 +42,11 @@ export const FeedHealthBar: React.FC<FeedHealthBarProps> = ({
           <div className="brand-copy">
             <h1 className="brand-title">Strategic Facility Observatory</h1>
             <div className="brand-subtitle">
-              <span>$0-Stack Tip-and-Cue Verification</span>
+              <span>$0-Stack 3D Satellite Globe & Tip-and-Cue Verification</span>
               {manifest && (
                 <>
                   <span className="dot-sep" aria-hidden="true">·</span>
                   <span className="mono">Obs {manifest.observation_date}</span>
-                  <span className="dot-sep" aria-hidden="true">·</span>
-                  <span className="mono">Run {manifest.generated_at_utc.replace('T', ' ').replace('Z', ' UTC')}</span>
                 </>
               )}
             </div>
@@ -64,13 +69,13 @@ export const FeedHealthBar: React.FC<FeedHealthBarProps> = ({
             </div>
           )}
 
-          <div className="segmented" role="group" aria-label="Map chip overlay mode">
+          <div className="segmented" role="group" aria-label="S2 chip map overlay">
             {(
               [
-                ['latest_rgb', 'Latest'],
-                ['sar_diff', 'SAR Diff'],
-                ['baseline_rgb', 'Base'],
-                ['off', 'Off'],
+                ['off', 'Clean Sat'],
+                ['latest_rgb', 'S2 Latest'],
+                ['baseline_rgb', 'S2 Base'],
+                ['sar_diff', 'Diff'],
               ] as const
             ).map(([value, label]) => (
               <button
@@ -85,7 +90,34 @@ export const FeedHealthBar: React.FC<FeedHealthBarProps> = ({
             ))}
           </div>
 
+          <div className="segmented" role="group" aria-label="Globe projection">
+            <button
+              id="proj-globe"
+              type="button"
+              className={projectionMode === 'globe' ? 'seg-btn active' : 'seg-btn'}
+              onClick={() => onToggleProjection('globe')}
+            >
+              3D Globe
+            </button>
+            <button
+              id="proj-mercator"
+              type="button"
+              className={projectionMode === 'mercator' ? 'seg-btn active' : 'seg-btn'}
+              onClick={() => onToggleProjection('mercator')}
+            >
+              2D
+            </button>
+          </div>
+
           <div className="segmented" role="group" aria-label="Basemap style">
+            <button
+              id="basemap-satellite"
+              type="button"
+              className={basemapMode === 'satellite' ? 'seg-btn active' : 'seg-btn'}
+              onClick={() => onToggleBasemap('satellite')}
+            >
+              Satellite
+            </button>
             <button
               id="basemap-osm"
               type="button"
