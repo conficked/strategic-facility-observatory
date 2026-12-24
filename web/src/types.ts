@@ -62,6 +62,11 @@ export interface EvidencePacket {
     usgs_latest_url?: string;
     dem_tile_count?: number;
     dem_tile_ids?: string[];
+    chip_source?: string;
+    chip_baseline_date?: string;
+    chip_baseline_scene?: string;
+    chip_latest_date?: string;
+    chip_latest_scene?: string;
   };
   gates: {
     orbit_separated: boolean;
@@ -97,6 +102,14 @@ export interface PacketManifest {
   observation_date: string;
   pipeline_version: string;
   data_source_mode: string;
+  ingested_reference_feeds?: {
+    stac_window?: string | null;
+    sentinel2_scenes_total?: number;
+    sentinel1_scenes_total?: number;
+    osm_elements_total?: number;
+    usgs_quakes_12m_total?: number;
+    dem_tiles_total?: number;
+  };
   scoreboard: {
     total_aois: number;
     true_positives: number;
@@ -139,20 +152,48 @@ export interface AoiFeatureCollection {
   features: AoiGeoJsonFeature[];
 }
 
-export const STATUS_COLORS: Record<AlertStatus, { hex: string; rgba: [number, number, number, number]; label: string }> = {
-  VERIFIED_CHANGE: { hex: '#f97316', rgba: [249, 115, 22, 165], label: 'Verified Change' },
-  CANDIDATE_CHANGE: { hex: '#eab308', rgba: [234, 179, 8, 155], label: 'Candidate Change' },
-  TRANSIENT_WATCH: { hex: '#38bdf8', rgba: [56, 189, 248, 145], label: 'Transient Watch' },
-  MASKED: { hex: '#64748b', rgba: [100, 116, 139, 130], label: 'Masked (FP Rejected)' },
-  NO_ALERT: { hex: '#10b981', rgba: [16, 185, 129, 135], label: 'No Alert' },
+export const STATUS_COLORS: Record<
+  AlertStatus,
+  { hex: string; rgba: [number, number, number, number]; label: string; short: string }
+> = {
+  VERIFIED_CHANGE: {
+    hex: '#f59e0b',
+    rgba: [245, 158, 11, 220],
+    label: 'Verified Change',
+    short: 'Verified',
+  },
+  CANDIDATE_CHANGE: {
+    hex: '#eab308',
+    rgba: [234, 179, 8, 210],
+    label: 'Candidate Change',
+    short: 'Candidate',
+  },
+  TRANSIENT_WATCH: {
+    hex: '#38bdf8',
+    rgba: [56, 189, 248, 200],
+    label: 'Transient Watch',
+    short: 'Watch',
+  },
+  MASKED: {
+    hex: '#94a3b8',
+    rgba: [148, 163, 184, 200],
+    label: 'Suppressed',
+    short: 'Suppressed',
+  },
+  NO_ALERT: {
+    hex: '#10b981',
+    rgba: [16, 185, 129, 200],
+    label: 'Nominal',
+    short: 'Nominal',
+  },
 };
 
 export const CATEGORY_LABELS: Record<string, string> = {
-  airbase: 'Airbase',
-  naval_yard: 'Naval Yard',
+  airbase: 'Aviation Facility',
+  naval_yard: 'Maritime / Shipyard',
   industrial_buildout: 'Industrial Buildout',
-  hard_negative_quarry: 'Hard Neg · Quarry',
-  hard_negative_ag: 'Hard Neg · Agriculture',
-  hard_negative_seasonal_water: 'Hard Neg · Water/Tide',
-  hard_negative_snow: 'Hard Neg · Snowpack',
+  hard_negative_quarry: 'Calibration · Extraction',
+  hard_negative_ag: 'Calibration · Agriculture',
+  hard_negative_seasonal_water: 'Calibration · Hydrology',
+  hard_negative_snow: 'Calibration · Cryosphere',
 };

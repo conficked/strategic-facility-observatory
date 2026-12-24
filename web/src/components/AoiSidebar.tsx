@@ -48,81 +48,85 @@ export const AoiSidebar: React.FC<AoiSidebarProps> = ({
   const negCount = packets.filter((p) => p.aoi.role === 'hard_negative').length;
 
   return (
-    <aside className="aoi-sidebar" aria-label="AOI benchmark filter and directory">
-      <div className="sidebar-header">
-        <div className="sidebar-title-row">
-          <h2>AOI Registry</h2>
+    <aside className="entity-rail" aria-label="Monitored facilities directory">
+      <div className="rail-header">
+        <div className="rail-title-row">
+          <h2>Facilities</h2>
           <button
             id="btn-reset-view"
             type="button"
-            className="text-btn"
+            className="link-action"
             onClick={onResetWorldView}
           >
-            Global View
+            Global Orbit
           </button>
         </div>
 
-        <input
-          id="aoi-search-input"
-          type="search"
-          className="search-input"
-          placeholder="Filter by facility, country, ID..."
-          value={searchQuery}
-          onChange={(e) => onChangeSearch(e.target.value)}
-        />
+        <div className="search-wrap">
+          <svg className="search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <circle cx="7" cy="7" r="4.8" />
+            <line x1="10.6" y1="10.6" x2="14" y2="14" />
+          </svg>
+          <input
+            id="aoi-search-input"
+            type="search"
+            className="rail-search"
+            placeholder="Search facility, country, ID"
+            value={searchQuery}
+            onChange={(e) => onChangeSearch(e.target.value)}
+          />
+        </div>
 
-        <div className="role-tabs" role="tablist" aria-label="Filter AOIs by role">
+        <div className="filter-tabs" role="tablist" aria-label="Filter facilities by role">
           <button
             id="filter-role-all"
             type="button"
             role="tab"
             aria-selected={roleFilter === 'all'}
-            className={roleFilter === 'all' ? 'role-tab active' : 'role-tab'}
+            className={roleFilter === 'all' ? 'filter-tab active' : 'filter-tab'}
             onClick={() => onChangeRole('all')}
           >
-            All ({packets.length})
+            All <span className="mono">{packets.length}</span>
           </button>
           <button
             id="filter-role-positive"
             type="button"
             role="tab"
             aria-selected={roleFilter === 'positive'}
-            className={roleFilter === 'positive' ? 'role-tab active' : 'role-tab'}
+            className={roleFilter === 'positive' ? 'filter-tab active' : 'filter-tab'}
             onClick={() => onChangeRole('positive')}
           >
-            Positive ({posCount})
+            Monitored <span className="mono">{posCount}</span>
           </button>
           <button
             id="filter-role-hard-negative"
             type="button"
             role="tab"
             aria-selected={roleFilter === 'hard_negative'}
-            className={roleFilter === 'hard_negative' ? 'role-tab active' : 'role-tab'}
+            className={roleFilter === 'hard_negative' ? 'filter-tab active' : 'filter-tab'}
             onClick={() => onChangeRole('hard_negative')}
           >
-            Hard Neg ({negCount})
+            Negatives <span className="mono">{negCount}</span>
           </button>
         </div>
 
-        <label className="select-label" htmlFor="aoi-category-select">
-          <span>Category</span>
-          <select
-            id="aoi-category-select"
-            className="category-select"
-            value={categoryFilter}
-            onChange={(e) => onChangeCategory(e.target.value)}
-          >
-            <option value="all">All categories</option>
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>
-                {CATEGORY_LABELS[cat] ?? cat}
-              </option>
-            ))}
-          </select>
-        </label>
+        <select
+          id="aoi-category-select"
+          aria-label="Filter by category"
+          className="rail-select"
+          value={categoryFilter}
+          onChange={(e) => onChangeCategory(e.target.value)}
+        >
+          <option value="all">All facility classes</option>
+          {categories.map((cat) => (
+            <option key={cat} value={cat}>
+              {CATEGORY_LABELS[cat] ?? cat}
+            </option>
+          ))}
+        </select>
       </div>
 
-      <div className="aoi-list" role="list">
+      <div className="entity-list" role="list">
         {filtered.map((pkt) => {
           const st = STATUS_COLORS[pkt.status];
           const isSelected = pkt.aoi.id === selectedAoiId;
@@ -133,43 +137,48 @@ export const AoiSidebar: React.FC<AoiSidebarProps> = ({
               id={`aoi-item-${pkt.aoi.id}`}
               type="button"
               role="listitem"
-              className={isSelected ? 'aoi-row selected' : 'aoi-row'}
+              className={isSelected ? 'entity-row selected' : 'entity-row'}
               onClick={() => onSelectAoi(pkt.aoi.id)}
             >
-              <div className="aoi-row-top">
-                <span className="aoi-name">{pkt.aoi.name}</span>
-                <span className="status-tag" style={{ color: st.hex }}>
-                  <span className="status-swatch" style={{ backgroundColor: st.hex }} />
-                  {st.label}
-                </span>
-              </div>
-              <div className="aoi-row-meta">
-                <span>{pkt.aoi.country}</span>
-                <span className="dot-sep">·</span>
-                <span>{CATEGORY_LABELS[pkt.aoi.category] ?? pkt.aoi.category}</span>
-              </div>
-              <div className="aoi-row-metrics mono">
-                <span>VV Z {pkt.metrics.sar_vv_zscore?.toFixed(2) ?? '—'}</span>
-                <span>NDBI {pkt.metrics.s2_ndbi_zscore?.toFixed(2) ?? '—'}</span>
-                <span>Gates {passedGates}/6</span>
-                <span>{Math.round(pkt.confidence * 100)}%</span>
+              <span className="entity-accent" style={{ backgroundColor: st.hex }} aria-hidden="true" />
+              <div className="entity-body">
+                <div className="entity-top">
+                  <span className="entity-name">{pkt.aoi.name}</span>
+                  <span className="entity-status" style={{ color: st.hex }}>
+                    {st.short}
+                  </span>
+                </div>
+                <div className="entity-sub">
+                  {pkt.aoi.country} · {CATEGORY_LABELS[pkt.aoi.category] ?? pkt.aoi.category}
+                </div>
+                <div className="entity-stats mono">
+                  <span>VV {pkt.metrics.sar_vv_zscore?.toFixed(2) ?? '—'}σ</span>
+                  <span>{passedGates}/6 gates</span>
+                  <span>{Math.round(pkt.confidence * 100)}%</span>
+                </div>
               </div>
             </button>
           );
         })}
 
         {filtered.length === 0 && (
-          <div className="empty-state">No AOIs match the current filter criteria.</div>
+          <div className="empty-list">No facilities match the active filter.</div>
         )}
       </div>
 
-      <div className="sidebar-legend">
-        {(['VERIFIED_CHANGE', 'TRANSIENT_WATCH', 'NO_ALERT', 'MASKED'] as const).map((key) => (
-          <div key={key} className="legend-item">
-            <span className="status-swatch" style={{ backgroundColor: STATUS_COLORS[key].hex }} />
-            <span>{STATUS_COLORS[key].label}</span>
-          </div>
-        ))}
+      <div className="rail-footer">
+        <span className="legend-dot-item">
+          <span className="dot" style={{ backgroundColor: STATUS_COLORS.VERIFIED_CHANGE.hex }} />
+          Verified
+        </span>
+        <span className="legend-dot-item">
+          <span className="dot" style={{ backgroundColor: STATUS_COLORS.NO_ALERT.hex }} />
+          Nominal
+        </span>
+        <span className="legend-dot-item">
+          <span className="dot" style={{ backgroundColor: STATUS_COLORS.MASKED.hex }} />
+          Suppressed
+        </span>
       </div>
     </aside>
   );

@@ -88,6 +88,11 @@
     "usgs_max_mag_12m": 3.52,
     "usgs_latest_event": "M1.33 \u00b7 5 km SSE of Snowbird, Utah",
     "usgs_latest_url": "https://earthquake.usgs.gov/earthquakes/eventpage/uu80167591",
+    "chip_source": "real_sentinel2_l2a_cog",
+    "chip_baseline_date": "2021-06-21",
+    "chip_baseline_scene": "S2B_12TUK_20210621_1_L2A",
+    "chip_latest_date": "2026-10-01",
+    "chip_latest_scene": "S2C_12TVK_20261001_0_L2A",
     "rejection_reasons": [
       "OSM landuse=quarry / industrial=mine context matched; Steep terrain (slope > 20\u00b0) covers 56.25% of AOI (SAR layover/shadow risk)",
       "Gate 4 failed: steep DEM slope or OSM quarry/mine context",
@@ -116,7 +121,7 @@
       "S2B_12TVK_20261215_0_L2A",
       "S2C_12TUK_20261210_0_L2A"
     ],
-    "generated_at_utc": "2026-12-24T16:31:20Z",
+    "generated_at_utc": "2026-12-24T16:55:02Z",
     "pipeline_version": "0.1.0",
     "data_source_mode": "hybrid_live_reference_feeds"
   }

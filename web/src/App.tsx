@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import maplibregl, { type StyleSpecification } from 'maplibre-gl';
 import { MapboxOverlay } from '@deck.gl/mapbox';
-import { BitmapLayer, GeoJsonLayer } from '@deck.gl/layers';
+import { BitmapLayer, GeoJsonLayer, ScatterplotLayer } from '@deck.gl/layers';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 import { AoiSidebar } from './components/AoiSidebar';
@@ -46,7 +46,7 @@ function createSatelliteGlobeStyle(projection: ProjectionMode): StyleSpecificati
       {
         id: 'space-bg',
         type: 'background',
-        paint: { 'background-color': '#050911' },
+        paint: { 'background-color': '#060a10' },
       },
       {
         id: 'esri-imagery-layer',
@@ -57,7 +57,7 @@ function createSatelliteGlobeStyle(projection: ProjectionMode): StyleSpecificati
         id: 'esri-labels-layer',
         type: 'raster',
         source: 'esri-reference-labels',
-        paint: { 'raster-opacity': 0.78 },
+        paint: { 'raster-opacity': 0.72 },
       },
     ],
   };
@@ -79,15 +79,15 @@ function createOsmRasterStyle(projection: ProjectionMode): StyleSpecification {
       {
         id: 'bg',
         type: 'background',
-        paint: { 'background-color': '#0b1117' },
+        paint: { 'background-color': '#0b1017' },
       },
       {
         id: 'osm-tiles',
         type: 'raster',
         source: 'osm',
         paint: {
-          'raster-saturation': -0.45,
-          'raster-brightness-max': 0.78,
+          'raster-saturation': -0.5,
+          'raster-brightness-max': 0.76,
           'raster-contrast': 0.12,
         },
       },
@@ -128,14 +128,14 @@ function createOfflineVectorStyle(projection: ProjectionMode): StyleSpecificatio
       {
         id: 'offline-bg',
         type: 'background',
-        paint: { 'background-color': '#0b1117' },
+        paint: { 'background-color': '#0b1017' },
       },
       {
         id: 'graticule-lines',
         type: 'line',
         source: 'graticule',
         paint: {
-          'line-color': '#1b2836',
+          'line-color': '#1b2635',
           'line-width': 1,
         },
       },
@@ -162,6 +162,7 @@ export const App: React.FC = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [selectedAoiId, setSelectedAoiId] = useState<string | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [roleFilter, setRoleFilter] = useState<'all' | AoiRole>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -170,6 +171,7 @@ export const App: React.FC = () => {
   const [chipOverlayMode, setChipOverlayMode] = useState<
     'latest_rgb' | 'baseline_rgb' | 'sar_diff' | 'off'
   >('off');
+  const [cameraReadout, setCameraReadout] = useState({ lat: 30.2208, lon: -97.6186, zoom: 12.6, pitch: 30 });
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -185,7 +187,7 @@ export const App: React.FC = () => {
           fetch(`${dataBaseUrl}/aoi_registry_starter.geojson`),
         ]);
         if (!manifestRes.ok || !geoRes.ok) {
-          throw new Error('Failed to load static observatory data files');
+          throw new Error('Failed to load static observatory datasets');
         }
         const manifestData: PacketManifest = await manifestRes.json();
         const geoData: AoiFeatureCollection = await geoRes.json();
@@ -224,21 +226,28 @@ export const App: React.FC = () => {
     return map;
   }, [packets]);
 
+  const visiblePackets = useMemo(
+    () =>
+      packets.filter((pkt) => {
+        if (roleFilter !== 'all' && pkt.aoi.role !== roleFilter) return false;
+        if (categoryFilter !== 'all' && pkt.aoi.category !== categoryFilter) return false;
+        if (searchQuery.trim()) {
+          const q = searchQuery.trim().toLowerCase();
+          const hay = `${pkt.aoi.name} ${pkt.aoi.country} ${pkt.aoi.id} ${pkt.aoi.category}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }),
+    [packets, roleFilter, categoryFilter, searchQuery]
+  );
+
   const enrichedGeoJson = useMemo<AoiFeatureCollection | null>(() => {
     if (!geojson) return null;
+    const allowed = new Set(visiblePackets.map((p) => p.aoi.id));
     return {
       type: 'FeatureCollection',
       features: geojson.features
-        .filter((f) => {
-          if (roleFilter !== 'all' && f.properties.role !== roleFilter) return false;
-          if (categoryFilter !== 'all' && f.properties.category !== categoryFilter) return false;
-          if (searchQuery.trim()) {
-            const q = searchQuery.trim().toLowerCase();
-            const hay = `${f.properties.name} ${f.properties.country} ${f.properties.id}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        })
+        .filter((f) => allowed.has(f.properties.id))
         .map((f) => {
           const pkt = packetById.get(f.properties.id);
           return {
@@ -251,7 +260,7 @@ export const App: React.FC = () => {
           };
         }),
     };
-  }, [geojson, packetById, roleFilter, categoryFilter, searchQuery]);
+  }, [geojson, visiblePackets, packetById]);
 
   const flyToAoi = useCallback(
     (aoiId: string) => {
@@ -264,10 +273,15 @@ export const App: React.FC = () => {
           [w, s],
           [e, n],
         ],
-        { padding: { top: 80, bottom: 80, left: 60, right: 420 }, maxZoom: 13.8, duration: 1000 }
+        {
+          padding: { top: 90, bottom: 90, left: sidebarOpen ? 330 : 60, right: 410 },
+          maxZoom: 13.8,
+          pitch: 28,
+          duration: 1050,
+        }
       );
     },
-    [packetById]
+    [packetById, sidebarOpen]
   );
 
   const handleSelectAoi = useCallback(
@@ -278,11 +292,33 @@ export const App: React.FC = () => {
     [flyToAoi]
   );
 
+  const handleStepAoi = useCallback(
+    (delta: number) => {
+      if (!visiblePackets.length) return;
+      const idx = visiblePackets.findIndex((p) => p.aoi.id === selectedAoiId);
+      const nextIdx = idx < 0 ? 0 : (idx + delta + visiblePackets.length) % visiblePackets.length;
+      handleSelectAoi(visiblePackets[nextIdx].aoi.id);
+    },
+    [visiblePackets, selectedAoiId, handleSelectAoi]
+  );
+
   const handleResetWorldView = useCallback(() => {
-    mapRef.current?.flyTo({ center: [-45, 26], zoom: 1.8, pitch: 0, bearing: 0, duration: 900 });
+    mapRef.current?.flyTo({ center: [-38, 28], zoom: 1.85, pitch: 0, bearing: 0, duration: 950 });
   }, []);
 
-  // Initialize MapLibre GL v5 3D Satellite Globe + Deck.gl overlay
+  // Keyboard shortcuts (ArrowLeft / ArrowRight to step facilities, Escape to close drawer)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'SELECT') return;
+      if (e.key === 'ArrowRight') handleStepAoi(1);
+      else if (e.key === 'ArrowLeft') handleStepAoi(-1);
+      else if (e.key === 'Escape') setSelectedAoiId(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleStepAoi]);
+
+  // Initialize Full-Bleed MapLibre GL v5 3D Satellite Globe
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
@@ -291,12 +327,21 @@ export const App: React.FC = () => {
       style: buildMapStyle('satellite', 'globe'),
       center: [-97.6186, 30.2208],
       zoom: 12.6,
-      pitch: 32,
+      pitch: 30,
       attributionControl: false,
     });
 
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'bottom-left');
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+
+    map.on('move', () => {
+      const c = map.getCenter();
+      setCameraReadout({
+        lat: Number(c.lat.toFixed(4)),
+        lon: Number(c.lng.toFixed(4)),
+        zoom: Number(map.getZoom().toFixed(1)),
+        pitch: Math.round(map.getPitch()),
+      });
+    });
 
     const overlay = new MapboxOverlay({
       interleaved: false,
@@ -314,19 +359,18 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  // Update basemap and 3D Globe / 2D Flat projection
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     map.setStyle(buildMapStyle(basemapMode, projectionMode));
   }, [basemapMode, projectionMode]);
 
-  // Update Deck.gl GeoJsonLayer & optional real Sentinel-2 BitmapLayer overlay
+  // Render Deck.gl Global Site Pins + AOI Polygons + Optional Real S2 Chip Overlay
   useEffect(() => {
     const overlay = deckOverlayRef.current;
     if (!overlay || !enrichedGeoJson) return;
 
-    const layers: Array<GeoJsonLayer | BitmapLayer> = [];
+    const layers: Array<GeoJsonLayer | BitmapLayer | ScatterplotLayer> = [];
 
     if (chipOverlayMode !== 'off' && selectedAoiId) {
       const activePkt = packetById.get(selectedAoiId);
@@ -337,13 +381,14 @@ export const App: React.FC = () => {
             id: `chip-${activePkt.aoi.id}-${chipOverlayMode}`,
             bounds: activePkt.aoi.bbox,
             image: `${dataBaseUrl}/${chipRel}`,
-            opacity: 0.9,
+            opacity: 0.92,
             pickable: false,
           })
         );
       }
     }
 
+    // Crisp AOI boundary polygons
     layers.push(
       new GeoJsonLayer({
         id: 'aoi-polygons-layer',
@@ -352,18 +397,17 @@ export const App: React.FC = () => {
         stroked: true,
         filled: true,
         lineWidthUnits: 'pixels',
-        lineWidthMinPixels: 2,
-        getLineWidth: (f) => (f.properties?.id === selectedAoiId ? 3.2 : 2),
+        lineWidthMinPixels: 1.8,
+        getLineWidth: (f) => (f.properties?.id === selectedAoiId ? 2.8 : 1.8),
         getFillColor: (f) => {
           const status = f.properties?.status as keyof typeof STATUS_COLORS | undefined;
           const base = STATUS_COLORS[status ?? 'NO_ALERT'].rgba;
-          // Subtle transparent tint so real high-resolution satellite imagery shows cleanly underneath
-          return [base[0], base[1], base[2], 24];
+          return [base[0], base[1], base[2], 18];
         },
         getLineColor: (f) => {
           const status = f.properties?.status as keyof typeof STATUS_COLORS | undefined;
           const base = STATUS_COLORS[status ?? 'NO_ALERT'].rgba;
-          return [base[0], base[1], base[2], 255];
+          return [base[0], base[1], base[2], 245];
         },
         onClick: (info) => {
           const id = info.object?.properties?.id;
@@ -371,14 +415,49 @@ export const App: React.FC = () => {
         },
         updateTriggers: {
           getLineWidth: [selectedAoiId],
-          getFillColor: [chipOverlayMode, packets],
+          getFillColor: [packets],
           getLineColor: [packets],
         },
       })
     );
 
+    // Clean institutional geospatial markers visible at global 3D Earth scale
+    layers.push(
+      new ScatterplotLayer<EvidencePacket>({
+        id: 'aoi-global-pins',
+        data: visiblePackets,
+        pickable: true,
+        radiusUnits: 'pixels',
+        getPosition: (d) => [d.aoi.center_lon, d.aoi.center_lat],
+        getRadius: (d) => (d.aoi.id === selectedAoiId ? 7.5 : 5.5),
+        stroked: true,
+        lineWidthUnits: 'pixels',
+        getLineWidth: (d) => (d.aoi.id === selectedAoiId ? 2.5 : 1.5),
+        getFillColor: (d) => STATUS_COLORS[d.status].rgba,
+        getLineColor: (d) =>
+          d.aoi.id === selectedAoiId ? [255, 255, 255, 255] : [13, 17, 23, 220],
+        onClick: (info) => {
+          if (info.object) handleSelectAoi(info.object.aoi.id);
+        },
+        updateTriggers: {
+          getRadius: [selectedAoiId],
+          getLineWidth: [selectedAoiId],
+          getLineColor: [selectedAoiId],
+        },
+      })
+    );
+
     overlay.setProps({ layers });
-  }, [enrichedGeoJson, packetById, selectedAoiId, chipOverlayMode, dataBaseUrl, handleSelectAoi, packets]);
+  }, [
+    enrichedGeoJson,
+    visiblePackets,
+    packetById,
+    selectedAoiId,
+    chipOverlayMode,
+    dataBaseUrl,
+    handleSelectAoi,
+    packets,
+  ]);
 
   const selectedPacket = selectedAoiId ? packetById.get(selectedAoiId) ?? null : null;
   const selectedFeature = useMemo(
@@ -387,7 +466,11 @@ export const App: React.FC = () => {
   );
 
   return (
-    <div className="app-shell">
+    <div className="workstation">
+      {/* Full-Bleed 3D Satellite Globe Canvas */}
+      <div ref={mapContainerRef} className="globe-canvas" id="observatory-map" />
+
+      {/* Floating Top Command Bar */}
       <FeedHealthBar
         manifest={manifest}
         basemapMode={basemapMode}
@@ -396,9 +479,12 @@ export const App: React.FC = () => {
         onToggleProjection={setProjectionMode}
         chipOverlayMode={chipOverlayMode}
         onChangeChipOverlay={setChipOverlayMode}
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={() => setSidebarOpen((v) => !v)}
       />
 
-      <main className="workspace-main">
+      {/* Floating Left Entity Rail */}
+      {sidebarOpen && (
         <AoiSidebar
           packets={packets}
           selectedAoiId={selectedAoiId}
@@ -411,29 +497,52 @@ export const App: React.FC = () => {
           onChangeSearch={setSearchQuery}
           onResetWorldView={handleResetWorldView}
         />
+      )}
 
-        <div className="map-viewport">
-          <div ref={mapContainerRef} className="map-canvas" id="observatory-map" />
+      {/* Floating Right Tabbed Evidence Inspector */}
+      <EvidenceDrawer
+        packet={selectedPacket}
+        feature={selectedFeature}
+        dataBaseUrl={dataBaseUrl}
+        onClose={() => setSelectedAoiId(null)}
+      />
 
-          {loading && <div className="map-banner">Loading evidence packets & AOI geometries…</div>}
-          {loadError && <div className="map-banner error">{loadError}</div>}
+      {/* Bottom-Center Telemetry & Camera Dock */}
+      <div className="camera-dock mono" aria-label="Camera telemetry and quick navigation">
+        <button
+          id="btn-prev-aoi"
+          type="button"
+          className="dock-btn"
+          title="Previous facility (Left Arrow)"
+          onClick={() => handleStepAoi(-1)}
+        >
+          ←
+        </button>
+        <span className="dock-readout">
+          {cameraReadout.lat.toFixed(4)}°, {cameraReadout.lon.toFixed(4)}° · Z{cameraReadout.zoom} · {cameraReadout.pitch}°
+        </span>
+        <button
+          id="btn-next-aoi"
+          type="button"
+          className="dock-btn"
+          title="Next facility (Right Arrow)"
+          onClick={() => handleStepAoi(1)}
+        >
+          →
+        </button>
+        <span className="pill-div" />
+        <button
+          id="btn-dock-globe"
+          type="button"
+          className="dock-btn text"
+          onClick={handleResetWorldView}
+        >
+          Global Orbit
+        </button>
+      </div>
 
-          <div className="map-hud mono">
-            <span>
-              {enrichedGeoJson?.features.length ?? 0} AOIs · {projectionMode === 'globe' ? '3D GLOBE' : '2D FLAT'} ·{' '}
-              {basemapMode.toUpperCase()}
-              {chipOverlayMode !== 'off' ? ` · S2 ${chipOverlayMode.toUpperCase()}` : ''}
-            </span>
-          </div>
-        </div>
-
-        <EvidenceDrawer
-          packet={selectedPacket}
-          feature={selectedFeature}
-          dataBaseUrl={dataBaseUrl}
-          onClose={() => setSelectedAoiId(null)}
-        />
-      </main>
+      {loading && <div className="toast-status">Synchronizing observatory datasets…</div>}
+      {loadError && <div className="toast-status error">{loadError}</div>}
     </div>
   );
 };

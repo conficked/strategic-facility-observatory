@@ -90,6 +90,11 @@
     "usgs_max_mag_12m": 4.66,
     "usgs_latest_event": "M1.18 \u00b7 16 km ESE of Ocotillo, CA",
     "usgs_latest_url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41379767",
+    "chip_source": "real_sentinel2_l2a_cog",
+    "chip_baseline_date": "2021-06-19",
+    "chip_baseline_scene": "S2A_11SPS_20210619_1_L2A",
+    "chip_latest_date": "2026-12-05",
+    "chip_latest_scene": "S2B_11SPS_20261205_0_L2A",
     "rejection_reasons": [
       "Peak |Z|=1.24 below 3.0 seasonal threshold",
       "Gate 5 failed: seasonal DOY median/MAD |Z| < 3.0",
@@ -118,7 +123,7 @@
       "S2C_11SPS_20261220_0_L2A",
       "S2B_11SPS_20261215_0_L2A"
     ],
-    "generated_at_utc": "2026-12-24T16:31:20Z",
+    "generated_at_utc": "2026-12-24T16:55:02Z",
     "pipeline_version": "0.1.0",
     "data_source_mode": "hybrid_live_reference_feeds"
   }

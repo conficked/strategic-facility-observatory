@@ -177,6 +177,7 @@ def load_reference_feeds(reference_dir: Path | None = None) -> dict[str, Any]:
         ("osm", ("osm_context_10aois_v2.json", "osm_context_10aois.json")),
         ("usgs", ("usgs_seismic_12m_10aois_complete.json", "usgs_seismic_12m_10aois.json")),
         ("dem", ("dem_tiles_10aois.json", "cop_dem_slope_10aois.json")),
+        ("real_chips", ("real_chip_metadata.json",)),
         ("firms", ("firms_hotspots_10aois.json",)),
         ("viirs", ("viirs_ntl_10aois.json",)),
         ("opensky", ("opensky_states_10aois.json",)),
@@ -330,6 +331,7 @@ def ingest_and_rebuild_packets(
     osm_all = feeds.get("osm", {}).get("aois", {})
     usgs_all = feeds.get("usgs", {}).get("aois", {})
     dem_all = feeds.get("dem", {}).get("aois", {})
+    real_chips_all = feeds.get("real_chips", {})
     firms_all = feeds.get("firms", {}).get("aois", {})
 
     stac_meta = feeds.get("stac", {}).get("metadata", {})
@@ -434,6 +436,15 @@ def ingest_and_rebuild_packets(
             metrics["firms_hotspots_7d"] = int(
                 firms_entry.get("count", len(firms_entry.get("hotspots", [])))
             )
+
+        # Attach exact real Sentinel-2 chip capture dates when extracted from AWS COGs
+        if aoi.id in real_chips_all:
+            rc = real_chips_all[aoi.id]
+            metrics["chip_source"] = rc.get("chip_source", "real_sentinel2_l2a_cog")
+            metrics["chip_baseline_date"] = rc.get("baseline", {}).get("datetime")
+            metrics["chip_baseline_scene"] = rc.get("baseline", {}).get("scene_id")
+            metrics["chip_latest_date"] = rc.get("latest", {}).get("datetime")
+            metrics["chip_latest_scene"] = rc.get("latest", {}).get("scene_id")
 
         # Keep any real Colab/Drive chips if already present, otherwise render starter triad
         expected_chips = {

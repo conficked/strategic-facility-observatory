@@ -87,6 +87,11 @@
     "osm_quarry_detected": false,
     "usgs_quakes_12m": 0,
     "usgs_max_mag_12m": null,
+    "chip_source": "real_sentinel2_l2a_cog",
+    "chip_baseline_date": "2021-05-10",
+    "chip_baseline_scene": "S2B_51RUQ_20210510_1_L2A",
+    "chip_latest_date": "2026-11-30",
+    "chip_latest_scene": "S2A_51RUQ_20261130_1_L2A",
     "rejection_reasons": []
   },
   "gates": {
@@ -111,7 +116,7 @@
       "S2B_51RUQ_20261220_0_L2A",
       "S2A_51RUQ_20261130_1_L2A"
     ],
-    "generated_at_utc": "2026-12-24T16:31:20Z",
+    "generated_at_utc": "2026-12-24T16:55:02Z",
     "pipeline_version": "0.1.0",
     "data_source_mode": "hybrid_live_reference_feeds"
   }
